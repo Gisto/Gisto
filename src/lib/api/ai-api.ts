@@ -8,6 +8,7 @@ const GEMINI_ENDPOINT =
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const UBERLLM_ENDPOINT = 'https://api.uberllm.dev/v1/chat/completions';
 const ATLASCLOUD_ENDPOINT = 'https://api.atlascloud.ai/v1/chat/completions';
+const MORSE_ENDPOINT = 'https://inference.trymorse.ai/v1/chat/completions';
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 
@@ -39,7 +40,8 @@ export interface GenerateAiResponseOptions {
     | 'minimax'
     | 'ollama'
     | 'uberllm'
-    | 'atlascloud';
+    | 'atlascloud'
+    | 'morse';
 }
 
 type AiProvider = NonNullable<GenerateAiResponseOptions['activeAiProvider']>;
@@ -51,7 +53,8 @@ type AiApiKeyField =
   | 'minimaxApiKey'
   | 'ollamaApiKey'
   | 'uberllmApiKey'
-  | 'atlascloudApiKey';
+  | 'atlascloudApiKey'
+  | 'morseApiKey';
 
 const AI_PROVIDER_API_KEYS: Record<AiProvider, AiApiKeyField> = {
   openrouter: 'openRouterApiKey',
@@ -62,6 +65,7 @@ const AI_PROVIDER_API_KEYS: Record<AiProvider, AiApiKeyField> = {
   ollama: 'ollamaApiKey',
   uberllm: 'uberllmApiKey',
   atlascloud: 'atlascloudApiKey',
+  morse: 'morseApiKey',
 };
 
 export type ResolvedMiniMaxEndpoint = ReturnType<typeof resolveMiniMaxEndpoint>;
@@ -79,6 +83,8 @@ function resolveOpenAiCompatibleEndpoint(
       return UBERLLM_ENDPOINT;
     case 'atlascloud':
       return ATLASCLOUD_ENDPOINT;
+    case 'morse':
+      return MORSE_ENDPOINT;
     case 'minimax':
       return minimaxEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     case 'ollama':
@@ -234,6 +240,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     activeAiProvider === 'openrouter' ||
     activeAiProvider === 'uberllm' ||
     activeAiProvider === 'atlascloud' ||
+    activeAiProvider === 'morse' ||
     activeAiProvider === 'ollama' ||
     (activeAiProvider === 'minimax' && minimaxEndpoint?.protocol === 'openai');
 

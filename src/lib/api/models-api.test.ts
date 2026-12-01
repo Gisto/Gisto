@@ -6,6 +6,7 @@ import {
   fetchOpenRouterModels,
   fetchUberLLMModels,
   fetchAtlasCloudModels,
+  fetchMorseModels,
 } from './models-api.ts';
 
 const mockSettings: {
@@ -375,6 +376,51 @@ describe('fetchAtlasCloudModels', () => {
       .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 }));
 
     await expect(fetchAtlasCloudModels()).resolves.toEqual([]);
+    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({});
+  });
+});
+
+describe('fetchMorseModels', () => {
+  beforeEach(() => {
+    mockSettings.ai = { morseApiKey: 'test-key' };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('fetches and maps models from the Morse endpoint', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: 'z-ai/glm-5.3-flash-uncensored',
+              name: 'GLM 5.3 Flash Uncensored',
+              object: 'model',
+            },
+            { id: 'z-ai/glm-5.3', object: 'model' },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    await expect(fetchMorseModels()).resolves.toEqual([
+      { id: 'z-ai/glm-5.3-flash-uncensored', name: 'GLM 5.3 Flash Uncensored' },
+      { id: 'z-ai/glm-5.3', name: 'z-ai/glm-5.3' },
+    ]);
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://inference.trymorse.ai/v1/models');
+    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer test-key' });
+  });
+
+  it('lists models without a key because the endpoint is public', async () => {
+    mockSettings.ai = { morseApiKey: '' };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+
+    await expect(fetchMorseModels()).resolves.toEqual([]);
     expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({});
   });
 });

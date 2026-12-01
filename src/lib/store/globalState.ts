@@ -68,7 +68,8 @@ export type StoreStateType = {
         | 'minimax'
         | 'ollama'
         | 'uberllm'
-        | 'atlascloud';
+        | 'atlascloud'
+        | 'morse';
       geminiApiKey?: string;
       openRouterApiKey?: string;
       openaiApiKey?: string;
@@ -77,6 +78,7 @@ export type StoreStateType = {
       ollamaApiKey?: string;
       uberllmApiKey?: string;
       atlascloudApiKey?: string;
+      morseApiKey?: string;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
       ollamaMode: 'local' | 'remote';
@@ -208,6 +210,7 @@ export const defaultSettings: SettingsType = {
     ollamaApiKey: '',
     uberllmApiKey: '',
     atlascloudApiKey: '',
+    morseApiKey: '',
     model: 'meta-llama/llama-3.2-3b-instruct:free',
     temperature: 0.2,
     cleanJson: true,

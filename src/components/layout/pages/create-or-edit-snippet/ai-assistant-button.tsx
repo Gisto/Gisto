@@ -18,6 +18,7 @@ const AI_PROVIDER_LABELS: Record<string, string> = {
   ollama: 'Ollama',
   uberllm: 'UberLLM',
   atlascloud: 'Atlas Cloud',
+  morse: 'Morse',
 };
 
 const aiProviderLabel = (provider?: string): string =>

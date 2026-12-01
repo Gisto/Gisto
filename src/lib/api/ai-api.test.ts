@@ -143,6 +143,38 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('routes Morse requests to its OpenAI-compatible endpoint', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'morse',
+      morseApiKey: 'test-key',
+      model: 'z-ai/glm-5.3-flash-uncensored',
+      temperature: 0.7,
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Morse response' } }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const result = await generateAiResponse({ prompt: 'hello' });
+
+    expect(result).toBe('Morse response');
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://inference.trymorse.ai/v1/chat/completions');
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer test-key');
+    const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+    expect(callBody.model).toBe('z-ai/glm-5.3-flash-uncensored');
+
+    fetchSpy.mockRestore();
+  });
+
+  it('throws AiApiError when no Morse API key is configured', async () => {
+    mockSettings.ai = { activeAiProvider: 'morse', morseApiKey: '' };
+
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+  });
+
   it('includes system context as system message for OpenRouter', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
