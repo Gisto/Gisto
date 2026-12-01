@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🐛 Bug Fixes
+
+- Ui improve better views and components ([#650](https://github.com/gisto/gisto/issues/650))
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([c15070c](https://github.com/gisto/gisto/commit/c15070c6269208a33e6acae3de16f84aa9a40e53))
+
+
 ## v2.19.0
 
 Released on: Dec 1, 2026
