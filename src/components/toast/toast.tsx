@@ -1,8 +1,7 @@
-import { Info, Rss, Skull, TriangleAlert } from 'lucide-react';
+import { Info, Rss, TriangleAlert, CircleAlert } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert.tsx';
 import { cn, upperCaseFirst } from '@/utils';
 
 export type ToastType = {
@@ -24,13 +23,13 @@ const Icon = ({
 }) => {
   switch (type) {
     case 'info':
-      return <Info className={cn(className, 'stroke-primary')} />;
+      return <Info className={cn(className, 'text-info')} />;
     case 'warn':
-      return <TriangleAlert className={cn(className, 'stroke-[#f39c12]')} />;
+      return <TriangleAlert className={cn(className, 'text-warning')} />;
     case 'error':
-      return <Skull className={cn(className, 'stroke-[#e74c3c]')} />;
+      return <CircleAlert className={cn(className, 'text-destructive')} />;
     default:
-      return <Rss className={cn(className, 'stroke-primary')} />;
+      return <Rss className={cn(className, 'text-primary')} />;
   }
 };
 
@@ -52,38 +51,31 @@ export const Toast = ({
     return () => clearTimeout(timer);
   }, [duration]);
 
-  const getToastStyle = () => {
-    switch (type) {
-      case 'warn':
-        return 'bg-linear-to-bl to-50% from-[#f39c12]/50 dark:from-[#f39c12]';
-      case 'error':
-        return 'bg-linear-to-bl to-50% from-[#e74c3c]/50 dark:from-[#e74c3c]';
-      default:
-        return 'bg-linear-to-bl to-50% from-primary/50 dark:from-primary-950';
-    }
-  };
-
   return (
     <AnimatePresence onExitComplete={onClose}>
       {isVisible && (
         <motion.div
           data-testid="toast"
-          initial={{ opacity: 0, y: -50 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, x: 100 }}
-          transition={{ duration: 0.3 }}
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, x: 24, transition: { duration: 0.15 } }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
           style={{
             position: 'fixed',
             zIndex: 1000,
-            width: 300,
+            width: 320,
             ...style,
           }}
         >
-          <Alert className={cn('text-foreground shadow-md', getToastStyle())}>
-            <Icon type={type} className={cn('size-4')} />
-            <AlertTitle className="font-semibold">{title ?? upperCaseFirst(type)}</AlertTitle>
-            <AlertDescription className="font-light">{message}</AlertDescription>
-          </Alert>
+          <div className="flex items-start gap-3 rounded-lg border border-border/80 bg-popover p-3 text-popover-foreground shadow-xl">
+            <Icon type={type} className="mt-0.5 size-4 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] font-medium leading-tight">
+                {title ?? upperCaseFirst(type)}
+              </div>
+              <div className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{message}</div>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

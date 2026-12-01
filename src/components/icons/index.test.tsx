@@ -7,6 +7,9 @@ import {
   MiniMaxIcon,
   OpenRouterIcon,
   OllamaIcon,
+  UberLLMIcon,
+  AtlasCloudIcon,
+  MorseIcon,
   GitHubIcon,
   GitLabIcon,
 } from '.';
@@ -39,6 +42,21 @@ describe('Icons', () => {
 
   it('renders OllamaIcon', () => {
     const { asFragment } = render(<OllamaIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders UberLLMIcon', () => {
+    const { asFragment } = render(<UberLLMIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders AtlasCloudIcon', () => {
+    const { asFragment } = render(<AtlasCloudIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders MorseIcon', () => {
+    const { asFragment } = render(<MorseIcon />);
     expect(asFragment()).toBeDefined();
   });
 

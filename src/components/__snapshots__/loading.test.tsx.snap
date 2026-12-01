@@ -3,11 +3,11 @@
 exports[`Loading > matches the snapshot 1`] = `
 <div>
   <div
-    class="flex flex-col justify-center items-center w-full h-screen"
+    class="flex h-screen w-full flex-col items-center justify-center gap-3 bg-background"
   >
     <svg
       aria-hidden="true"
-      class="lucide lucide-loader size-8 animate-spin"
+      class="lucide lucide-loader-circle size-8 animate-spin text-muted-foreground"
       fill="none"
       height="24"
       stroke="currentColor"
@@ -19,28 +19,7 @@ exports[`Loading > matches the snapshot 1`] = `
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        d="M12 2v4"
-      />
-      <path
-        d="m16.2 7.8 2.9-2.9"
-      />
-      <path
-        d="M18 12h4"
-      />
-      <path
-        d="m16.2 16.2 2.9 2.9"
-      />
-      <path
-        d="M12 18v4"
-      />
-      <path
-        d="m4.9 19.1 2.9-2.9"
-      />
-      <path
-        d="M2 12h4"
-      />
-      <path
-        d="m4.9 4.9 2.9 2.9"
+        d="M21 12a9 9 0 1 1-6.219-8.56"
       />
     </svg>
   </div>

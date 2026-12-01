@@ -1,4 +1,4 @@
-import { FolderKanbanIcon } from 'lucide-react';
+import { FileCode2 } from 'lucide-react';
 
 import { AllLanguages } from '@/components/all-languages.tsx';
 import { AllTags } from '@/components/all-tags.tsx';
@@ -13,6 +13,13 @@ import { Updater } from '@/components/updater.tsx';
 import { t } from '@/lib/i18n';
 import { globalState, useStoreValue } from '@/lib/store/globalState.ts';
 
+const greetingKey = (hour: number): string => {
+  if (hour < 12) return 'pages.dashboard.goodMorning';
+  if (hour < 18) return 'pages.dashboard.goodAfternoon';
+
+  return 'pages.dashboard.goodEvening';
+};
+
 export const DashBoard = () => {
   const search = useStoreValue('search');
   const list = useStoreValue('snippets');
@@ -26,55 +33,53 @@ export const DashBoard = () => {
     (typeof userRecord.username === 'string' && userRecord.username) ||
     '';
 
-  const hour = new Date().getHours();
-  const greetingKey =
-    hour < 12
-      ? 'pages.dashboard.goodMorning'
-      : hour < 18
-        ? 'pages.dashboard.goodAfternoon'
-        : 'pages.dashboard.goodEvening';
-  const greeting = `${t(greetingKey)}${displayName ? `, ${displayName}` : ''}`;
+  const greeting = `${t(greetingKey(new Date().getHours()))}${
+    displayName ? `, ${displayName}` : ''
+  }`;
 
   const hasNoData = !list || (list.length === 0 && totalSnippetCount === 0);
 
   if (hasNoData && !isLoading) {
     return (
-      <div className="h-screen w-full min-w-0 border-r border-collapse">
-        <div className="flex gap-2 h-[52px] items-center p-2 border-b">
-          <div className="line-clamp-1">{t('pages.dashboard.title')}</div>
-        </div>
-        <div className="flex items-center justify-center h-[calc(100vh-52px)] w-full">
-          <FolderKanbanIcon size={256} className="opacity-5" />
+      <div data-testid="dashboard" className="flex h-full min-w-0 flex-1 flex-col">
+        <PageHeader>
+          <span className="text-[13px] font-medium">{t('pages.dashboard.title')}</span>
+        </PageHeader>
+        <div className="flex flex-1 items-center justify-center">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="flex size-11 items-center justify-center rounded-xl border border-border/70 bg-card">
+              <FileCode2 size={20} strokeWidth={1.5} className="text-muted-foreground" />
+            </div>
+            <p className="text-[13px] text-muted-foreground">{t('list.noSnippets')}</p>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-full min-w-0 border-r border-collapse">
+    <div data-testid="dashboard" className="flex h-full min-w-0 flex-1 flex-col">
       <PageHeader>
-        <div className="flex items-center w-full">
-          <div className="flex items-center justify-between w-full">
-            <div>
-              <div className="line-clamp-1 font-heading text-xl font-semibold text-foreground">
-                {greeting}
-              </div>
-              <div className="text-xs text-muted-foreground">{t('pages.dashboard.subtitle')}</div>
+        <div className="flex w-full items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="truncate text-[13px] font-medium text-foreground">{greeting}</div>
+            <div className="truncate text-[11px] text-muted-foreground">
+              {t('pages.dashboard.subtitle')}
             </div>
-            <Updater />
           </div>
+          <Updater />
         </div>
       </PageHeader>
 
       <PageContent>
         <CardsCharts />
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <SnippetsOverTimeChart />
           </div>
           <Insights />
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <TopLanguages />
           <FilesPerSnippet />
         </div>

@@ -78,11 +78,11 @@ function generateChartData(list: SnippetEnrichedType[], period = '6months') {
 const chartConfig = {
   public: {
     label: upperCaseFirst(t('common.public')),
-    color: 'var(--color-destructive)',
+    color: 'var(--success)',
   },
   private: {
     label: upperCaseFirst(t('common.private')),
-    color: 'var(--chart-1)',
+    color: 'hsl(var(--primary))',
   },
 } satisfies ChartConfig;
 
@@ -217,8 +217,8 @@ export const SnippetsOverTimeChart = () => {
               }
             />
             <ChartLegend content={<ChartLegendContent payload={undefined} />} />
-            <Bar barSize={10} dataKey="private" stackId="a" fill="var(--color-private)" />
-            <Bar barSize={10} dataKey="public" stackId="a" fill="var(--color-public)" />
+            <Bar barSize={10} dataKey="private" stackId="a" fill="hsl(var(--primary))" />
+            <Bar barSize={10} dataKey="public" stackId="a" fill="var(--success)" />
           </BarChart>
         </ChartContainer>
       </CardContent>

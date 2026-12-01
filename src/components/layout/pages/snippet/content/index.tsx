@@ -6,10 +6,21 @@ import { Header } from '@/components/layout/pages/snippet/content/header.tsx';
 import { useStoreValue } from '@/lib/store/globalState.ts';
 import { SnippetFileType, SnippetSingleType } from '@/types/snippet.ts';
 
-export const File = ({ file, snippet }: { file: SnippetFileType; snippet: SnippetSingleType }) => {
+export const File = ({
+  file,
+  snippet,
+  defaultPreview,
+}: {
+  file: SnippetFileType;
+  snippet: SnippetSingleType;
+  /** Overrides the user setting, e.g. to open kind sources as raw code. */
+  defaultPreview?: boolean;
+}) => {
   const settings = useStoreValue('settings');
   const [collapsed, setCollapsed] = useState(settings.filesCollapsedByDefault);
-  const [preview, setPreview] = useState(settings.filesPreviewEnabledByDefault ?? false);
+  const [preview, setPreview] = useState(
+    defaultPreview ?? settings.filesPreviewEnabledByDefault ?? false
+  );
 
   return (
     <>
@@ -25,7 +36,7 @@ export const File = ({ file, snippet }: { file: SnippetFileType; snippet: Snippe
         {!collapsed ? (
           <motion.div
             key="editor-container"
-            className="bg-background py-2 px-4 overflow-auto mb-4 font-mono"
+            className="mb-3 overflow-auto rounded-lg border border-border/50 bg-card/40 px-4 py-2 font-mono"
             initial={{ opacity: 0, y: -20, height: 0 }}
             animate={{ opacity: 1, height: 'auto', y: 0 }}
             exit={{ opacity: 0, y: -10, height: 0 }}
@@ -34,7 +45,7 @@ export const File = ({ file, snippet }: { file: SnippetFileType; snippet: Snippe
             <Editor preview={preview} file={file} snippet={snippet} />
           </motion.div>
         ) : (
-          <div className="mb-4" />
+          <div className="mb-3" />
         )}
       </AnimatePresence>
     </>

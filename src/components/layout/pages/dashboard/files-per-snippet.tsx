@@ -47,7 +47,7 @@ export const FilesPerSnippet = () => {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
-        <CardTitle className="text-base text-foreground">
+        <CardTitle className="text-[13px] font-medium text-foreground">
           {t('pages.dashboard.filesPerSnippet')}
         </CardTitle>
       </CardHeader>

@@ -37,16 +37,16 @@ export function ThemeSwitcher({
           <button
             type="button"
             className={cn(
-              'flex items-center gap-2 mb-1.5 p-2 w-full rounded-lg hover:bg-accent transition-all duration-300 ease-in-out',
+              'mb-0.5 flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
               showLabel ? 'justify-start' : 'justify-center',
               className
             )}
           >
             <span className="relative flex size-4 items-center justify-center">
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             </span>
-            {showLabel && <span>{label}</span>}
+            {showLabel && <span className="truncate">{label}</span>}
             <span className="sr-only">{t('common.toggleTheme')}</span>
           </button>
         </DropdownMenuTrigger>
@@ -65,9 +65,9 @@ export function ThemeSwitcher({
     <div className={cn(showLabel && 'flex items-center gap-2', className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="link" size="icon" className={buttonClassName}>
-            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <Button variant="ghost" size="icon" className={buttonClassName}>
+            <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             <span className="sr-only">{t('common.toggleTheme')}</span>
           </Button>
         </DropdownMenuTrigger>
@@ -79,7 +79,7 @@ export function ThemeSwitcher({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {showLabel && <span className="text-sm text-muted-foreground">{label}</span>}
+      {showLabel && <span className="text-[13px] text-muted-foreground">{label}</span>}
     </div>
   );
 }

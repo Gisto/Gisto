@@ -34,6 +34,8 @@ export type StoreStateType = {
     jsonPreviewCollapsedByDefault: boolean;
     filesPreviewEnabledByDefault: boolean;
     sortFilesByMarkdownFirst: boolean;
+    /** Enables the structured snippet kinds (todo, kanban, doc, flashcards). */
+    specialSnippetKinds: boolean;
     sidebarViewMode: 'list' | 'tags' | 'languages';
     editor: {
       fontFamily: string;
@@ -58,13 +60,25 @@ export type StoreStateType = {
       command: string;
     };
     ai: {
-      activeAiProvider: 'openrouter' | 'openai' | 'gemini' | 'claude' | 'minimax' | 'ollama';
+      activeAiProvider:
+        | 'openrouter'
+        | 'openai'
+        | 'gemini'
+        | 'claude'
+        | 'minimax'
+        | 'ollama'
+        | 'uberllm'
+        | 'atlascloud'
+        | 'morse';
       geminiApiKey?: string;
       openRouterApiKey?: string;
       openaiApiKey?: string;
       claudeApiKey?: string;
       minimaxApiKey?: string;
       ollamaApiKey?: string;
+      uberllmApiKey?: string;
+      atlascloudApiKey?: string;
+      morseApiKey?: string;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
       ollamaMode: 'local' | 'remote';
@@ -125,6 +139,17 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
 
   // NOTE: cleanJson, model and temperature are intentional settings — do not remove them during migration.
 
+  // Upgrade the pre-2.19 default typeface and accent to the current design system.
+  if (
+    settings.bodyFont === 'Titillium Web' &&
+    settings.headingFont === 'Titillium Web' &&
+    settings.numbersFont === 'Bodoni Moda'
+  ) {
+    settings.bodyFont = 'Geist';
+    settings.headingFont = 'Geist';
+    settings.numbersFont = 'Geist Mono';
+  }
+
   return settings as SettingsType;
 }
 
@@ -147,9 +172,9 @@ function loadSettingsFromLocalStorage() {
 export const defaultSettings: SettingsType = {
   theme: 'system',
   baseColor: '201 45.5% 45.3%',
-  headingFont: 'Titillium Web',
-  numbersFont: 'Bodoni Moda',
-  bodyFont: 'Titillium Web',
+  headingFont: 'Geist',
+  numbersFont: 'Geist Mono',
+  bodyFont: 'Geist',
   language: 'en',
   newSnippetDefaultLanguage: 'Text',
   sidebarCollapsedByDefault: false,
@@ -158,6 +183,7 @@ export const defaultSettings: SettingsType = {
   jsonPreviewCollapsedByDefault: true,
   filesPreviewEnabledByDefault: true,
   sortFilesByMarkdownFirst: false,
+  specialSnippetKinds: true,
   sidebarViewMode: 'list',
   editor: {
     fontFamily: 'JetBrains Mono',
@@ -193,6 +219,9 @@ export const defaultSettings: SettingsType = {
     ollamaMode: 'local',
     ollamaBaseUrl: '',
     ollamaApiKey: '',
+    uberllmApiKey: '',
+    atlascloudApiKey: '',
+    morseApiKey: '',
     model: 'meta-llama/llama-3.2-3b-instruct:free',
     temperature: 0.2,
     cleanJson: true,

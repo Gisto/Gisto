@@ -5,7 +5,11 @@ import {
   MiniMaxIcon,
   OpenRouterIcon,
   OllamaIcon,
+  UberLLMIcon,
+  AtlasCloudIcon,
+  MorseIcon,
 } from '@/components/icons';
+import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
 export interface AiProvider {
   icon: React.ComponentType<{ className?: string }>;
@@ -59,10 +63,7 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'MiniMax models',
     icon: MiniMaxIcon,
     apiKeyUrl: 'https://platform.minimax.io/user-center/basic-information/interface-key',
-    modelOptions: [
-      { value: 'MiniMax-M3', label: 'MiniMax-M3' },
-      { value: 'MiniMax-M2.7', label: 'MiniMax-M2.7' },
-    ],
+    modelOptions: MINIMAX_TEXT_MODELS.map((value) => ({ value, label: value })),
   },
   ollama: {
     label: 'Ollama',
@@ -112,6 +113,48 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
       { value: 'anthropic/claude-3-5-sonnet-20241022', label: '🔥 Claude 3.5 Sonnet' },
       { value: 'meta-llama/llama-3.1-70b-instruct', label: '🔥 Llama 3.1 70B' },
       { value: 'openai/gpt-4o', label: '🔥 GPT-4o' },
+    ],
+  },
+  uberllm: {
+    label: 'UberLLM',
+    description: 'Multiple Models',
+    icon: UberLLMIcon,
+    apiKeyUrl: 'https://uberllm.dev/signup',
+    modelOptions: [
+      { value: 'deepseek/deepseek-v4.1-flash', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'google/gemini-3.5-flash', label: '💸 Gemini 3.5 Flash' },
+      { value: 'openai/gpt-5.4-mini', label: '💸 GPT-5.4 Mini' },
+      { value: 'deepseek/deepseek-v4-pro', label: '🔥 DeepSeek V4 Pro' },
+      { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
+    ],
+  },
+  atlascloud: {
+    label: 'Atlas Cloud',
+    description: 'Multiple Models',
+    icon: AtlasCloudIcon,
+    apiKeyUrl: 'https://console.atlascloud.ai/api-keys',
+    modelOptions: [
+      { value: 'deepseek-ai/deepseek-v4-flash', label: '💸 DeepSeek V4 Flash' },
+      { value: 'deepseek-ai/deepseek-v4-pro', label: '🔥 DeepSeek V4 Pro' },
+      { value: 'moonshotai/kimi-k2.6', label: '🔥 Kimi K2.6' },
+      { value: 'qwen/qwen3.6-plus', label: '🔥 Qwen3.6 Plus' },
+      { value: 'openai/gpt-5.4-mini', label: '💸 GPT-5.4 Mini' },
+    ],
+  },
+  morse: {
+    label: 'Morse',
+    description: 'Private & uncensored models',
+    icon: MorseIcon,
+    apiKeyUrl: 'https://trymorse.ai/inference?src=gh-gisto',
+    modelOptions: [
+      { value: 'z-ai/glm-5.3-flash-uncensored', label: '💸 GLM 5.3 Flash Uncensored' },
+      {
+        value: 'deepseek-ai/deepseek-v4.1-flash-uncensored',
+        label: '💸 DeepSeek V4.1 Flash Uncensored',
+      },
+      { value: 'google/gemma-4-26b-a4b-uncensored', label: '🔥 Gemma 4 26B A4B Uncensored' },
+      { value: 'moonshotai/kimi-k3.1-pro-uncensored', label: '🔥 Kimi K3.1 Pro Uncensored' },
+      { value: 'z-ai/glm-5.3', label: '🔥 GLM 5.3' },
     ],
   },
 };
