@@ -2,6 +2,26 @@
 
 All significant updates and improvements
 
+## v2.19.0
+
+Released on: Dec 1, 2026
+
+### 🚀 Features
+
+- *(ai)* Add Morse provider ([#649](https://github.com/gisto/gisto/issues/649))
+・ by Morse
+([@askmorse](https://github.com/askmorse))
+([ab017e5](https://github.com/gisto/gisto/commit/ab017e5a2526cde46a11ea6c0141acaabc4c0c26))
+
+
+### 🧪 Testing
+
+- *(ai)* Assert the composer stays visible once a chat has messages ([#648](https://github.com/gisto/gisto/issues/648))
+・ by Alex Mouradian
+([@AlexikM](https://github.com/AlexikM))
+([f0df114](https://github.com/gisto/gisto/commit/f0df114215ce08406dbd9f5d7e8d0027f96a05fb))
+
+
 ## v2.18.0
 
 Released on: Nov 22, 2026

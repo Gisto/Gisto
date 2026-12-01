@@ -9,6 +9,7 @@ import {
   OllamaIcon,
   UberLLMIcon,
   AtlasCloudIcon,
+  MorseIcon,
   GitHubIcon,
   GitLabIcon,
 } from '.';
@@ -51,6 +52,11 @@ describe('Icons', () => {
 
   it('renders AtlasCloudIcon', () => {
     const { asFragment } = render(<AtlasCloudIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders MorseIcon', () => {
+    const { asFragment } = render(<MorseIcon />);
     expect(asFragment()).toBeDefined();
   });
 

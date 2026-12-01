@@ -29,6 +29,7 @@ function getApiKey(provider: string): string | null {
     ollama: 'ollamaApiKey',
     uberllm: 'uberllmApiKey',
     atlascloud: 'atlascloudApiKey',
+    morse: 'morseApiKey',
   };
   const key = keyField[provider];
   if (!key) return null;
@@ -134,6 +135,17 @@ export async function fetchAtlasCloudModels(): Promise<ModelInfo[]> {
   });
 }
 
+export async function fetchMorseModels(): Promise<ModelInfo[]> {
+  const apiKey = getApiKey('morse') || '';
+
+  // The model list is public, so the key is optional here
+  return fetchModelList({
+    provider: 'Morse',
+    url: 'https://inference.trymorse.ai/v1/models',
+    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+  });
+}
+
 export async function fetchOpenAiModels(): Promise<ModelInfo[]> {
   const apiKey = getApiKey('openai');
   if (!apiKey) throw new Error(t('api.openAiApiKeyNotConfigured'));
@@ -226,6 +238,8 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchUberLLMModels();
     case 'atlascloud':
       return fetchAtlasCloudModels();
+    case 'morse':
+      return fetchMorseModels();
     case 'ollama':
       return fetchOllamaModels();
     default:
