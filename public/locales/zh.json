@@ -295,6 +295,9 @@
       "apiKey": "API密钥",
       "uiLanguage": "UI语言(实验性)",
       "snippetProvider": "代码片段提供商",
+      "newSnippetDefaults": "新代码片段默认值",
+      "sidebarAndFiles": "侧边栏和文件",
+      "indentationAndFormatting": "缩进与格式",
       "experimentalTranslation": "实验性，机器翻译，某些翻译可能不准确或不可用。",
       "getApiKey": "在{url}获取您的{provider} API密钥。",
       "apiKeyPlaceholder": "您的api密钥",
@@ -331,7 +334,15 @@
         "green": "绿色",
         "emerald": "祖母绿",
         "cyan": "青色",
-        "sky": "天蓝色"
+        "sky": "天蓝色",
+        "coral": "珊瑚色",
+        "gold": "金色",
+        "olive": "橄榄色",
+        "mint": "薄荷绿",
+        "navy": "藏青色",
+        "lavender": "薰衣草紫",
+        "brown": "棕色",
+        "maroon": "栗色"
       },
       "customColor": "自定义颜色",
       "headingFont": "标题字体",
@@ -432,7 +443,17 @@
       "issues": "报告问题",
       "github": "GitHub",
       "twitter": "Twitter",
-      "mitLicense": "MIT License · © {year} Gisto"
+      "mitLicense": "MIT License · © {year} Gisto",
+      "platformLabel": "平台",
+      "providerLabel": "提供商",
+      "builtLabel": "构建",
+      "platformDesktop": "桌面端",
+      "platformWeb": "网页端",
+      "copyDiagnostics": "复制诊断信息",
+      "diagnosticsCopied": "诊断信息已复制",
+      "checkForUpdates": "检查更新",
+      "upToDate": "已是最新版本",
+      "acknowledgements": "使用 React、Vite、Monaco Editor 和 Tauri 构建。第三方组件按其各自的许可证分发。"
     }
   },
   "list": {

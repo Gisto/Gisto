@@ -15,7 +15,7 @@ const GOOGLE_FONTS_URL = 'https://api.fontsource.org/v1/fonts';
 const FONTS_CACHE_KEY = 'gisto.googleFontsCache';
 const FONTS_CACHE_TTL = 24 * 60 * 60 * 1000;
 
-const PRELOADED_FAMILIES = new Set(['Titillium Web', 'Bodoni Moda', 'JetBrains Mono']);
+const PRELOADED_FAMILIES = new Set(['Geist', 'Geist Mono', 'JetBrains Mono']);
 
 const CSS_FONT_KEYWORDS = new Set([
   'monospace',
@@ -33,6 +33,9 @@ const CSS_FONT_KEYWORDS = new Set([
 const loadedFamilies = new Set<string>();
 
 const DEFAULT_FONTS: GoogleFontInfo[] = [
+  { family: 'Geist', category: 'Sans Serif', variable: true },
+  { family: 'Geist Mono', category: 'Monospace', variable: true },
+  { family: 'Inter', category: 'Sans Serif', variable: true },
   { family: 'Titillium Web', category: 'Sans Serif', variable: false },
   { family: 'Bodoni Moda', category: 'Serif', variable: true },
   { family: 'Fraunces', category: 'Serif', variable: true },

@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx';
 import { t } from '@/lib/i18n';
 import { SnippetFileType, SnippetSingleType } from '@/types/snippet.ts';
 import { copyToClipboard, getLanguageName, previewAvailable, upperCaseFirst } from '@/utils';
@@ -29,11 +30,18 @@ export const Header = ({
   setPreview: (p: boolean) => void;
 }) => {
   return (
-    <div className="flex items-center gap-2 justify-between bg-background py-2 px-4 border-b text-lg">
-      <div className="flex items-center gap-2">
+    <div
+      data-testid="snippet-header"
+      className="flex items-center justify-between gap-2 border-b border-border/50 bg-background px-3 py-1.5"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground hover:text-foreground"
+            >
               <MoreVertical className="h-4 w-4" />
               <span className="sr-only">{t('common.more')}</span>
             </Button>
@@ -76,19 +84,38 @@ export const Header = ({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <FileCode className="size-4" />
+        <FileCode className="size-3.5 text-muted-foreground" />
 
-        {file.filename}
+        <Tooltip delayDuration={300}>
+          <TooltipTrigger asChild>
+            <span className="min-w-0 flex-1 truncate font-numbers text-xs font-medium text-foreground">
+              {file.filename}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{file.filename}</TooltipContent>
+        </Tooltip>
       </div>
 
       <div className="flex items-center gap-2">
-        <Badge variant="primary-outline">{getLanguageName(file) ?? t('common.text')}</Badge>
+        <Badge variant="secondary" className="text-[10px]">
+          {getLanguageName(file) ?? t('common.text')}
+        </Badge>
         {previewAvailable(file) && (
-          <Button variant="ghost" size="icon" onClick={() => setPreview(!preview)}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => setPreview(!preview)}
+          >
             {preview ? <Code2 className="size-4" /> : <Eye className="size-4" />}
           </Button>
         )}
-        <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="text-muted-foreground hover:text-foreground"
+          onClick={() => setCollapsed(!collapsed)}
+        >
           {collapsed ? (
             <ChevronsUpDown className="size-4" />
           ) : (
