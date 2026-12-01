@@ -7,6 +7,7 @@ import {
   OllamaIcon,
   UberLLMIcon,
   AtlasCloudIcon,
+  MorseIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -138,6 +139,22 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
       { value: 'moonshotai/kimi-k2.6', label: '🔥 Kimi K2.6' },
       { value: 'qwen/qwen3.6-plus', label: '🔥 Qwen3.6 Plus' },
       { value: 'openai/gpt-5.4-mini', label: '💸 GPT-5.4 Mini' },
+    ],
+  },
+  morse: {
+    label: 'Morse',
+    description: 'Private & uncensored models',
+    icon: MorseIcon,
+    apiKeyUrl: 'https://trymorse.ai/inference?src=gh-gisto',
+    modelOptions: [
+      { value: 'z-ai/glm-5.3-flash-uncensored', label: '💸 GLM 5.3 Flash Uncensored' },
+      {
+        value: 'deepseek-ai/deepseek-v4.1-flash-uncensored',
+        label: '💸 DeepSeek V4.1 Flash Uncensored',
+      },
+      { value: 'google/gemma-4-26b-a4b-uncensored', label: '🔥 Gemma 4 26B A4B Uncensored' },
+      { value: 'moonshotai/kimi-k3.1-pro-uncensored', label: '🔥 Kimi K3.1 Pro Uncensored' },
+      { value: 'z-ai/glm-5.3', label: '🔥 GLM 5.3' },
     ],
   },
 };
