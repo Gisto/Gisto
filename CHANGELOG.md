@@ -6,6 +6,14 @@ All significant updates and improvements
 
 [Release candidate build](https://main-branch-gisto-app.netlify.app/)
 
+### 🚀 Features
+
+- *(ai)* Add Morse provider ([#649](https://github.com/gisto/gisto/issues/649))
+・ by Morse
+([@askmorse](https://github.com/askmorse))
+([ab017e5](https://github.com/gisto/gisto/commit/ab017e5a2526cde46a11ea6c0141acaabc4c0c26))
+
+
 ### 🧪 Testing
 
 - *(ai)* Assert the composer stays visible once a chat has messages ([#648](https://github.com/gisto/gisto/issues/648))
