@@ -55,17 +55,18 @@ export const FileCard = ({ file, index, dispatch, isEdit, errors, totalFiles }: 
   };
 
   return (
-    <Card key={`${index}-${file.language}`} className="hover:border-primary mb-4">
-      <CardHeader>
-        <CardTitle className="flex justify-between items-center">
+    <Card key={`${index}-${file.language}`} className="mb-3">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-3 py-2">
+        <CardTitle className="flex w-full items-center justify-between text-[13px] font-medium">
           <div className={cn('flex items-center gap-2', file.content === null && 'text-danger')}>
             {file.content === null && <Trash />} {file.filename || t('pages.new.newFile')}{' '}
             {file.content === null && <small>({t('pages.new.willBeDeletedUponUpdate')})</small>}
           </div>
           {totalFiles > 1 && file.content !== null && (
             <Button
-              size="sm"
-              variant="outline"
+              size="xs"
+              variant="ghost"
+              className="text-muted-foreground hover:text-danger"
               onClick={() => {
                 if (isEdit) {
                   dispatch({ type: 'SET_CONTENT', payload: null, index });
@@ -80,15 +81,15 @@ export const FileCard = ({ file, index, dispatch, isEdit, errors, totalFiles }: 
         </CardTitle>
       </CardHeader>
       {file.content !== null && (
-        <CardContent>
+        <CardContent className="p-3 pt-1">
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-8">
-              <label htmlFor="file" className="w-1/2 text-sm font-medium text-primary flex gap-2">
+              <label htmlFor="file" className="flex w-1/2 gap-2 text-xs font-medium text-muted-foreground">
                 {t('common.file')} <ZodError errors={errors} path={`files.${index}.filename`} />
               </label>
               <label
                 htmlFor="file-language"
-                className="w-1/2 text-sm font-medium text-primary flex gap-2"
+                className="flex w-1/2 gap-2 text-xs font-medium text-muted-foreground"
               >
                 {t('pages.new.fileSyntax')} ({t('common.optional').toLowerCase()})
               </label>
@@ -105,7 +106,7 @@ export const FileCard = ({ file, index, dispatch, isEdit, errors, totalFiles }: 
             </div>
 
             <div className="flex items-center justify-between">
-              <label htmlFor="file-content" className="text-sm font-medium text-primary flex gap-2">
+              <label htmlFor="file-content" className="flex gap-2 text-xs font-medium text-muted-foreground">
                 {t('pages.new.fileContent')}{' '}
                 <ZodError errors={errors} path={`files.${index}.content`} />
               </label>
@@ -125,7 +126,7 @@ export const FileCard = ({ file, index, dispatch, isEdit, errors, totalFiles }: 
                 onChange={handleContentChange}
                 onMount={handleEditorMount}
                 beforeMount={(monaco) => defineEditorThemes(monaco)}
-                className="border-primary border rounded p-1"
+                className="overflow-hidden rounded-md border border-border/70"
                 options={{
                   ...EDITOR_OPTIONS,
                   ...settings.editor,

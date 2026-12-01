@@ -295,6 +295,9 @@
       "apiKey": "API ключ",
       "uiLanguage": "Язык интерфейса (экспериментально)",
       "snippetProvider": "Поставщик сниппетов",
+      "newSnippetDefaults": "Значения по умолчанию для новых сниппетов",
+      "sidebarAndFiles": "Боковая панель и файлы",
+      "indentationAndFormatting": "Отступы и форматирование",
       "experimentalTranslation": "Экспериментально, машинный перевод, некоторые переводы неточны или недоступны.",
       "getApiKey": "Получите API ключ {provider} на {url}.",
       "apiKeyPlaceholder": "ваш api ключ",
@@ -331,7 +334,15 @@
         "green": "Зелёный",
         "emerald": "Изумрудный",
         "cyan": "Голубой",
-        "sky": "Небесный"
+        "sky": "Небесный",
+        "coral": "Коралловый",
+        "gold": "Золотой",
+        "olive": "Оливковый",
+        "mint": "Мятный",
+        "navy": "Тёмно-синий",
+        "lavender": "Лавандовый",
+        "brown": "Коричневый",
+        "maroon": "Бордовый"
       },
       "customColor": "Пользовательский цвет",
       "headingFont": "Шрифт заголовков",
@@ -432,7 +443,17 @@
       "issues": "Сообщить о проблеме",
       "github": "GitHub",
       "twitter": "Twitter",
-      "mitLicense": "MIT License · © {year} Gisto"
+      "mitLicense": "MIT License · © {year} Gisto",
+      "platformLabel": "Платформа",
+      "providerLabel": "Провайдер",
+      "builtLabel": "Сборка",
+      "platformDesktop": "Приложение",
+      "platformWeb": "Веб",
+      "copyDiagnostics": "Скопировать диагностику",
+      "diagnosticsCopied": "Диагностика скопирована",
+      "checkForUpdates": "Проверить обновления",
+      "upToDate": "У вас последняя версия",
+      "acknowledgements": "Создано на React, Vite, Monaco Editor и Tauri. Сторонние компоненты распространяются по своим лицензиям."
     }
   },
   "list": {

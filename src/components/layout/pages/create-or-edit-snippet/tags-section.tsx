@@ -26,10 +26,10 @@ type TagsSectionProps = {
 
 export const TagsSection = ({ tags, dispatch }: TagsSectionProps) => {
   return (
-    <div className="flex items-center flex-wrap">
+    <div className="flex flex-wrap items-center gap-1.5">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="ghost" className="mr-2" size="sm">
+          <Button variant="outline" size="icon-sm" className="shrink-0">
             <Plus className="size-3" />
           </Button>
         </SheetTrigger>
@@ -48,7 +48,7 @@ export const TagsSection = ({ tags, dispatch }: TagsSectionProps) => {
         </SheetContent>
       </Sheet>
       {tags.length === 0 ? (
-        <motion.small initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}>
+        <motion.small className="text-[11px] text-muted-foreground" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}>
           {t('pages.new.addTagsHelpText')}
         </motion.small>
       ) : (
@@ -62,10 +62,10 @@ export const TagsSection = ({ tags, dispatch }: TagsSectionProps) => {
               transition={{ duration: 0.3, type: 'spring' }}
               style={{ display: 'inline-block' }}
             >
-              <Badge className="mr-2 mb-2" variant="primary-outline">
+              <Badge className="gap-1" variant="secondary">
                 {tag}{' '}
                 <X
-                  className="size-3 ml-2 cursor-pointer hover:text-danger"
+                  className="size-3 cursor-pointer text-muted-foreground hover:text-danger"
                   onClick={() => dispatch({ type: 'REMOVE_TAG', payload: tag })}
                 />
               </Badge>
@@ -79,11 +79,11 @@ export const TagsSection = ({ tags, dispatch }: TagsSectionProps) => {
 
 export const TagsSectionLabel = () => {
   return (
-    <label htmlFor="tags" className="text-sm font-medium text-primary flex items-center gap-2">
+    <label htmlFor="tags" className="flex items-center gap-2 text-[13px] font-medium text-foreground">
       {upperCaseFirst(t('common.tags'))} ({t('common.optional').toLowerCase()}){' '}
       <Tooltip>
         <TooltipTrigger>
-          <Info className="size-4 stroke-gray-500" />
+          <Info className="size-3.5 text-muted-foreground" />
         </TooltipTrigger>
         <TooltipContent>
           <span

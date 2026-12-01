@@ -66,14 +66,12 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     const root = window.document.documentElement;
 
     root.classList.remove('light', 'dark');
+    updateSettings({ theme });
 
     if (theme === 'system') {
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
         ? 'dark'
         : 'light';
-      updateSettings({
-        theme: systemTheme,
-      });
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setResolvedTheme(systemTheme);
       root.classList.add(systemTheme);
@@ -81,7 +79,6 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
     }
     setResolvedTheme(theme);
     root.classList.add(theme);
-    updateSettings({ theme });
   }, [theme]);
 
   const value = {

@@ -67,7 +67,7 @@ export const DropZoneOverlay = ({ children, dispatch, defaultLanguage }: DropZon
       {isDragActive && (
         <motion.div
           className={cn(
-            'absolute inset-0 rounded-lg border-2 border-dashed border-primary bg-primary/20 z-20 flex items-center justify-center pointer-events-none'
+            'pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-lg border-2 border-dashed border-primary/60 bg-primary/5 backdrop-blur-[1px]'
           )}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -75,8 +75,8 @@ export const DropZoneOverlay = ({ children, dispatch, defaultLanguage }: DropZon
           transition={{ duration: 0.2 }}
         >
           <div className="text-center">
-            <p className="text-lg font-semibold text-primary">{t('pages.new.dropFilesHere')}</p>
-            <p className="text-sm text-muted-foreground">{t('pages.new.supportedFiles')}</p>
+            <p className="text-[13px] font-medium text-foreground">{t('pages.new.dropFilesHere')}</p>
+            <p className="text-[11px] text-muted-foreground">{t('pages.new.supportedFiles')}</p>
           </div>
         </motion.div>
       )}

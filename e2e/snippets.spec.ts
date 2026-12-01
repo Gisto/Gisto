@@ -60,7 +60,7 @@ test.describe('Snippet CRUD', () => {
         }
       });
       const pre = mdb?.querySelector('pre') as HTMLElement | null;
-      const snippetRoot = document.querySelector('div.h-screen.w-full') as HTMLElement | null;
+      const snippetRoot = document.querySelector('[data-testid="snippet"]') as HTMLElement | null;
       return {
         innerWidth: window.innerWidth,
         snippetRootWidth: snippetRoot

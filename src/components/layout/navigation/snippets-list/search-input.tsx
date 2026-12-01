@@ -151,10 +151,10 @@ export const SearchInput = ({ allSnippets }: SearchInputProps) => {
 
   return (
     <div className="relative w-full">
-      <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/70" />
       <Input
         placeholder={t('list.searchSnippets', { number: allSnippets.length })}
-        className="pl-8 w-full"
+        className="h-8 w-full bg-background/60 pl-8 pr-8 text-[13px]"
         type="search"
         value={localSearch}
         onChange={handleSearch}
@@ -164,12 +164,12 @@ export const SearchInput = ({ allSnippets }: SearchInputProps) => {
       />
 
       {showSuggestions && filteredSuggestions.length > 0 && (
-        <div className="absolute top-full left-0 right-0 bg-background border border-border rounded-md shadow-lg z-50 max-h-48 overflow-y-auto">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border/80 bg-popover py-1 shadow-xl">
           {filteredSuggestions.map((suggestion, index) => (
             <div
               key={suggestion}
               className={cn(
-                'px-3 py-2 cursor-pointer text-sm hover:bg-accent hover:text-accent-foreground',
+                'cursor-pointer px-2.5 py-1.5 text-[13px] text-popover-foreground hover:bg-accent',
                 index === selectedSuggestionIndex && 'bg-accent text-accent-foreground'
               )}
               onClick={() => handleSuggestionClick(suggestion)}
@@ -182,8 +182,8 @@ export const SearchInput = ({ allSnippets }: SearchInputProps) => {
       )}
       {!localSearch && (
         <Tooltip>
-          <TooltipTrigger className="absolute right-2 top-2.5 h-4 w-4 text-muted-foreground">
-            <Info className="size-4 text-muted-foreground" />
+          <TooltipTrigger className="absolute right-2 top-1/2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground/60 hover:text-muted-foreground">
+            <Info className="size-3.5" />
           </TooltipTrigger>
           <TooltipContent align="start">
             <div
