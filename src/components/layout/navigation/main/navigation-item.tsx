@@ -17,20 +17,22 @@ const Content = ({
 }) => (
   <div
     className={cn(
-      'flex justify-start gap-2 items-center transition-all duration-300 ease-in-out',
-      isCollapsed && 'justify-center'
+      'flex min-w-0 items-center gap-2',
+      isCollapsed && 'justify-center gap-0'
     )}
   >
     <Tooltip>
       <TooltipTrigger asChild>
-        <Icon className={cn('size-4', active && 'text-gold')} />
+        <span className="inline-flex size-4 shrink-0 items-center justify-center">
+          <Icon className={cn('size-4', active ? 'text-primary' : 'text-muted-foreground')} />
+        </span>
       </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={16}>
+      <TooltipContent side="right" sideOffset={10}>
         {label}
       </TooltipContent>
     </Tooltip>
 
-    {isCollapsed ? null : label}
+    {isCollapsed ? null : <span className="truncate">{label}</span>}
   </div>
 );
 
@@ -48,13 +50,13 @@ export const NavigationItem = ({
   const active = 'path' in props && props.path === currentPath;
 
   const wrapper = cn(
-    'relative flex justify-start gap-2 items-center mb-1.5 p-2 w-full cursor-pointer rounded-lg hover:bg-accent transition-all duration-300 ease-in-out',
-    active && 'bg-accent text-accent-foreground font-medium',
-    isCollapsed && 'justify-center'
+    'relative flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+    active && 'bg-accent font-medium text-accent-foreground',
+    isCollapsed && 'justify-center px-0'
   );
 
   const indicator = active ? (
-    <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gold" />
+    <span className="absolute -left-2 top-1/2 h-3.5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary" />
   ) : null;
 
   if ('path' in props) {

@@ -79,7 +79,7 @@ export const ExpandedEditor = ({
 
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => handleOpenChange(true)}>
+      <Button variant="ghost" size="xs" className="text-muted-foreground hover:text-foreground" onClick={() => handleOpenChange(true)}>
         <Expand />
         {t('common.expand')}
       </Button>
@@ -89,7 +89,7 @@ export const ExpandedEditor = ({
           className="max-w-[90vw] w-[90vw] max-h-[90vh] h-[90vh] flex flex-col"
         >
           <div className="flex flex-row items-center justify-between gap-4 mr-8">
-            <DialogTitle className="mr-24 flex-1">{filename || t('pages.new.newFile')}</DialogTitle>
+            <DialogTitle className="mr-24 flex-1 text-[13px] font-medium">{filename || t('pages.new.newFile')}</DialogTitle>
             {(showPreview || showJsonPreview || showCsvPreview) && (
               <Button
                 variant="ghost"
@@ -114,7 +114,7 @@ export const ExpandedEditor = ({
                   key={`modal-${index}-${language}`}
                   value={content}
                   onChange={(value) => onChange(value || '')}
-                  className="border-primary border rounded"
+                  className="overflow-hidden rounded-md border border-border/70"
                   options={{
                     ...EDITOR_OPTIONS,
                     ...settings.editor,
@@ -130,7 +130,7 @@ export const ExpandedEditor = ({
               )}
             </div>
             {(showPreview || showJsonPreview || showCsvPreview) && showPreviewPanel && (
-              <div className="w-1/2 overflow-auto border-primary border rounded">
+              <div className="w-1/2 overflow-auto rounded-md border border-border/70 bg-card/40">
                 {renderPreview()}
               </div>
             )}

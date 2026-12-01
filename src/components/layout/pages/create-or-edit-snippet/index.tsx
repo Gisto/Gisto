@@ -306,11 +306,16 @@ export const CreateOrEditSnippet = ({
   const kindLabel = t(meta.labelKey);
 
   return (
-    <div className="h-screen w-full min-w-0 border-r border-collapse">
+    <div data-testid="create-or-edit-snippet" className="flex h-full min-w-0 flex-1 flex-col">
       <PageHeader>
-        <div className="flex items-center justify-between w-full">
+        <div className="flex w-full items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => setIsCollapsed(!isCollapsed)}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={() => setIsCollapsed(!isCollapsed)}
+            >
               {!isCollapsed ? (
                 <SidebarClose className="size-4" />
               ) : (
@@ -318,7 +323,7 @@ export const CreateOrEditSnippet = ({
               )}
             </Button>
 
-            <div className="line-clamp-1">
+            <div className="truncate text-[13px] font-medium text-foreground">
               {edit
                 ? `${t(`pages.new.edit${upperCaseFirst(state.kind)}`)}: ${removeTags(edit.description)}`
                 : t(`pages.new.createNew${upperCaseFirst(state.kind)}`)}
@@ -328,15 +333,13 @@ export const CreateOrEditSnippet = ({
       </PageHeader>
       <DropZoneOverlay dispatch={dispatch} defaultLanguage={settings.newSnippetDefaultLanguage}>
         <PageContent>
-          <div className="m-8 flex gap-8">
-            <div
-              className={
-                meta.wide ? 'flex flex-col gap-4 flex-1 min-w-0' : 'flex flex-col gap-4 w-2/3'
-              }
-            >
+          <div className="mx-auto w-full max-w-4xl">
+            <div className="flex flex-col gap-5">
               {settings.specialSnippetKinds && (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-primary">{t('pages.new.type')}</span>
+                  <span className="text-[13px] font-medium text-foreground">
+                    {t('pages.new.type')}
+                  </span>
                   <Tabs
                     value={state.kind}
                     onValueChange={(value) =>
@@ -354,11 +357,11 @@ export const CreateOrEditSnippet = ({
                   </Tabs>
                 </div>
               )}
-              <div className="flex justify-between gap-8">
-                <div className="flex flex-col gap-2 w-full">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+                <div className="flex min-w-0 flex-col gap-2">
                   <label
                     htmlFor="description"
-                    className="text-sm font-medium text-primary flex gap-2"
+                    className="flex gap-2 text-[13px] font-medium text-foreground"
                   >
                     {t('pages.new.description')} <ZodError errors={errors} path={'description'} />
                   </label>
@@ -395,19 +398,13 @@ export const CreateOrEditSnippet = ({
                   )}
                 </div>
 
-                <div
-                  className={
-                    state.kind === 'kanban'
-                      ? 'flex flex-col gap-2 w-64 shrink-0'
-                      : 'flex flex-col gap-2 w-2/3'
-                  }
-                >
+                <div className="flex min-w-0 flex-col gap-2">
                   <TagsSectionLabel />
                   <TagsSection tags={state.tags} dispatch={dispatch} />
                 </div>
               </div>
               <KindEditor state={state} dispatch={dispatch} errors={errors} isEdit={!!edit} />
-              <div className="flex justify-between sticky bottom-0 bg-accent z-20 p-4">
+              <div className="sticky bottom-0 z-20 -mx-6 -mb-5 mt-1 flex items-center justify-between gap-3 border-t border-border/60 bg-background/90 px-6 py-3 backdrop-blur">
                 <div className="flex items-center gap-2">
                   {state.kind === 'snippet' && (
                     <>
@@ -433,11 +430,13 @@ export const CreateOrEditSnippet = ({
                   )}
                 </div>
 
-                <div className="self-center">{kindCounterLabel(state)}</div>
+                <div className="hidden self-center text-[11px] text-muted-foreground sm:block">
+                  {kindCounterLabel(state)}
+                </div>
 
                 <div className="flex gap-2">
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     onClick={() => {
                       dispatch({ type: 'RESET' });
                       navigate('/');

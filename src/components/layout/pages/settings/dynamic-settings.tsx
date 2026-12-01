@@ -46,18 +46,33 @@ interface SettingsProps {
 }
 
 const BASE_COLORS = [
-  { value: '201 45.5% 45.3%', hex: '#3F83A8', labelKey: 'pages.settings.baseColors.teal' },
-  { value: '217 83% 53%', hex: '#2470EB', labelKey: 'pages.settings.baseColors.blue' },
-  { value: '243 75% 59%', hex: '#5048E5', labelKey: 'pages.settings.baseColors.indigo' },
-  { value: '270 81% 56%', hex: '#8F34EA', labelKey: 'pages.settings.baseColors.purple' },
-  { value: '330 81% 60%', hex: '#EC4699', labelKey: 'pages.settings.baseColors.pink' },
   { value: '0 72% 51%', hex: '#DC2828', labelKey: 'pages.settings.baseColors.red' },
+  { value: '345 83% 41%', hex: '#9F1239', labelKey: 'pages.settings.baseColors.maroon' },
+  { value: '350 89% 60%', hex: '#F43F5E', labelKey: 'pages.settings.baseColors.rose' },
+  { value: '330 81% 60%', hex: '#EC4699', labelKey: 'pages.settings.baseColors.pink' },
+  { value: '16.1 100% 65.7%', hex: '#FF7F50', labelKey: 'pages.settings.baseColors.coral' },
   { value: '21 90% 48%', hex: '#E9590C', labelKey: 'pages.settings.baseColors.orange' },
+  { value: '28 72% 33%', hex: '#92541A', labelKey: 'pages.settings.baseColors.brown' },
   { value: '32 95% 44%', hex: '#DB7706', labelKey: 'pages.settings.baseColors.amber' },
-  { value: '142 71% 39%', hex: '#1DAA51', labelKey: 'pages.settings.baseColors.green' },
-  { value: '161 94% 30%', hex: '#059467', labelKey: 'pages.settings.baseColors.emerald' },
-  { value: '192 91% 36%', hex: '#088EAF', labelKey: 'pages.settings.baseColors.cyan' },
-  { value: '200 98% 39%', hex: '#0284C5', labelKey: 'pages.settings.baseColors.sky' },
+  { value: '43 96% 40%', hex: '#CA8A04', labelKey: 'pages.settings.baseColors.gold' },
+  { value: '48 96% 53%', hex: '#EAB308', labelKey: 'pages.settings.baseColors.yellow' },
+  { value: '80 39% 35%', hex: '#6B8E23', labelKey: 'pages.settings.baseColors.olive' },
+  { value: '84 81% 44%', hex: '#84CC16', labelKey: 'pages.settings.baseColors.lime' },
+  { value: '142 71% 39%', hex: '#16A34A', labelKey: 'pages.settings.baseColors.green' },
+  { value: '158 64% 52%', hex: '#34D399', labelKey: 'pages.settings.baseColors.mint' },
+  { value: '161 94% 30%', hex: '#059669', labelKey: 'pages.settings.baseColors.emerald' },
+  { value: '201 45.5% 45.3%', hex: '#3F83A8', labelKey: 'pages.settings.baseColors.teal' },
+  { value: '192 91% 36%', hex: '#06B6D4', labelKey: 'pages.settings.baseColors.cyan' },
+  { value: '200 98% 39%', hex: '#0EA5E9', labelKey: 'pages.settings.baseColors.sky' },
+  { value: '217 83% 53%', hex: '#2470EB', labelKey: 'pages.settings.baseColors.blue' },
+  { value: '224.4 64.3% 32.9%', hex: '#1E3A8A', labelKey: 'pages.settings.baseColors.navy' },
+  { value: '243 75% 59%', hex: '#5048E5', labelKey: 'pages.settings.baseColors.indigo' },
+  { value: '262 83% 58%', hex: '#7C3AED', labelKey: 'pages.settings.baseColors.violet' },
+  { value: '270 81% 56%', hex: '#8F34EA', labelKey: 'pages.settings.baseColors.purple' },
+  { value: '275.1 57.3% 67.8%', hex: '#B57EDC', labelKey: 'pages.settings.baseColors.lavender' },
+  { value: '292 84% 61%', hex: '#D946EF', labelKey: 'pages.settings.baseColors.fuchsia' },
+  { value: '215 16% 47%', hex: '#64748B', labelKey: 'pages.settings.baseColors.slate' },
+  { value: '0 0% 45%', hex: '#737373', labelKey: 'pages.settings.baseColors.gray' },
 ] as const;
 
 const FEATURE_FLAG_COPY: Record<string, { labelKey: string; descriptionKey?: string }> = {
@@ -148,7 +163,7 @@ const SpecialSelect = ({
   disabled?: boolean;
 }) => {
   return (
-    <div className="mb-4">
+    <div className="mb-3">
       <label className="mb-1 flex items-center gap-2">
         {label ?? camelToTitleCase(settingKey)}
         {tooltip && <SimpleTooltip className="max-w-2xs" content={tooltip} />}
@@ -204,8 +219,8 @@ function ModelSelect({
   }));
 
   return (
-    <div className="mb-4">
-      <label className="mb-2 flex items-center gap-2 text-sm font-medium">
+    <div className="mb-3">
+      <label className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
         {t('pages.settings.model')}
         <SimpleTooltip
           className="max-w-xs"
@@ -260,10 +275,10 @@ function ModelSelect({
 
             return (
               <span className="flex items-center gap-1.5 w-full">
-                <span className="flex-1 min-w-0 truncate text-sm">{model.label}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px]">{model.label}</span>
                 <SimpleTooltip
                   content={
-                    <div className="text-xs space-y-1 max-w-64">
+                    <div className="max-w-64 space-y-1 text-xs">
                       {model.description && (
                         <p className="text-muted-foreground leading-relaxed">{model.description}</p>
                       )}
@@ -326,7 +341,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
       : googleFonts.map((font) => ({ value: font.family, label: font.family }));
 
     return (
-      <div key={key} className="mb-4">
+      <div key={key} className="mb-3">
         <label className="block mb-1">{label}</label>
         <SearchableSelect
           options={fontOptions}
@@ -355,8 +370,8 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
     if (key === 'temperature') {
       const tempValue = parseFloat(value as string);
       return (
-        <div key={key} className="mb-4">
-          <label className="mb-2 flex items-center gap-2 text-sm font-medium">
+        <div key={key} className="mb-3">
+          <label className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
             {t('pages.settings.temperature')} <small>({tempValue})</small>
           </label>
           <Slider
@@ -372,9 +387,9 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
 
     if (typeof value === 'object' && value !== null) {
       return (
-        <div key={key} className="flex items-center space-x-2 mb-4">
+        <div key={key} className="mb-3 flex items-center gap-2">
           <DynamicSettings settings={value as SettingsType} onChange={onChange} path={fullPath} />
-          <label className=" mb-4">{camelToTitleCase(key)}</label>
+          <label className=" mb-3">{camelToTitleCase(key)}</label>
         </div>
       );
     }
@@ -384,7 +399,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
         const flag = FEATURE_FLAG_COPY[key];
 
         return (
-          <div key={key} className="flex items-start space-x-2 mb-4">
+          <div key={key} className="mb-3 flex items-start gap-2.5">
             <Switch
               checked={value}
               onCheckedChange={(checked) => onChange(fullPath, checked)}
@@ -393,7 +408,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             <div className="flex flex-col">
               <label>{flag ? t(flag.labelKey) : camelToTitleCase(key)}</label>
               {flag?.descriptionKey && (
-                <p className="text-xs text-muted-foreground">{t(flag.descriptionKey)}</p>
+                <p className="text-[11px] text-muted-foreground">{t(flag.descriptionKey)}</p>
               )}
             </div>
           </div>
@@ -402,7 +417,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
 
       case 'number': {
         return (
-          <div key={key} className="mb-4">
+          <div key={key} className="mb-3">
             <label className="block mb-1">
               {camelToTitleCase(key)} <small>({value})</small>
             </label>
@@ -422,7 +437,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
         {
           if (key === 'lineNumbers') {
             return (
-              <div key={key} className="flex items-center space-x-2 mb-4">
+              <div key={key} className="mb-3 flex items-center gap-2">
                 <Switch
                   checked={value === 'on'}
                   onCheckedChange={(checked) => onChange(fullPath, checked ? 'on' : 'off')}
@@ -437,7 +452,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               <>
                 <label className="block mb-1">{t('theme.theme')}</label>
                 <RadioGroup
-                  className="grid grid-cols-3 gap-4 mb-4"
+                  className="mb-3 grid grid-cols-3 gap-2"
                   onValueChange={(value: Theme) => {
                     onChange(fullPath, value);
                     setTheme(value);
@@ -497,11 +512,11 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
           if (key === 'baseColor') {
             const current = value as string;
             return (
-              <div key={key} className="mb-4">
-                <label className="block mb-2 text-sm font-medium">
+              <div key={key} className="mb-3">
+                <label className="mb-2 block text-[13px] font-medium text-foreground">
                   {t('pages.settings.baseColor')}
                 </label>
-                <div className="flex items-center gap-1.5">
+                <div className="grid grid-cols-[repeat(7,1.75rem)] gap-1.5">
                   {BASE_COLORS.map((color) => {
                     const selected = current === color.value;
                     return (
@@ -513,7 +528,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                         aria-pressed={selected}
                         onClick={() => onChange(fullPath, color.value)}
                         className={cn(
-                          'flex size-7 items-center justify-center rounded-full border transition-transform hover:scale-110',
+                          'flex w-7 h-7 flex-none items-center justify-center rounded-full border transition-transform hover:scale-110',
                           selected
                             ? 'border-foreground ring-2 ring-primary ring-offset-2 ring-offset-background'
                             : 'border-border'
@@ -531,7 +546,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                   })}
                   <label
                     title={t('pages.settings.customColor')}
-                    className="relative ml-0.5 flex size-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/50 transition-transform hover:scale-110"
+                    className="relative flex w-7 h-7 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-muted-foreground/50 transition-transform hover:scale-110"
                   >
                     <span
                       aria-hidden
@@ -608,7 +623,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               return null;
             }
             return (
-              <div key={key} className="mb-4">
+              <div key={key} className="mb-3">
                 <label className="block mb-1">{t('login.snippetBinBaseUrl')}</label>
                 <Input
                   type="text"
@@ -674,7 +689,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             return (
               <SpecialSelect
                 tooltip={
-                  <div className="text-primary-foreground">
+                  <div className="text-popover-foreground">
                     {t('pages.settings.experimentalTranslation')}
                   </div>
                 }
@@ -735,7 +750,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               })
             );
             return (
-              <div className="mb-4">
+              <div className="mb-3">
                 <label className="block mb-1">{camelToTitleCase(key)}</label>
                 <SearchableSelect
                   options={langOptions}
@@ -766,8 +781,10 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             const SelectedIcon = selectedProvider?.icon;
 
             return (
-              <div key={key} className="mb-4">
-                <label className="block mb-2 font-medium">{t('pages.settings.aiProvider')}</label>
+              <div key={key} className="mb-3">
+                <label className="mb-2 block text-[13px] font-medium text-foreground">
+                  {t('pages.settings.aiProvider')}
+                </label>
                 <Select
                   value={value}
                   onValueChange={(selectedValue) => {
@@ -775,19 +792,19 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                     onChange(`${path}.model`, '');
                   }}
                 >
-                  <SelectTrigger className="w-full h-auto min-h-[72px] px-4 py-3">
+                  <SelectTrigger className="h-auto min-h-[60px] w-full px-3 py-2.5">
                     <div className="flex items-center gap-3">
                       {SelectedIcon && (
-                        <span className="w-8 h-8 shrink-0">
+                        <span className="size-7 shrink-0">
                           <SelectedIcon />
                         </span>
                       )}
                       <div className="text-left">
-                        <div className="text-sm font-medium">
+                        <div className="text-[13px] font-medium">
                           {selectedProvider?.label ?? t('pages.settings.aiProvider')}
                         </div>
                         {selectedProvider && (
-                          <div className="text-xs text-muted-foreground mt-0.5">
+                          <div className="mt-0.5 text-[11px] text-muted-foreground">
                             {selectedProvider.description}
                           </div>
                         )}
@@ -805,15 +822,15 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                         <SelectItem
                           key={provider}
                           value={provider}
-                          className="cursor-pointer rounded-lg px-3 py-3 pl-3"
+                          className="cursor-pointer rounded-md px-2 py-2"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="w-8 h-8 shrink-0">
+                            <span className="size-7 shrink-0">
                               <IconComponent />
                             </span>
                             <div>
-                              <div className="text-sm font-medium">{providerData.label}</div>
-                              <div className="text-xs text-muted-foreground mt-0.5">
+                              <div className="text-[13px] font-medium">{providerData.label}</div>
+                              <div className="mt-0.5 text-[11px] text-muted-foreground">
                                 {providerData.description}
                               </div>
                             </div>
@@ -881,7 +898,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             }
 
             return (
-              <div key={key} className="mb-4">
+              <div key={key} className="mb-3">
                 <label className="block mb-1">Base URL</label>
                 <Input
                   type="text"
@@ -890,7 +907,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                   onChange={(e) => onChange(fullPath, e.target.value)}
                   className="w-full"
                 />
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   The Ollama server base URL, e.g. http://192.168.1.10:11434
                 </p>
               </div>
@@ -948,17 +965,17 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             const providerData = AI_PROVIDERS[provider];
 
             return (
-              <div key={key} className="mb-4">
-                <label className="mb-2 flex items-center gap-2 text-sm font-medium">
+              <div key={key} className="mb-3">
+                <label className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
                   {t('pages.settings.apiKey')}
                   {provider === 'ollama' && (
-                    <span className="text-xs text-muted-foreground">(optional)</span>
+                    <span className="text-[11px] text-muted-foreground">(optional)</span>
                   )}
                   {providerData?.apiKeyUrl && provider !== 'ollama' && (
                     <SimpleTooltip
                       className="max-w-2xs"
                       content={
-                        <div className="text-primary-foreground">
+                        <div className="text-popover-foreground">
                           {t('pages.settings.getApiKey', {
                             provider: providerData.label,
                             url: providerData.apiKeyUrl,
@@ -996,7 +1013,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
         }
 
         return (
-          <div key={key} className="mb-4">
+          <div key={key} className="mb-3">
             <label className="block mb-1">{camelToTitleCase(key)}</label>
             <Input type="text" value={value} onChange={(e) => onChange(fullPath, e.target.value)} />
           </div>

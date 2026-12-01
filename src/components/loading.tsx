@@ -1,4 +1,4 @@
-import { Loader } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 type LoadingProps = {
   message?: string;
@@ -8,9 +8,14 @@ type LoadingProps = {
 
 export const Loading = ({ message, className, size = 8 }: LoadingProps) => {
   return (
-    <div className={className || 'flex flex-col justify-center items-center w-full h-screen'}>
-      <Loader className={`size-${size} animate-spin`} />
-      {message && <div className="mt-4">{message}</div>}
+    <div
+      className={
+        className ||
+        'flex h-screen w-full flex-col items-center justify-center gap-3 bg-background'
+      }
+    >
+      <Loader2 className={`size-${size} animate-spin text-muted-foreground`} />
+      {message && <div className="text-[13px] text-muted-foreground">{message}</div>}
     </div>
   );
 };

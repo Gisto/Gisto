@@ -84,9 +84,9 @@ const TreeNode = ({ name, color, count, snippets, depth, allExpanded, special }:
   return (
     <div>
       <div
-        className={`flex items-center gap-1 px-2 py-1.5 cursor-pointer select-none transition-colors ${
-          isHovered ? 'bg-accent' : 'hover:bg-accent/50'
-        } ${special ? 'text-primary font-medium' : ''}`}
+        className={`flex h-7 cursor-pointer select-none items-center gap-1.5 px-2 transition-colors ${
+          isHovered ? 'bg-accent/60' : 'hover:bg-accent/40'
+        } ${special ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
         onClick={handleToggle}
         onMouseEnter={() => setIsHovered(true)}
@@ -97,8 +97,8 @@ const TreeNode = ({ name, color, count, snippets, depth, allExpanded, special }:
         )}
         {count === 0 && <div className="size-3" />}
         <TreeRowIcon special={special} depth={depth} isOpen={isOpen} color={color} />
-        <span className="text-sm truncate flex-1">{name}</span>
-        <Badge variant="secondary" className="ml-auto text-xs h-5 font-numbers">
+        <span className="flex-1 truncate text-[13px]">{name}</span>
+        <Badge variant="secondary" className="ml-auto h-4 px-1.5 font-numbers text-[10px]">
           {count}
         </Badge>
       </div>
@@ -107,7 +107,7 @@ const TreeNode = ({ name, color, count, snippets, depth, allExpanded, special }:
           {snippets.map((snippet) => (
             <div
               key={snippet.id}
-              className="flex items-center gap-2 px-3 py-1.5 cursor-pointer hover:bg-accent transition-colors"
+              className="flex h-7 cursor-pointer items-center gap-2 pr-2 text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
               style={{ paddingLeft: `${(depth + 1) * 12 + 20}px` }}
               onClick={(e) => {
                 e.stopPropagation();
@@ -121,7 +121,7 @@ const TreeNode = ({ name, color, count, snippets, depth, allExpanded, special }:
               ) : (
                 <FileCode className="size-3 text-muted-foreground" />
               )}
-              <span className="text-sm truncate">{snippet.title || t('common.untitled')}</span>
+              <span className="truncate text-xs">{snippet.title || t('common.untitled')}</span>
               {openInEditor[snippet.id] && (
                 <Tooltip delayDuration={100}>
                   <TooltipTrigger asChild>

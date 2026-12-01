@@ -71,8 +71,8 @@ describe('google-fonts', () => {
 
     it('skips families already preloaded in index.html', async () => {
       const { loadGoogleFont } = await importFresh();
-      loadGoogleFont('Titillium Web');
-      loadGoogleFont('Bodoni Moda');
+      loadGoogleFont('Geist');
+      loadGoogleFont('Geist Mono');
       expect(document.head.querySelectorAll('link[href*="fonts.googleapis.com"]')).toHaveLength(0);
     });
 

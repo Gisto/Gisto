@@ -9,22 +9,28 @@ const InputPassword = React.forwardRef<HTMLInputElement, React.ComponentProps<'i
     const [show, setMask] = useState<boolean>(false);
 
     return (
-      <div className={'relative flex items-center gap-2'}>
+      <div className={'relative flex items-center'}>
         <input
           type={show ? 'text' : 'password'}
           className={cn(
-            'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
-            !show && ' tracking-wide',
+            'flex h-8 w-full rounded-md border border-input bg-transparent px-2.5 py-1 pr-9 text-[13px] shadow-xs transition-[border-color,box-shadow] placeholder:text-muted-foreground/70',
+            'focus-visible:border-ring/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/25',
+            'disabled:cursor-not-allowed disabled:opacity-50',
+            !show && 'tracking-wide',
             className
           )}
           ref={ref}
           {...props}
         />
-        {show ? (
-          <Eye className="w-4 h-4 cursor-pointer" onClick={() => setMask(false)} />
-        ) : (
-          <EyeClosed className="w-4 h-4 cursor-pointer" onClick={() => setMask(true)} />
-        )}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={show ? 'Hide' : 'Show'}
+          onClick={() => setMask(!show)}
+          className="absolute right-1.5 inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {show ? <Eye className="size-3.5" /> : <EyeClosed className="size-3.5" />}
+        </button>
       </div>
     );
   }

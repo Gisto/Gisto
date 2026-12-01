@@ -29,7 +29,7 @@ import { useSnippets } from '@/hooks/use-snippets.tsx';
 import { t } from '@/lib/i18n';
 import { globalState, useStoreValue } from '@/lib/store/globalState.ts';
 import { SnippetEnrichedType } from '@/types/snippet.ts';
-import { searchFilter } from '@/utils';
+import { cn, searchFilter } from '@/utils';
 const ListStatus = ({
   filteredCount,
   totalCount,
@@ -108,22 +108,16 @@ const LazyListItem = ({ snippet }: { snippet: SnippetEnrichedType }) => {
   const [isInView, ref] = useIntersectionObserver<HTMLDivElement>();
 
   return (
-    <div ref={ref}>{isInView ? <ListItem snippet={snippet} /> : <div className="h-[80px]" />}</div>
+    <div ref={ref}>{isInView ? <ListItem snippet={snippet} /> : <div className="h-[68px]" />}</div>
   );
 };
 
 const ListSkeleton = () =>
   [...Array.from({ length: 10 })].map((_, index) => {
     return (
-      <div key={`item-${index}`}>
-        <div className="p-4 animate-pulse border-b hover:border-l-primary hover:border-l-4 transform transition-all">
-          <div className="w-2/3 h-4 bg-accent rounded mb-4"></div>
-          <div className="w-full h-6 bg-accent rounded mb-4"></div>
-          <div className="flex justify-between gap-8">
-            <div className="w-1/2 h-3 bg-accent rounded"></div>
-            <div className="w-1/2 h-3 bg-accent rounded"></div>
-          </div>
-        </div>
+      <div key={`item-${index}`} className="border-b border-border/50 px-3 py-3">
+        <div className="h-3 w-2/3 animate-pulse rounded bg-accent" />
+        <div className="mt-2 h-2.5 w-1/2 animate-pulse rounded bg-accent/70" />
       </div>
     );
   });
@@ -173,7 +167,7 @@ const SnippetsListFooter = ({
   apiRateLimits?: { remaining: number; limit: number; reset: string } | null;
 }) => {
   return (
-    <div className="h-[48px] border-t flex items-center justify-between p-4 gap-2 text-[10px]">
+    <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-t border-border/60 px-2.5 text-[11px] text-muted-foreground">
       <div className="flex items-center gap-2">
         <ListStatus
           filteredCount={filteredCount}
@@ -244,50 +238,62 @@ export const Lists = ({
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <PageHeader>
+    <div data-testid="snippets-list" className="flex flex-col h-full">
+      <PageHeader classNames="gap-1.5 px-2">
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           onClick={handleCollapse}
-          className="transition-transform duration-300 ease-in-out hover:scale-110"
+          className="shrink-0 text-muted-foreground hover:text-foreground"
+          aria-label={isCollapsed ? t('common.expandAll') : t('common.collapseAll')}
         >
-          {!isCollapsed ? (
-            <SidebarClose className="size-4 transition-transform duration-300 ease-in-out" />
-          ) : (
-            <SidebarOpen className="size-4 transition-transform duration-300 ease-in-out" />
-          )}
+          {!isCollapsed ? <SidebarClose className="size-4" /> : <SidebarOpen className="size-4" />}
         </Button>
-        <SearchInput allSnippets={allSnippets} />
-
+        <div className="min-w-0 flex-1">
+          <SearchInput allSnippets={allSnippets} />
+        </div>
         <FilterDropdown />
       </PageHeader>
-      <div className="flex items-center justify-between px-2 py-1.5 border-b">
-        <div className="flex items-center gap-1">
-          <span className="text-xs text-muted-foreground mr-1">{t('common.view')}:</span>
+      <div className="flex items-center justify-between gap-2 border-b border-border/60 px-2 py-1.5">
+        <div className="flex items-center gap-0.5 rounded-md bg-muted/50 p-0.5">
           <Button
-            variant={sidebarViewMode === 'list' ? 'secondary' : 'ghost'}
+            variant="ghost"
             size="xs"
             onClick={() => handleViewModeChange('list')}
-            className="h-6 px-1.5 text-xs gap-1"
+            className={cn(
+              'h-6 gap-1 rounded-sm px-1.5 text-[11px]',
+              sidebarViewMode === 'list'
+                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                : 'text-muted-foreground'
+            )}
           >
             <List className="size-3" />
             {t('common.list')}
           </Button>
           <Button
-            variant={sidebarViewMode === 'tags' ? 'secondary' : 'ghost'}
+            variant="ghost"
             size="xs"
             onClick={() => handleViewModeChange('tags')}
-            className="h-6 px-1.5 text-xs gap-1"
+            className={cn(
+              'h-6 gap-1 rounded-sm px-1.5 text-[11px]',
+              sidebarViewMode === 'tags'
+                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                : 'text-muted-foreground'
+            )}
           >
             <Tag className="size-3" />
             {t('common.tags')}
           </Button>
           <Button
-            variant={sidebarViewMode === 'languages' ? 'secondary' : 'ghost'}
+            variant="ghost"
             size="xs"
             onClick={() => handleViewModeChange('languages')}
-            className="h-6 px-1.5 text-xs gap-1"
+            className={cn(
+              'h-6 gap-1 rounded-sm px-1.5 text-[11px]',
+              sidebarViewMode === 'languages'
+                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                : 'text-muted-foreground'
+            )}
           >
             <FileCode className="size-3" />
             {t('common.languages')}
@@ -311,7 +317,7 @@ export const Lists = ({
         )}
       </div>
       {sidebarViewMode === 'list' ? (
-        <ScrollArea className="flex-1 shadow-inner">
+        <ScrollArea className="flex-1">
           <SnippetListContent
             snippets={listOfSnippets}
             isLoading={isLoading}

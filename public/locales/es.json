@@ -295,6 +295,9 @@
       "apiKey": "Clave API",
       "uiLanguage": "Idioma de interfaz (experimental)",
       "snippetProvider": "Proveedor de fragmentos",
+      "newSnippetDefaults": "Valores predeterminados de nuevos fragmentos",
+      "sidebarAndFiles": "Barra lateral y archivos",
+      "indentationAndFormatting": "Sangría y formato",
       "experimentalTranslation": "Experimental, traducido automáticamente, algunas traducciones no son precisas o no están disponibles.",
       "getApiKey": "Obtén tu clave API de {provider} en {url}.",
       "apiKeyPlaceholder": "tu clave api",
@@ -331,7 +334,15 @@
         "green": "Verde",
         "emerald": "Esmeralda",
         "cyan": "Cian",
-        "sky": "Cielo"
+        "sky": "Cielo",
+        "coral": "Coral",
+        "gold": "Oro",
+        "olive": "Oliva",
+        "mint": "Menta",
+        "navy": "Azul marino",
+        "lavender": "Lavanda",
+        "brown": "Marrón",
+        "maroon": "Granate"
       },
       "customColor": "Color personalizado",
       "headingFont": "Fuente de encabezados",
@@ -432,7 +443,17 @@
       "issues": "Reportar un problema",
       "github": "GitHub",
       "twitter": "Twitter",
-      "mitLicense": "MIT License · © {year} Gisto"
+      "mitLicense": "MIT License · © {year} Gisto",
+      "platformLabel": "Plataforma",
+      "providerLabel": "Proveedor",
+      "builtLabel": "Compilado",
+      "platformDesktop": "Escritorio",
+      "platformWeb": "Web",
+      "copyDiagnostics": "Copiar diagnósticos",
+      "diagnosticsCopied": "Diagnósticos copiados",
+      "checkForUpdates": "Buscar actualizaciones",
+      "upToDate": "Estás en la última versión",
+      "acknowledgements": "Creado con React, Vite, Monaco Editor y Tauri. Los componentes de terceros se distribuyen bajo sus respectivas licencias."
     }
   },
   "list": {
