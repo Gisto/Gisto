@@ -9,5 +9,13 @@ export const PageHeader = ({
   children: React.ReactNode;
   classNames?: string;
 }) => (
-  <div className={cn('flex gap-2 h-[52px] items-center p-2 border-b', classNames)}>{children}</div>
+  <div
+    data-testid="page-header"
+    className={cn(
+      'flex h-12 shrink-0 items-center gap-2 border-b border-border/60 bg-background/80 px-4 backdrop-blur-sm',
+      classNames
+    )}
+  >
+    {children}
+  </div>
 );

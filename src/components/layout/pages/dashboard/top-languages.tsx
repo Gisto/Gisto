@@ -43,13 +43,13 @@ export const TopLanguages = () => {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
-        <CardTitle className="text-base text-foreground">
+        <CardTitle className="text-[13px] font-medium text-foreground">
           {t('pages.dashboard.topLanguages')}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-center gap-4">
         {rows.length === 0 ? (
-          <div className="text-sm text-muted-foreground">{t('list.noLanguages')}</div>
+          <div className="text-[13px] text-muted-foreground">{t('list.noLanguages')}</div>
         ) : (
           rows.map(([name, count], index) => (
             <div key={name}>

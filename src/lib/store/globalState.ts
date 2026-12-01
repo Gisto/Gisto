@@ -139,6 +139,17 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
 
   // NOTE: cleanJson, model and temperature are intentional settings — do not remove them during migration.
 
+  // Upgrade the pre-2.19 default typeface and accent to the current design system.
+  if (
+    settings.bodyFont === 'Titillium Web' &&
+    settings.headingFont === 'Titillium Web' &&
+    settings.numbersFont === 'Bodoni Moda'
+  ) {
+    settings.bodyFont = 'Geist';
+    settings.headingFont = 'Geist';
+    settings.numbersFont = 'Geist Mono';
+  }
+
   return settings as SettingsType;
 }
 
@@ -161,9 +172,9 @@ function loadSettingsFromLocalStorage() {
 export const defaultSettings: SettingsType = {
   theme: 'system',
   baseColor: '201 45.5% 45.3%',
-  headingFont: 'Titillium Web',
-  numbersFont: 'Bodoni Moda',
-  bodyFont: 'Titillium Web',
+  headingFont: 'Geist',
+  numbersFont: 'Geist Mono',
+  bodyFont: 'Geist',
   language: 'en',
   newSnippetDefaultLanguage: 'Text',
   sidebarCollapsedByDefault: false,

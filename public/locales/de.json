@@ -295,6 +295,9 @@
       "apiKey": "API-Schlüssel",
       "uiLanguage": "UI-Sprache (experimentell)",
       "snippetProvider": "Snippet-Anbieter",
+      "newSnippetDefaults": "Standardwerte für neue Snippets",
+      "sidebarAndFiles": "Seitenleiste & Dateien",
+      "indentationAndFormatting": "Einrückung & Formatierung",
       "experimentalTranslation": "Experimentell, maschinell übersetzt, einige Übersetzungen sind ungenau oder nicht verfügbar.",
       "getApiKey": "Erhalten Sie Ihren {provider} API-Schlüssel unter {url}.",
       "apiKeyPlaceholder": "Ihr API-Schlüssel",
@@ -331,7 +334,15 @@
         "green": "Grün",
         "emerald": "Smaragd",
         "cyan": "Cyan",
-        "sky": "Himmelblau"
+        "sky": "Himmelblau",
+        "coral": "Koralle",
+        "gold": "Gold",
+        "olive": "Olive",
+        "mint": "Minze",
+        "navy": "Marineblau",
+        "lavender": "Lavendel",
+        "brown": "Braun",
+        "maroon": "Weinrot"
       },
       "customColor": "Benutzerdefinierte Farbe",
       "headingFont": "Schriftart für Überschriften",
@@ -432,7 +443,17 @@
       "issues": "Problem melden",
       "github": "GitHub",
       "twitter": "Twitter",
-      "mitLicense": "MIT License · © {year} Gisto"
+      "mitLicense": "MIT License · © {year} Gisto",
+      "platformLabel": "Plattform",
+      "providerLabel": "Anbieter",
+      "builtLabel": "Erstellt",
+      "platformDesktop": "Desktop",
+      "platformWeb": "Web",
+      "copyDiagnostics": "Diagnose kopieren",
+      "diagnosticsCopied": "Diagnose kopiert",
+      "checkForUpdates": "Nach Updates suchen",
+      "upToDate": "Du verwendest die neueste Version",
+      "acknowledgements": "Erstellt mit React, Vite, Monaco Editor und Tauri. Drittanbieter-Komponenten werden unter ihren jeweiligen Lizenzen vertrieben."
     }
   },
   "list": {

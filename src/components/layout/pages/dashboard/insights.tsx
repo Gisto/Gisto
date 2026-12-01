@@ -51,7 +51,7 @@ export const Insights = () => {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
-        <CardTitle className="text-base text-foreground">{t('pages.dashboard.topTags')}</CardTitle>
+        <CardTitle className="text-[13px] font-medium text-foreground">{t('pages.dashboard.topTags')}</CardTitle>
       </CardHeader>
       <CardContent className="relative flex flex-1 items-center justify-center">
         <ChartContainer config={{}} className="h-[240px] w-full">
@@ -76,7 +76,7 @@ export const Insights = () => {
           </PieChart>
         </ChartContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-numbers text-3xl font-bold text-foreground">{totalTagUsages}</span>
+          <span className="font-numbers text-2xl font-semibold text-foreground">{totalTagUsages}</span>
           <span className="text-xs text-muted-foreground">{t('common.tags')}</span>
         </div>
       </CardContent>

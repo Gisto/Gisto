@@ -295,6 +295,9 @@
       "apiKey": "APIキー",
       "uiLanguage": "UI言語（実験的）",
       "snippetProvider": "スニペットプロバイダ",
+      "newSnippetDefaults": "新規スニペットの既定値",
+      "sidebarAndFiles": "サイドバーとファイル",
+      "indentationAndFormatting": "インデントとフォーマット",
       "experimentalTranslation": "実験的、機械翻訳、一部の翻訳は正確でない、または利用できません。",
       "getApiKey": "{url}であなたの{provider} APIキーを取得します。",
       "apiKeyPlaceholder": "あなたのAPIキー",
@@ -331,7 +334,15 @@
         "green": "緑",
         "emerald": "エメラルド",
         "cyan": "シアン",
-        "sky": "空色"
+        "sky": "空色",
+        "coral": "コーラル",
+        "gold": "ゴールド",
+        "olive": "オリーブ",
+        "mint": "ミント",
+        "navy": "ネイビー",
+        "lavender": "ラベンダー",
+        "brown": "ブラウン",
+        "maroon": "マルーン"
       },
       "customColor": "カスタムカラー",
       "headingFont": "見出しフォント",
@@ -432,7 +443,17 @@
       "issues": "問題を報告",
       "github": "GitHub",
       "twitter": "Twitter",
-      "mitLicense": "MIT License · © {year} Gisto"
+      "mitLicense": "MIT License · © {year} Gisto",
+      "platformLabel": "プラットフォーム",
+      "providerLabel": "プロバイダー",
+      "builtLabel": "ビルド",
+      "platformDesktop": "デスクトップ",
+      "platformWeb": "ウェブ",
+      "copyDiagnostics": "診断情報をコピー",
+      "diagnosticsCopied": "診断情報をコピーしました",
+      "checkForUpdates": "アップデートを確認",
+      "upToDate": "最新バージョンです",
+      "acknowledgements": "React、Vite、Monaco Editor、Tauri で構築されています。サードパーティ製コンポーネントはそれぞれのライセンスに従って配布されています。"
     }
   },
   "list": {

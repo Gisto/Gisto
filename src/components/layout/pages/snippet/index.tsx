@@ -340,13 +340,20 @@ export const SnippetContent = () => {
     updateFileContent(FLASHCARDS_FILENAME, content);
 
   return (
-    <div className="h-screen w-full min-w-0 border-r border-collapse">
+    <div data-testid="snippet" className="flex h-full min-w-0 flex-1 flex-col">
       <PageHeader>
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-2">
-            <div className="line-clamp-1">
-              {removeTags(snippet.description) || t('common.untitled')}
-            </div>
+        <div className="flex w-full items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <div className="truncate text-[13px] font-medium text-foreground">
+                  {removeTags(snippet.description) || t('common.untitled')}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                {removeTags(snippet.description) || t('common.untitled')}
+              </TooltipContent>
+            </Tooltip>
 
             {kind !== 'snippet' && (
               <Badge variant="secondary">{upperCaseFirst(t(`common.${kind}`))}</Badge>
@@ -369,17 +376,17 @@ export const SnippetContent = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 ml-6">
+          <div className="flex shrink-0 items-center gap-1">
             {isAiAvailable() && (
               <Button
                 variant="ghost"
-                size="icon"
-                className="-mx-3"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-foreground"
                 onClick={() => setChatOpen(true)}
               >
                 <Sparkles
                   className="size-4 text-primary"
-                  style={{ filter: 'drop-shadow(0 0 6px hsl(var(--primary)))' }}
+                  style={{ filter: 'drop-shadow(0 0 4px hsl(var(--primary) / 0.6))' }}
                 />
                 <span className="sr-only">{t('components.aiAssistant')}</span>
               </Button>
@@ -387,13 +394,13 @@ export const SnippetContent = () => {
 
             {isStructuredKind && (
               <>
-                <Separator orientation="vertical" className="mx-2 h-6" />
+                <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
                 <Tooltip delayDuration={0}>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="-mx-3"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-foreground"
                       onClick={() => setShowSource((value) => !value)}
                     >
                       {showSource ? <ListTree className="size-4" /> : <Code2 className="size-4" />}
@@ -409,14 +416,14 @@ export const SnippetContent = () => {
               </>
             )}
 
-            <Separator orientation="vertical" className="mx-2 h-6" />
+            <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
 
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="-mx-3"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-foreground"
                   onClick={() => setFullScreen((value) => !value)}
                 >
                   {fullScreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
@@ -430,12 +437,12 @@ export const SnippetContent = () => {
               </TooltipContent>
             </Tooltip>
 
-            <Separator orientation="vertical" className="mx-2 h-6" />
+            <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
 
             <Button
               variant="ghost"
-              size="icon"
-              className="-mx-3"
+              size="icon-sm"
+              className="text-muted-foreground hover:text-foreground"
               onClick={() => navigate(`/edit/${snippet.id}`)}
             >
               <Pencil className="size-4" />
@@ -444,11 +451,11 @@ export const SnippetContent = () => {
 
             {isHistorySupported && (
               <>
-                <Separator orientation="vertical" className="mx-2 h-6" />
+                <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="-mx-3"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-foreground"
                   onClick={() => setHistoryOpen(true)}
                 >
                   <History className="size-4" />
@@ -457,9 +464,9 @@ export const SnippetContent = () => {
               </>
             )}
 
-            <Separator orientation="vertical" className="mx-2 h-6" />
+            <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
 
-            {snippetState && snippetState.isPublic ? (
+            {snippet.public ? (
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
                   <Button
@@ -478,8 +485,8 @@ export const SnippetContent = () => {
                       }
                     }}
                     variant="ghost"
-                    size="icon"
-                    className="-mx-3"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-foreground"
                   >
                     <Shield
                       strokeWidth={1.5}
@@ -511,8 +518,8 @@ export const SnippetContent = () => {
                       }
                     }}
                     variant="ghost"
-                    size="icon"
-                    className="-mx-3"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-foreground"
                   >
                     <ShieldCheck
                       strokeWidth={1.5}
@@ -527,14 +534,14 @@ export const SnippetContent = () => {
               </Tooltip>
             )}
 
-            <Separator orientation="vertical" className="mx-2 h-6" />
+            <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
             {snippetService.capabilities.supportsStars && (
               <>
                 {snippetState && snippetState.starred ? (
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="-mx-3"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-foreground"
                     onClick={async () => await snippetService.deleteStar(snippet.id)}
                   >
                     <Star className="size-4 fill-primary stroke-primary" />
@@ -543,8 +550,8 @@ export const SnippetContent = () => {
                 ) : (
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="-mx-3"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-foreground"
                     onClick={async () => await snippetService.addStar(snippet.id)}
                   >
                     <Star className="size-4" />
@@ -552,13 +559,17 @@ export const SnippetContent = () => {
                   </Button>
                 )}
 
-                <Separator orientation="vertical" className="mx-2 h-6" />
+                <Separator orientation="vertical" className="mx-0.5 h-4 bg-border/70" />
               </>
             )}
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild className="">
-                <Button variant="ghost" size="icon" className="-ml-3">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-foreground"
+                >
                   <MoreVertical className="h-4 w-4" />
                   <span className="sr-only">{t('common.more')}</span>
                 </Button>
@@ -641,6 +652,7 @@ export const SnippetContent = () => {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
+                  data-testid="delete-snippet"
                   className="text-danger"
                   onClick={async () => {
                     const confirmation = await confirm(
@@ -673,13 +685,13 @@ export const SnippetContent = () => {
         )}
       >
         {fullScreen && (
-          <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
-            <div className="line-clamp-1 text-sm font-medium">
+          <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-background px-4">
+            <div className="truncate text-[13px] font-medium">
               {removeTags(snippet.description) || t('common.untitled')}
             </div>
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               onClick={() => setFullScreen(false)}
               aria-label={t('pages.snippet.exitFullScreen')}
             >

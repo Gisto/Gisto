@@ -64,23 +64,22 @@ export const MainLayout = () => {
   }, []);
 
   return (
-    <div className="overflow-hidden bg-background w-screen h-dvh sticky">
-      <div className="flex border-t border-border/60">
-        <div
+    <div
+      data-testid="layout"
+      className="sticky h-dvh w-screen overflow-hidden bg-background text-foreground"
+    >
+      <div className="flex h-full">
+        <aside
           className={cn(
-            'h-screen border-b border-r border-border/60 bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out',
-            isCollapsed ? 'w-[52px] min-w-[52px]' : 'w-[200px] min-w-[200px]'
+            'h-full shrink-0 border-r border-border/60 bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out',
+            isCollapsed ? 'w-[60px]' : 'w-[232px]'
           )}
         >
           <Navigation isCollapsed={isCollapsed} />
-        </div>
+        </aside>
 
         {isListHidden ? null : (
-          <div
-            className={cn(
-              'h-screen w-[380px] min-w-[380px] sm:w-[340px] sm:min-w-[340px] border-r border-border/60 bg-card shadow-[4px_0_16px_-8px] shadow-black/5 transition-all duration-300 ease-in-out'
-            )}
-          >
+          <div className="h-full w-[336px] shrink-0 border-r border-border/60 bg-card/40">
             <Lists isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
           </div>
         )}
@@ -93,7 +92,10 @@ export const MainLayout = () => {
           onNavigate={handleNavigate}
         />
       </div>
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-30 bg-grain opacity-[0.04]" />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-30 bg-grain opacity-[0.015] mix-blend-overlay"
+      />
     </div>
   );
 };
