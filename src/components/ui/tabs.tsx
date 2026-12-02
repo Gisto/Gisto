@@ -60,7 +60,9 @@ const TabsTrigger = React.forwardRef<
     <TabsPrimitive.Trigger
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ring-offset-background transition-[background-color,color,box-shadow] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:ring-1 data-[state=active]:ring-primary',
+        'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ring-offset-background transition-[background-color,color,box-shadow] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+        props?.variant !== 'line' &&
+          'data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:ring-1 data-[state=active]:ring-primary',
         props?.variant === 'line' &&
           'mx-0 -mb-px inline-flex items-center justify-start whitespace-nowrap rounded-none border-b-2 border-transparent px-2.5 py-2 text-[13px] font-medium shadow-none transition-colors first-of-type:ml-0 disabled:pointer-events-none disabled:text-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium data-[state=active]:text-foreground data-[state=active]:shadow-none',
         className
