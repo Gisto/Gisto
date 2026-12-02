@@ -479,6 +479,7 @@
     "snippetDeleted": "Snippet gelöscht",
     "sureToDelete": "\"{description}\" wirklich löschen?",
     "searchSnippets": "Suche in {number} Snippets",
+    "clearSearch": "Suche löschen",
     "filteredSnippets": "{filtered} von {number} Snippets",
     "viewAsList": "Als Liste anzeigen",
     "viewByTags": "Nach Tags anzeigen",

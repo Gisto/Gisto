@@ -1,4 +1,4 @@
-import { Info, Search } from 'lucide-react';
+import { Info, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Input } from '@/components/ui/input.tsx';
@@ -154,7 +154,7 @@ export const SearchInput = ({ allSnippets }: SearchInputProps) => {
       <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/70" />
       <Input
         placeholder={t('list.searchSnippets', { number: allSnippets.length })}
-        className="h-8 w-full bg-background/60 pl-8 pr-8 text-[13px]"
+        className="h-8 w-full bg-background/60 pl-8 pr-8 text-[13px] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         type="search"
         value={localSearch}
         onChange={handleSearch}
@@ -179,6 +179,16 @@ export const SearchInput = ({ allSnippets }: SearchInputProps) => {
             </div>
           ))}
         </div>
+      )}
+      {localSearch && (
+        <button
+          type="button"
+          aria-label={t('list.clearSearch')}
+          onClick={() => setLocalSearch('')}
+          className="absolute right-2 top-1/2 inline-flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground/60 hover:text-muted-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
       )}
       {!localSearch && (
         <Tooltip>

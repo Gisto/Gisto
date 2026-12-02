@@ -479,6 +479,7 @@
     "snippetDeleted": "代码片段已删除",
     "sureToDelete": "确定要删除\"{description}\"代码片段吗？",
     "searchSnippets": "在 {number} 个代码片段中搜索",
+    "clearSearch": "清除搜索",
     "filteredSnippets": "{filtered} / {number} 个代码片段",
     "viewAsList": "列表视图",
     "viewByTags": "按标签查看",

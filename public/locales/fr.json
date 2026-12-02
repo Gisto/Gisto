@@ -479,6 +479,7 @@
     "snippetDeleted": "Extrait supprimé",
     "sureToDelete": "Voulez-vous vraiment supprimer l’extrait \"{description}\" ?",
     "searchSnippets": "Rechercher dans {number} extraits",
+    "clearSearch": "Effacer la recherche",
     "filteredSnippets": "{filtered} sur {number} extraits",
     "viewAsList": "Afficher en liste",
     "viewByTags": "Afficher par tags",

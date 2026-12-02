@@ -479,6 +479,7 @@
     "snippetDeleted": "スニペットが削除されました",
     "sureToDelete": "「{description}」スニペットを削除してもよろしいですか?",
     "searchSnippets": "{number}個のスニペットで検索",
+    "clearSearch": "検索をクリア",
     "filteredSnippets": "{number}個のうち{filtered}個のスニペット",
     "viewAsList": "リスト表示",
     "viewByTags": "タグで表示",
