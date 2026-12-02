@@ -263,7 +263,7 @@ export const Lists = ({
             className={cn(
               'h-6 gap-1 rounded-sm px-1.5 text-[11px]',
               sidebarViewMode === 'list'
-                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                ? 'text-primary ring-1 ring-primary hover:bg-transparent'
                 : 'text-muted-foreground'
             )}
           >
@@ -277,7 +277,7 @@ export const Lists = ({
             className={cn(
               'h-6 gap-1 rounded-sm px-1.5 text-[11px]',
               sidebarViewMode === 'tags'
-                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                ? 'text-primary ring-1 ring-primary hover:bg-transparent'
                 : 'text-muted-foreground'
             )}
           >
@@ -291,7 +291,7 @@ export const Lists = ({
             className={cn(
               'h-6 gap-1 rounded-sm px-1.5 text-[11px]',
               sidebarViewMode === 'languages'
-                ? 'bg-background text-foreground shadow-xs hover:bg-background'
+                ? 'text-primary ring-1 ring-primary hover:bg-transparent'
                 : 'text-muted-foreground'
             )}
           >
