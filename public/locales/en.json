@@ -486,6 +486,7 @@
     "snippetDeleted": "Snippet deleted",
     "sureToDelete": "Are you sure you want to delete \"{description}\" snippet?",
     "searchSnippets": "Search in {number} snippets",
+    "clearSearch": "Clear search",
     "filteredSnippets": "{filtered} of {number} snippets",
     "viewAsList": "View as list",
     "viewByTags": "View by tags",

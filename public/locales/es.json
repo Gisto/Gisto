@@ -479,6 +479,7 @@
     "snippetDeleted": "Fragmento eliminado",
     "sureToDelete": "¿Estás seguro de que deseas eliminar el fragmento \"{description}\"?",
     "searchSnippets": "Buscar en {number} fragmentos",
+    "clearSearch": "Borrar búsqueda",
     "filteredSnippets": "{filtered} de {number} fragmentos",
     "viewAsList": "Ver como lista",
     "viewByTags": "Ver por etiquetas",

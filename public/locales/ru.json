@@ -479,6 +479,7 @@
     "snippetDeleted": "Фрагмент удалён",
     "sureToDelete": "Удалить фрагмент \"{description}\"?",
     "searchSnippets": "Поиск в {number} фрагментах",
+    "clearSearch": "Очистить поиск",
     "filteredSnippets": "{filtered} из {number} фрагментов",
     "viewAsList": "Показать списком",
     "viewByTags": "Показать по тегам",
