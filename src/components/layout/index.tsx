@@ -66,7 +66,7 @@ export const MainLayout = () => {
   return (
     <div
       data-testid="layout"
-      className="sticky h-dvh w-screen overflow-hidden bg-background text-foreground"
+      className="sticky h-dvh w-screen overflow-hidden border-t border-border/60 bg-background text-foreground"
     >
       <div className="flex h-full">
         <aside

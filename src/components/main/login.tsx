@@ -148,7 +148,7 @@ export const Login = ({ onTokenSubmit, token, isValid }: LoginProps) => {
   );
 
   return (
-    <div className="flex flex-col justify-center items-center h-screen bg-secondary bg-light-pattern dark:bg-dark-pattern">
+    <div className="flex flex-col justify-center items-center h-screen border-t border-border/60 bg-secondary bg-light-pattern dark:bg-dark-pattern">
       <div className="absolute top-2 right-2">
         <ThemeProvider>
           <ThemeSwitcher />
