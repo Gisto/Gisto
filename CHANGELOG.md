@@ -6,32 +6,35 @@ All significant updates and improvements
 
 [Release candidate build](https://main-branch-gisto-app.netlify.app/)
 
-### 🐛 Bug Fixes
+### 🚀 Features
 
-- Ui improve better views and components ([#650](https://github.com/gisto/gisto/issues/650))
+- *(ui)* Ui improve better views and components ([#650](https://github.com/gisto/gisto/issues/650))
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
-([c15070c](https://github.com/gisto/gisto/commit/c15070c6269208a33e6acae3de16f84aa9a40e53))
+([6a5dafa](https://github.com/gisto/gisto/commit/6a5dafae69c5731023017b434da8c3fb9edb80db))
+
+
+### 🐛 Bug Fixes
 
 - *(layout)* Add top border to app shell and login
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
-([ec48975](https://github.com/gisto/gisto/commit/ec48975aeb470d404a5f1cd3be27fc7bee8194a8))
+([490d55e](https://github.com/gisto/gisto/commit/490d55e8d084c9b7e82c86d713bf0b76730885d8))
 
 - *(sidebar)* Outline selected list view tabs
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
-([e4952e5](https://github.com/gisto/gisto/commit/e4952e506d8ba103756f6d0d3f51c4c10c4bd48f))
+([d71787c](https://github.com/gisto/gisto/commit/d71787cc8e9d5eb851633e798956a25b05f5b297))
 
 - *(tabs)* Remove ring from line variant tabs
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
-([b828e72](https://github.com/gisto/gisto/commit/b828e724d12ec0a56296306fb11c2927c370ebc1))
+([563c5eb](https://github.com/gisto/gisto/commit/563c5eb27a52429dbd928592dd97f454560abf5d))
 
 - *(search)* Replace native search clear control
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
-([2bc968d](https://github.com/gisto/gisto/commit/2bc968def5b45111a4797862d9f9c9d6636f6cae))
+([c28e9f9](https://github.com/gisto/gisto/commit/c28e9f93b2fa384e6165fc687d1b848b6117a435))
 
 
 ## v2.19.0
