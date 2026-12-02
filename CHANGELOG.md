@@ -13,6 +13,26 @@ All significant updates and improvements
 ([@sanusart](https://github.com/sanusart))
 ([c15070c](https://github.com/gisto/gisto/commit/c15070c6269208a33e6acae3de16f84aa9a40e53))
 
+- *(layout)* Add top border to app shell and login
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([ec48975](https://github.com/gisto/gisto/commit/ec48975aeb470d404a5f1cd3be27fc7bee8194a8))
+
+- *(sidebar)* Outline selected list view tabs
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([e4952e5](https://github.com/gisto/gisto/commit/e4952e506d8ba103756f6d0d3f51c4c10c4bd48f))
+
+- *(tabs)* Remove ring from line variant tabs
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([b828e72](https://github.com/gisto/gisto/commit/b828e724d12ec0a56296306fb11c2927c370ebc1))
+
+- *(search)* Replace native search clear control
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([2bc968d](https://github.com/gisto/gisto/commit/2bc968def5b45111a4797862d9f9c9d6636f6cae))
+
 
 ## v2.19.0
 
