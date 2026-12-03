@@ -10,6 +10,7 @@ import {
   UberLLMIcon,
   AtlasCloudIcon,
   MorseIcon,
+  WorldRouterIcon,
   GitHubIcon,
   GitLabIcon,
 } from '.';
@@ -57,6 +58,11 @@ describe('Icons', () => {
 
   it('renders MorseIcon', () => {
     const { asFragment } = render(<MorseIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders WorldRouterIcon', () => {
+    const { asFragment } = render(<WorldRouterIcon />);
     expect(asFragment()).toBeDefined();
   });
 

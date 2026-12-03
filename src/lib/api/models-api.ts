@@ -30,6 +30,7 @@ function getApiKey(provider: string): string | null {
     uberllm: 'uberllmApiKey',
     atlascloud: 'atlascloudApiKey',
     morse: 'morseApiKey',
+    worldrouter: 'worldrouterApiKey',
   };
   const key = keyField[provider];
   if (!key) return null;
@@ -146,6 +147,24 @@ export async function fetchMorseModels(): Promise<ModelInfo[]> {
   });
 }
 
+// WorldRouter's model list also has image, audio, embedding and video models.
+const WORLDROUTER_NON_CHAT_MODEL =
+  /image|dall-e|embed|tts|whisper|transcri|speech|audio|rerank|moderation|video|veo|sora/i;
+
+export async function fetchWorldRouterModels(): Promise<ModelInfo[]> {
+  const apiKey = getApiKey('worldrouter') || '';
+
+  // The model list needs a key; without one the preset model options are used
+  if (!apiKey) return [];
+
+  const models = await fetchModelList({
+    provider: 'WorldRouter',
+    url: 'https://inference-api.worldrouter.ai/v1/models',
+    headers: { Authorization: `Bearer ${apiKey}` },
+  });
+  return models.filter((model) => !WORLDROUTER_NON_CHAT_MODEL.test(model.id));
+}
+
 export async function fetchOpenAiModels(): Promise<ModelInfo[]> {
   const apiKey = getApiKey('openai');
   if (!apiKey) throw new Error(t('api.openAiApiKeyNotConfigured'));
@@ -240,6 +259,8 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchAtlasCloudModels();
     case 'morse':
       return fetchMorseModels();
+    case 'worldrouter':
+      return fetchWorldRouterModels();
     case 'ollama':
       return fetchOllamaModels();
     default:

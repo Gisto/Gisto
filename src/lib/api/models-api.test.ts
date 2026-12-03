@@ -7,6 +7,7 @@ import {
   fetchUberLLMModels,
   fetchAtlasCloudModels,
   fetchMorseModels,
+  fetchWorldRouterModels,
 } from './models-api.ts';
 
 const mockSettings: {
@@ -422,5 +423,46 @@ describe('fetchMorseModels', () => {
 
     await expect(fetchMorseModels()).resolves.toEqual([]);
     expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({});
+  });
+});
+
+describe('fetchWorldRouterModels', () => {
+  beforeEach(() => {
+    mockSettings.ai = { worldrouterApiKey: 'test-key' };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('fetches chat models from the WorldRouter endpoint with the key', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            { id: 'claude-sonnet-5-5', object: 'model' },
+            { id: 'deepseek-v4-flash', object: 'model' },
+            { id: 'gpt-image-2', object: 'model' },
+            { id: 'text-embedding-3-small', object: 'model' },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    await expect(fetchWorldRouterModels()).resolves.toEqual([
+      { id: 'claude-sonnet-5-5', name: 'claude-sonnet-5-5' },
+      { id: 'deepseek-v4-flash', name: 'deepseek-v4-flash' },
+    ]);
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://inference-api.worldrouter.ai/v1/models');
+    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer test-key' });
+  });
+
+  it('does not call the endpoint without a key', async () => {
+    mockSettings.ai = { worldrouterApiKey: '' };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    await expect(fetchWorldRouterModels()).resolves.toEqual([]);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
