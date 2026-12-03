@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { Store } from './store.ts';
 
+import type { MiniMaxM4Effort } from '@/constants/minimax-models.ts';
+
 import { SnippetEnrichedType } from '@/types/snippet.ts';
 
 const SETTINGS_STORAGE_KEY = 'gisto-app-settings';
@@ -81,6 +83,7 @@ export type StoreStateType = {
       morseApiKey?: string;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
+      minimaxM4Effort: MiniMaxM4Effort;
       ollamaMode: 'local' | 'remote';
       ollamaBaseUrl?: string;
       model: string;
@@ -216,6 +219,7 @@ export const defaultSettings: SettingsType = {
     minimaxApiKey: '',
     minimaxRegion: 'global_en',
     minimaxProtocol: 'openai',
+    minimaxM4Effort: 'max',
     ollamaMode: 'local',
     ollamaBaseUrl: '',
     ollamaApiKey: '',

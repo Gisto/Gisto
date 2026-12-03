@@ -293,6 +293,7 @@ describe('generateAiResponse', () => {
         minimaxRegion: region,
         minimaxProtocol: protocol,
         model: 'MiniMax-M3',
+        minimaxM4Effort: 'high',
         temperature: 0.7,
       };
 
@@ -323,6 +324,9 @@ describe('generateAiResponse', () => {
       const headers = request?.headers as Record<string, string>;
       const callBody = JSON.parse(request?.body as string);
       expect(callBody.model).toBe('MiniMax-M3');
+      expect(callBody.temperature).toBe(0.7);
+      expect(callBody.reasoning_effort).toBeUndefined();
+      expect(callBody.output_config).toBeUndefined();
       if (protocol === 'anthropic') {
         expect(headers['x-api-key']).toBe('test-key');
         expect(callBody.system).toBe('Follow the requested format.');
@@ -373,6 +377,74 @@ describe('generateAiResponse', () => {
       fetchSpy.mockRestore();
     }
   );
+
+  describe.each(['openai', 'anthropic'])('MiniMax-M4 over %s', (protocol) => {
+    it.each(['low', 'medium', 'high', 'xhigh', 'max', undefined, 'none'])(
+      'encodes effort %s and media for the selected protocol',
+      async (effort) => {
+        mockSettings.ai = {
+          activeAiProvider: 'minimax',
+          minimaxApiKey: 'test-key',
+          minimaxRegion: 'cn_zh',
+          minimaxProtocol: protocol,
+          minimaxM4Effort: effort,
+          model: 'MiniMax-M4',
+          temperature: 0.7,
+        };
+        const response =
+          protocol === 'openai'
+            ? { choices: [{ message: { content: 'OK' } }] }
+            : {
+                content: [
+                  { type: 'thinking', thinking: 'reasoning' },
+                  { type: 'text', text: 'OK' },
+                ],
+              };
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(response));
+        const img = 'data:image/png;base64,AQID';
+        const video = 'https://example.com/clip.mp4';
+        const result = await generateAiResponse({
+          prompt: '',
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: 'Describe the media.' },
+                { type: 'image_url', image_url: { url: img, detail: 'auto' } },
+                { type: 'video_url', video_url: { url: video } },
+              ],
+            },
+          ],
+        });
+        expect(result).toBe('OK');
+        const body = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+        const selectedEffort = effort === 'none' ? undefined : effort;
+        expect(body.model).toBe('MiniMax-M4');
+        expect(body.temperature).toBeUndefined();
+        expect(body.thinking).toBeUndefined();
+        expect(body.reasoning_effort).toBe(protocol === 'openai' ? selectedEffort : undefined);
+        expect(body.output_config).toEqual(
+          protocol === 'anthropic' && selectedEffort ? { effort: selectedEffort } : undefined
+        );
+        expect(body.messages[0].content).toEqual([
+          { type: 'text', text: 'Describe the media.' },
+          ...(protocol === 'anthropic'
+            ? [
+                {
+                  type: 'image',
+                  source: { type: 'base64', media_type: 'image/png', data: 'AQID' },
+                },
+                { type: 'video', source: { type: 'url', url: video } },
+              ]
+            : [
+                { type: 'image_url', image_url: { url: img } },
+                { type: 'video_url', video_url: { url: video } },
+              ]),
+        ]);
+        fetchSpy.mockRestore();
+      }
+    );
+  });
 
   it('cleans JSON code fences from response', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(

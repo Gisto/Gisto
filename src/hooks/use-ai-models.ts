@@ -81,6 +81,7 @@ const KNOWN_MODEL_LABELS: Record<string, string> = {
   'claude-3-haiku-20240307': 'Claude 3 Haiku',
   'MiniMax-M3': 'MiniMax-M3',
   'MiniMax-M3.1-Flash': 'MiniMax-M3.1-Flash',
+  'MiniMax-M4': 'MiniMax-M4',
 };
 
 export function useAiModels(provider: string | undefined): UseAiModelsResult {
