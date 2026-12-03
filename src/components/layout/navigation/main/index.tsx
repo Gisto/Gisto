@@ -21,6 +21,24 @@ const SectionLabel = ({ children, isCollapsed }: { children: ReactNode; isCollap
     </div>
   );
 
+const OnlineDot = ({ online, absolute }: { online: boolean; absolute?: boolean }) => (
+  <>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          className={cn(
+            'size-2 shrink-0 rounded-full ring-2 ring-sidebar',
+            absolute ? 'absolute -right-1 -top-1' : 'ml-2 inline-block',
+            online ? 'bg-success' : 'bg-danger'
+          )}
+        />
+      </TooltipTrigger>
+      <TooltipContent side="right">{t(online ? 'menu.onLine' : 'menu.offLine')}</TooltipContent>
+    </Tooltip>
+    <span className="sr-only">{t(online ? 'menu.onLine' : 'menu.offLine')}</span>
+  </>
+);
+
 export const Navigation = ({ isCollapsed }: { isCollapsed: boolean }) => {
   const online = useIsOnline();
   const user = useStoreValue('user');
@@ -51,41 +69,26 @@ export const Navigation = ({ isCollapsed }: { isCollapsed: boolean }) => {
   return (
     <div data-testid="main-navigation" className="flex h-full flex-col">
       <PageHeader classNames="border-sidebar-border/70 bg-transparent px-3 backdrop-blur-none">
-        <Link
-          to={'/'}
-          className={cn(
-            'flex min-w-0 items-center gap-2 rounded-md transition-opacity hover:opacity-80',
-            isCollapsed && 'mx-auto'
-          )}
-        >
-          <span className="relative flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground shadow-xs">
-            G
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  className={cn(
-                    'absolute -right-0.5 -top-0.5 size-2 rounded-full ring-2 ring-sidebar',
-                    online ? 'bg-success' : 'bg-danger'
-                  )}
-                />
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                {t(online ? 'menu.onLine' : 'menu.offLine')}
-              </TooltipContent>
-            </Tooltip>
-            <span className="sr-only">{t(online ? 'menu.onLine' : 'menu.offLine')}</span>
-          </span>
-          {!isCollapsed && (
-            <>
-              <span className="truncate text-[13px] font-semibold tracking-tight text-foreground">
-                Gisto
-              </span>
-              <span className="ml-auto font-numbers text-[10px] text-muted-foreground/60">
+        {isCollapsed ? (
+          <h1 className="whitespace-nowrap text-[1rem] font-bold text-primary transition-colors hover:text-primary/80">
+            <Link to="/" className="relative inline-flex">
+              {'{ G }'}
+              <OnlineDot online={online} absolute />
+            </Link>
+          </h1>
+        ) : (
+          <div className="flex w-full items-center justify-between">
+            <h2 className="font-heading text-xl font-bold text-primary transition-colors hover:text-primary/80">
+              <Link to="/" className="relative inline-flex">
+                <span className="text-primary">{'{ Gisto }'}</span>
+              </Link>{' '}
+              <small className="font-numbers text-xs font-light text-muted-foreground">
                 v{version}
-              </span>
-            </>
-          )}
-        </Link>
+              </small>
+              <OnlineDot online={online} />
+            </h2>
+          </div>
+        )}
       </PageHeader>
 
       <div className="flex-1 overflow-y-auto p-2">
