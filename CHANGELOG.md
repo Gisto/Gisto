@@ -41,6 +41,11 @@ All significant updates and improvements
 ([@sanusart](https://github.com/sanusart))
 ([c28e9f9](https://github.com/gisto/gisto/commit/c28e9f93b2fa384e6165fc687d1b848b6117a435))
 
+- Logo and online indicatr and screenshots e2e
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([46c50f7](https://github.com/gisto/gisto/commit/46c50f75d0b092cf1b260df20aa8f1505e1f1cbc))
+
 
 ## v2.19.0
 
