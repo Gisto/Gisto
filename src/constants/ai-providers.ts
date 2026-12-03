@@ -8,6 +8,7 @@ import {
   UberLLMIcon,
   AtlasCloudIcon,
   MorseIcon,
+  WorldRouterIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -155,6 +156,19 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
       { value: 'google/gemma-4-26b-a4b-uncensored', label: '🔥 Gemma 4 26B A4B Uncensored' },
       { value: 'moonshotai/kimi-k3.1-pro-uncensored', label: '🔥 Kimi K3.1 Pro Uncensored' },
       { value: 'z-ai/glm-5.3', label: '🔥 GLM 5.3' },
+    ],
+  },
+  worldrouter: {
+    label: 'WorldRouter',
+    description: 'Claude, GPT, Gemini, DeepSeek & GLM with one key',
+    icon: WorldRouterIcon,
+    apiKeyUrl: 'https://router.worldclaw.ai',
+    modelOptions: [
+      { value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' },
+      { value: 'deepseek-v4-flash', label: 'DeepSeek V4 Flash' },
+      { value: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
+      { value: 'glm-5.3', label: 'GLM 5.3' },
+      { value: 'kimi-k3', label: 'Kimi K3' },
     ],
   },
 };

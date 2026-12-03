@@ -36,7 +36,7 @@ export const File = ({
         {!collapsed ? (
           <motion.div
             key="editor-container"
-            className="bg-background py-2 px-4 overflow-auto mb-4 font-mono"
+            className="mb-3 overflow-auto rounded-lg border border-border/50 bg-card/40 px-4 py-2 font-mono"
             initial={{ opacity: 0, y: -20, height: 0 }}
             animate={{ opacity: 1, height: 'auto', y: 0 }}
             exit={{ opacity: 0, y: -10, height: 0 }}
@@ -45,7 +45,7 @@ export const File = ({
             <Editor preview={preview} file={file} snippet={snippet} />
           </motion.div>
         ) : (
-          <div className="mb-4" />
+          <div className="mb-3" />
         )}
       </AnimatePresence>
     </>

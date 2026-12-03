@@ -30,7 +30,7 @@ export const CardsCharts = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <CardSkeleton />
         <CardSkeleton />
         <CardSkeleton />
@@ -69,22 +69,22 @@ export const CardsCharts = () => {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cardCharts
         .filter((chart) => chart.show)
         .map((chart) => {
           return (
-            <Card key={chart.title} className="flex-1">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-5">
-                <CardTitle className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <Card key={chart.title} className="flex h-full flex-col">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-0">
+                <CardTitle className="line-clamp-2 min-h-6 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
                   {chart.title}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="px-5 pb-5">
-                <div className="font-numbers text-4xl font-bold leading-none text-primary">
+              <CardContent className="p-4">
+                <div className="font-numbers text-3xl font-semibold leading-none text-foreground">
                   {chart.value}
                 </div>
-                <CardDescription className="mt-2 min-h-8 text-xs">
+                <CardDescription className="mt-2 min-h-8 text-[11px] leading-relaxed">
                   {chart.description}
                 </CardDescription>
               </CardContent>

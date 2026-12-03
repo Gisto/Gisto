@@ -65,7 +65,7 @@ export async function deleteSnippet(page: Page, snippetTitle: string, fileName =
     await dialog.accept();
   });
 
-  await page.click('[class*="text-danger"]');
+  await page.getByTestId('delete-snippet').click();
 
   await page.waitForTimeout(1000);
 }

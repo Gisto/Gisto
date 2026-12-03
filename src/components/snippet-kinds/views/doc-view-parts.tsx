@@ -12,27 +12,25 @@ const CodeBlock = ({ code, language }: { code: string; language: string }) => {
 
   return (
     <div className="group relative mt-2 overflow-hidden rounded-md border border-border bg-background">
-      {language && (
-        <div className="border-b border-border px-3 py-1 text-[10px] tracking-wide text-muted-foreground uppercase">
-          {language}
-        </div>
-      )}
-      <pre className="overflow-x-auto p-3 pr-10 font-mono text-xs leading-relaxed">
+      <div className="flex items-center justify-between border-b border-border px-3 py-1 text-[10px] tracking-wide text-muted-foreground uppercase">
+        <span>{language || ''}</span>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-5 text-foreground"
+          onClick={() => {
+            void copyToClipboard(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+          aria-label={copied ? t('common.copied') : t('common.copy')}
+        >
+          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        </Button>
+      </div>
+      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed">
         <code>{code}</code>
       </pre>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="absolute top-1 right-1 size-7 opacity-0 transition-opacity group-hover:opacity-100"
-        onClick={() => {
-          void copyToClipboard(code);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        }}
-        aria-label={copied ? t('common.copied') : t('common.copy')}
-      >
-        {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-      </Button>
     </div>
   );
 };
@@ -77,8 +75,8 @@ export const OrderedStep = ({
           className={cn(
             'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors',
             done
-              ? 'border-success bg-success text-background'
-              : 'border-muted-foreground/40 text-transparent hover:border-primary hover:text-primary/40'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-muted-foreground/40 text-transparent hover:border-primary hover:text-primary'
           )}
         >
           <Check className="size-3.5" />

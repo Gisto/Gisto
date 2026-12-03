@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { Store } from './store.ts';
 
+import type { MiniMaxReasoningEffort } from '@/constants/minimax-models.ts';
+
 import { SnippetEnrichedType } from '@/types/snippet.ts';
 
 const SETTINGS_STORAGE_KEY = 'gisto-app-settings';
@@ -69,7 +71,8 @@ export type StoreStateType = {
         | 'ollama'
         | 'uberllm'
         | 'atlascloud'
-        | 'morse';
+        | 'morse'
+        | 'worldrouter';
       geminiApiKey?: string;
       openRouterApiKey?: string;
       openaiApiKey?: string;
@@ -79,8 +82,10 @@ export type StoreStateType = {
       uberllmApiKey?: string;
       atlascloudApiKey?: string;
       morseApiKey?: string;
+      worldrouterApiKey?: string;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
+      minimaxReasoningEffort: MiniMaxReasoningEffort;
       ollamaMode: 'local' | 'remote';
       ollamaBaseUrl?: string;
       model: string;
@@ -137,7 +142,24 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
     delete settings.openaiApiKey;
   }
 
+  const ai = settings.ai as Record<string, unknown> | undefined;
+  if (ai?.minimaxM4Effort !== undefined) {
+    ai.minimaxReasoningEffort ??= ai.minimaxM4Effort;
+    delete ai.minimaxM4Effort;
+  }
+
   // NOTE: cleanJson, model and temperature are intentional settings — do not remove them during migration.
+
+  // Upgrade the pre-2.19 default typeface and accent to the current design system.
+  if (
+    settings.bodyFont === 'Titillium Web' &&
+    settings.headingFont === 'Titillium Web' &&
+    settings.numbersFont === 'Bodoni Moda'
+  ) {
+    settings.bodyFont = 'Geist';
+    settings.headingFont = 'Geist';
+    settings.numbersFont = 'Geist Mono';
+  }
 
   return settings as SettingsType;
 }
@@ -161,9 +183,9 @@ function loadSettingsFromLocalStorage() {
 export const defaultSettings: SettingsType = {
   theme: 'system',
   baseColor: '201 45.5% 45.3%',
-  headingFont: 'Titillium Web',
-  numbersFont: 'Bodoni Moda',
-  bodyFont: 'Titillium Web',
+  headingFont: 'Geist',
+  numbersFont: 'Geist Mono',
+  bodyFont: 'Geist',
   language: 'en',
   newSnippetDefaultLanguage: 'Text',
   sidebarCollapsedByDefault: false,
@@ -205,12 +227,14 @@ export const defaultSettings: SettingsType = {
     minimaxApiKey: '',
     minimaxRegion: 'global_en',
     minimaxProtocol: 'openai',
+    minimaxReasoningEffort: 'max',
     ollamaMode: 'local',
     ollamaBaseUrl: '',
     ollamaApiKey: '',
     uberllmApiKey: '',
     atlascloudApiKey: '',
     morseApiKey: '',
+    worldrouterApiKey: '',
     model: 'meta-llama/llama-3.2-3b-instruct:free',
     temperature: 0.2,
     cleanJson: true,

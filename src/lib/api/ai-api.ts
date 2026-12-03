@@ -1,6 +1,11 @@
 import { globalState } from '../store/globalState.ts';
 
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
+import {
+  MINIMAX_M4,
+  MINIMAX_REASONING_EFFORTS,
+  supportsMiniMaxReasoningEffort,
+} from '@/constants/minimax-models.ts';
 import { resolveOllamaEndpoint } from '@/constants/ollama-endpoints.ts';
 
 const GEMINI_ENDPOINT =
@@ -9,6 +14,7 @@ const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const UBERLLM_ENDPOINT = 'https://api.uberllm.dev/v1/chat/completions';
 const ATLASCLOUD_ENDPOINT = 'https://api.atlascloud.ai/v1/chat/completions';
 const MORSE_ENDPOINT = 'https://inference.trymorse.ai/v1/chat/completions';
+const WORLDROUTER_ENDPOINT = 'https://inference-api.worldrouter.ai/v1/chat/completions';
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 
@@ -41,7 +47,8 @@ export interface GenerateAiResponseOptions {
     | 'ollama'
     | 'uberllm'
     | 'atlascloud'
-    | 'morse';
+    | 'morse'
+    | 'worldrouter';
 }
 
 type AiProvider = NonNullable<GenerateAiResponseOptions['activeAiProvider']>;
@@ -54,7 +61,8 @@ type AiApiKeyField =
   | 'ollamaApiKey'
   | 'uberllmApiKey'
   | 'atlascloudApiKey'
-  | 'morseApiKey';
+  | 'morseApiKey'
+  | 'worldrouterApiKey';
 
 const AI_PROVIDER_API_KEYS: Record<AiProvider, AiApiKeyField> = {
   openrouter: 'openRouterApiKey',
@@ -66,6 +74,7 @@ const AI_PROVIDER_API_KEYS: Record<AiProvider, AiApiKeyField> = {
   uberllm: 'uberllmApiKey',
   atlascloud: 'atlascloudApiKey',
   morse: 'morseApiKey',
+  worldrouter: 'worldrouterApiKey',
 };
 
 export type ResolvedMiniMaxEndpoint = ReturnType<typeof resolveMiniMaxEndpoint>;
@@ -85,6 +94,8 @@ function resolveOpenAiCompatibleEndpoint(
       return ATLASCLOUD_ENDPOINT;
     case 'morse':
       return MORSE_ENDPOINT;
+    case 'worldrouter':
+      return WORLDROUTER_ENDPOINT;
     case 'minimax':
       return minimaxEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     case 'ollama':
@@ -189,6 +200,28 @@ function contentToText(content: ChatContent): string {
     .join('\n');
 }
 
+function miniMaxM4Content(content: ChatContent, protocol: 'openai' | 'anthropic') {
+  if (typeof content === 'string') return content;
+  return content.map((part) => {
+    if (part.type === 'text') return part;
+    if (protocol === 'openai') {
+      return part.type === 'image_url' && part.image_url.detail === 'auto'
+        ? { type: 'image_url', image_url: { url: part.image_url.url } }
+        : part;
+    }
+    const media = part.type === 'image_url' ? part.image_url : part.video_url;
+    const encoded = /^data:([^;,]+);base64,/.exec(media.url);
+    const source = encoded
+      ? { type: 'base64', media_type: encoded[1], data: media.url.slice(encoded[0].length) }
+      : { type: 'url', url: media.url };
+    const detail = part.type === 'image_url' ? part.image_url.detail : undefined;
+    return {
+      type: part.type === 'image_url' ? 'image' : 'video',
+      source: { ...source, ...(detail && detail !== 'auto' && { detail }) },
+    };
+  });
+}
+
 function buildGeminiMessages(prompt: string, messages?: ChatMessage[], systemContext?: string) {
   const base =
     messages && messages.length > 0
@@ -223,6 +256,12 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     activeAiProvider === 'minimax'
       ? resolveMiniMaxEndpoint(ai.minimaxRegion, ai.minimaxProtocol)
       : null;
+  const isMiniMaxM4 = minimaxEndpoint != null && model === MINIMAX_M4;
+  const supportsEffort = minimaxEndpoint != null && supportsMiniMaxReasoningEffort(model);
+  const effort =
+    supportsEffort && MINIMAX_REASONING_EFFORTS.includes(ai.minimaxReasoningEffort)
+      ? ai.minimaxReasoningEffort
+      : undefined;
   const ollamaEndpoint =
     activeAiProvider === 'ollama' ? resolveOllamaEndpoint(ai.ollamaMode, ai.ollamaBaseUrl) : null;
 
@@ -241,10 +280,12 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     activeAiProvider === 'uberllm' ||
     activeAiProvider === 'atlascloud' ||
     activeAiProvider === 'morse' ||
+    activeAiProvider === 'worldrouter' ||
     activeAiProvider === 'ollama' ||
     (activeAiProvider === 'minimax' && minimaxEndpoint?.protocol === 'openai');
 
   if (isOpenAiCompatible) {
+    const messages = buildMessages(prompt, chatMessages, systemContext);
     const response = await fetch(
       resolveOpenAiCompatibleEndpoint(activeAiProvider, minimaxEndpoint, ollamaEndpoint),
       {
@@ -252,8 +293,11 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
         headers: buildOpenAiCompatibleHeaders(activeAiProvider, apiKey),
         body: JSON.stringify({
           model,
-          messages: buildMessages(prompt, chatMessages, systemContext),
-          temperature,
+          messages: isMiniMaxM4
+            ? messages.map((m) => ({ ...m, content: miniMaxM4Content(m.content, 'openai') }))
+            : messages,
+          temperature: supportsEffort ? undefined : temperature,
+          reasoning_effort: effort,
         }),
       }
     );
@@ -287,8 +331,13 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     const anthropicBody: Record<string, unknown> = {
       model,
       max_tokens: 4096,
-      messages: anthropicMessages.filter((m) => m.role !== 'system'),
-      temperature,
+      messages: anthropicMessages
+        .filter((m) => m.role !== 'system')
+        .map((m) =>
+          isMiniMaxM4 ? { ...m, content: miniMaxM4Content(m.content, 'anthropic') } : m
+        ),
+      temperature: supportsEffort ? undefined : temperature,
+      ...(effort && { output_config: { effort } }),
     };
     if (anthropicSystem) {
       anthropicBody.system = anthropicSystem;

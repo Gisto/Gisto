@@ -2,6 +2,61 @@
 
 All significant updates and improvements
 
+## v2.20.0
+
+Released on: Dec 3, 2026
+
+### 🚀 Features
+
+- *(ui)* Ui improve better views and components ([#650](https://github.com/gisto/gisto/issues/650))
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([6a5dafa](https://github.com/gisto/gisto/commit/6a5dafae69c5731023017b434da8c3fb9edb80db))
+
+- *(ai)* Add WorldRouter provider
+・ by Opgeek-1
+([@Opgeek-1](https://github.com/Opgeek-1))
+([034acb7](https://github.com/gisto/gisto/commit/034acb758f2399d3e0e88c63a5ed378f98c10b62))
+
+- Support MiniMax-M4 reasoning effort in the AI assistant
+・ by octo-patch
+([@octo-patch](https://github.com/octo-patch))
+([fa6e88b](https://github.com/gisto/gisto/commit/fa6e88b924b2456810ab8aaca00475607b643a9e))
+
+
+### 🐛 Bug Fixes
+
+- *(layout)* Add top border to app shell and login
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([490d55e](https://github.com/gisto/gisto/commit/490d55e8d084c9b7e82c86d713bf0b76730885d8))
+
+- *(sidebar)* Outline selected list view tabs
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([d71787c](https://github.com/gisto/gisto/commit/d71787cc8e9d5eb851633e798956a25b05f5b297))
+
+- *(tabs)* Remove ring from line variant tabs
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([563c5eb](https://github.com/gisto/gisto/commit/563c5eb27a52429dbd928592dd97f454560abf5d))
+
+- *(search)* Replace native search clear control
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([c28e9f9](https://github.com/gisto/gisto/commit/c28e9f93b2fa384e6165fc687d1b848b6117a435))
+
+- Logo and online indicatr and screenshots e2e
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([46c50f7](https://github.com/gisto/gisto/commit/46c50f75d0b092cf1b260df20aa8f1505e1f1cbc))
+
+- Localize MiniMax reasoning effort and support Flash
+・ by octo-patch
+([@octo-patch](https://github.com/octo-patch))
+([303a1ff](https://github.com/gisto/gisto/commit/303a1ff725bf8456694c2f3c04dae205b51502d9))
+
+
 ## v2.19.0
 
 Released on: Dec 1, 2026
