@@ -12,7 +12,6 @@ const DEMO_ID = 'local_screenshot_demo';
 const THEMES = ['light', 'dark'] as const;
 
 const SLOTS = [
-  'login',
   'dashboard-list',
   'dashboard-tags',
   'dashboard-languages',
@@ -30,6 +29,7 @@ const SLOTS = [
   'kind-kanban',
   'kind-doc',
   'kind-flashcards',
+  'login',
 ] as const;
 
 const LIST_VIEWS = [
@@ -198,6 +198,7 @@ test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 test('capture all pages in light and dark', async ({ page }) => {
   test.setTimeout(600_000);
   mkdirSync(OUT_DIR, { recursive: true });
+  for (const theme of THEMES) mkdirSync(join(RAW_DIR, theme), { recursive: true });
 
   for (const theme of THEMES) {
     await page.goto('/');
@@ -272,10 +273,19 @@ test('capture all pages in light and dark', async ({ page }) => {
       await frame(
         page,
         join(RAW_DIR, theme, `${slot}.png`),
-        join(OUT_DIR, `app${n}-${theme}.png`),
+        join(OUT_DIR, `app${n}-${theme}-${slot}.png`),
         theme
       );
     }
+  }
+
+  for (const theme of THEMES) {
+    await frame(
+      page,
+      join(RAW_DIR, theme, 'dashboard-list.png'),
+      join(OUT_DIR, `app-${theme}.png`),
+      theme
+    );
   }
 
   rmSync(RAW_DIR, { recursive: true, force: true });
