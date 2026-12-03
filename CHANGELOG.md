@@ -13,6 +13,11 @@ All significant updates and improvements
 ([@sanusart](https://github.com/sanusart))
 ([6a5dafa](https://github.com/gisto/gisto/commit/6a5dafae69c5731023017b434da8c3fb9edb80db))
 
+- *(ai)* Add WorldRouter provider
+・ by Opgeek-1
+([@Opgeek-1](https://github.com/Opgeek-1))
+([034acb7](https://github.com/gisto/gisto/commit/034acb758f2399d3e0e88c63a5ed378f98c10b62))
+
 
 ### 🐛 Bug Fixes
 
