@@ -27,7 +27,10 @@ import {
   OLLAMA_MODE_OPTIONS,
 } from '@/constants';
 import { languageMap } from '@/constants/language-map.ts';
-import { MINIMAX_M4, MINIMAX_M4_EFFORTS } from '@/constants/minimax-models.ts';
+import {
+  MINIMAX_REASONING_EFFORTS,
+  supportsMiniMaxReasoningEffort,
+} from '@/constants/minimax-models.ts';
 import { includeSelectedModel, useAiModels } from '@/hooks/use-ai-models';
 import { useGoogleFonts } from '@/hooks/use-google-fonts';
 import { t } from '@/lib/i18n';
@@ -325,8 +328,10 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
   const { setTheme } = useTheme();
   const { fonts: googleFonts, isLoading: isGoogleFontsLoading } = useGoogleFonts();
   const aiSettings = settings as Record<string, unknown>;
-  const isMiniMaxM4 =
-    path === 'ai' && aiSettings.activeAiProvider === 'minimax' && aiSettings.model === MINIMAX_M4;
+  const supportsEffort =
+    path === 'ai' &&
+    aiSettings.activeAiProvider === 'minimax' &&
+    supportsMiniMaxReasoningEffort(aiSettings.model);
 
   const renderFontPicker = (
     key: string,
@@ -372,7 +377,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
     }
 
     if (key === 'temperature') {
-      if (isMiniMaxM4) return null;
+      if (supportsEffort) return null;
       const tempValue = parseFloat(value as string);
       return (
         <div key={key} className="mb-3">
@@ -849,8 +854,8 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             );
           }
 
-          if (key === 'minimaxM4Effort') {
-            if (!isMiniMaxM4) return null;
+          if (key === 'minimaxReasoningEffort') {
+            if (!supportsEffort) return null;
 
             return (
               <SpecialSelect
@@ -859,8 +864,11 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                 value={value}
                 onChange={onChange}
                 fullPath={fullPath}
-                options={MINIMAX_M4_EFFORTS.map((effort) => ({ value: effort, label: effort }))}
-                label="Reasoning effort"
+                options={MINIMAX_REASONING_EFFORTS.map((effort) => ({
+                  value: effort,
+                  label: t(`common.${effort}`),
+                }))}
+                label={t('pages.settings.reasoningEffort')}
               />
             );
           }

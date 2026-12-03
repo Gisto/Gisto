@@ -1,7 +1,11 @@
 import { globalState } from '../store/globalState.ts';
 
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
-import { MINIMAX_M4, MINIMAX_M4_EFFORTS } from '@/constants/minimax-models.ts';
+import {
+  MINIMAX_M4,
+  MINIMAX_REASONING_EFFORTS,
+  supportsMiniMaxReasoningEffort,
+} from '@/constants/minimax-models.ts';
 import { resolveOllamaEndpoint } from '@/constants/ollama-endpoints.ts';
 
 const GEMINI_ENDPOINT =
@@ -247,8 +251,11 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
       ? resolveMiniMaxEndpoint(ai.minimaxRegion, ai.minimaxProtocol)
       : null;
   const isMiniMaxM4 = minimaxEndpoint != null && model === MINIMAX_M4;
+  const supportsEffort = minimaxEndpoint != null && supportsMiniMaxReasoningEffort(model);
   const effort =
-    isMiniMaxM4 && MINIMAX_M4_EFFORTS.includes(ai.minimaxM4Effort) ? ai.minimaxM4Effort : undefined;
+    supportsEffort && MINIMAX_REASONING_EFFORTS.includes(ai.minimaxReasoningEffort)
+      ? ai.minimaxReasoningEffort
+      : undefined;
   const ollamaEndpoint =
     activeAiProvider === 'ollama' ? resolveOllamaEndpoint(ai.ollamaMode, ai.ollamaBaseUrl) : null;
 
@@ -282,7 +289,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
           messages: isMiniMaxM4
             ? messages.map((m) => ({ ...m, content: miniMaxM4Content(m.content, 'openai') }))
             : messages,
-          temperature: isMiniMaxM4 ? undefined : temperature,
+          temperature: supportsEffort ? undefined : temperature,
           reasoning_effort: effort,
         }),
       }
@@ -322,7 +329,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
         .map((m) =>
           isMiniMaxM4 ? { ...m, content: miniMaxM4Content(m.content, 'anthropic') } : m
         ),
-      temperature: isMiniMaxM4 ? undefined : temperature,
+      temperature: supportsEffort ? undefined : temperature,
       ...(effort && { output_config: { effort } }),
     };
     if (anthropicSystem) {
