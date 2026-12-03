@@ -13,6 +13,11 @@ All significant updates and improvements
 ([@sanusart](https://github.com/sanusart))
 ([6a5dafa](https://github.com/gisto/gisto/commit/6a5dafae69c5731023017b434da8c3fb9edb80db))
 
+- *(ai)* Add WorldRouter provider
+・ by Opgeek-1
+([@Opgeek-1](https://github.com/Opgeek-1))
+([034acb7](https://github.com/gisto/gisto/commit/034acb758f2399d3e0e88c63a5ed378f98c10b62))
+
 
 ### 🐛 Bug Fixes
 
@@ -35,6 +40,11 @@ All significant updates and improvements
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
 ([c28e9f9](https://github.com/gisto/gisto/commit/c28e9f93b2fa384e6165fc687d1b848b6117a435))
+
+- Logo and online indicatr and screenshots e2e
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([46c50f7](https://github.com/gisto/gisto/commit/46c50f75d0b092cf1b260df20aa8f1505e1f1cbc))
 
 
 ## v2.19.0
