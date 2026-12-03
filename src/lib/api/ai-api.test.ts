@@ -330,7 +330,7 @@ describe('generateAiResponse', () => {
         minimaxRegion: region,
         minimaxProtocol: protocol,
         model: 'MiniMax-M3',
-        minimaxM4Effort: 'high',
+        minimaxReasoningEffort: 'high',
         temperature: 0.7,
       };
 
@@ -415,6 +415,30 @@ describe('generateAiResponse', () => {
     }
   );
 
+  it.each(['openai', 'anthropic'])(
+    'sends reasoning effort for MiniMax Flash over %s',
+    async (protocol) => {
+      mockSettings.ai = {
+        activeAiProvider: 'minimax',
+        minimaxApiKey: 'test-key',
+        minimaxProtocol: protocol,
+        minimaxReasoningEffort: 'xhigh',
+        model: 'MiniMax-M3.1-Flash',
+        temperature: 0.7,
+      };
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}));
+      await generateAiResponse({ prompt: 'hello' });
+      const body = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+      expect(body.temperature).toBeUndefined();
+      expect(body.reasoning_effort).toBe(protocol === 'openai' ? 'xhigh' : undefined);
+      expect(body.output_config).toEqual(
+        protocol === 'anthropic' ? { effort: 'xhigh' } : undefined
+      );
+      fetchSpy.mockRestore();
+    }
+  );
+
   describe.each(['openai', 'anthropic'])('MiniMax-M4 over %s', (protocol) => {
     it.each(['low', 'medium', 'high', 'xhigh', 'max', undefined, 'none'])(
       'encodes effort %s and media for the selected protocol',
@@ -424,7 +448,7 @@ describe('generateAiResponse', () => {
           minimaxApiKey: 'test-key',
           minimaxRegion: 'cn_zh',
           minimaxProtocol: protocol,
-          minimaxM4Effort: effort,
+          minimaxReasoningEffort: effort,
           model: 'MiniMax-M4',
           temperature: 0.7,
         };

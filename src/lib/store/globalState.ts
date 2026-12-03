@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Store } from './store.ts';
 
-import type { MiniMaxM4Effort } from '@/constants/minimax-models.ts';
+import type { MiniMaxReasoningEffort } from '@/constants/minimax-models.ts';
 
 import { SnippetEnrichedType } from '@/types/snippet.ts';
 
@@ -85,7 +85,7 @@ export type StoreStateType = {
       worldrouterApiKey?: string;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
-      minimaxM4Effort: MiniMaxM4Effort;
+      minimaxReasoningEffort: MiniMaxReasoningEffort;
       ollamaMode: 'local' | 'remote';
       ollamaBaseUrl?: string;
       model: string;
@@ -140,6 +140,12 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
     delete settings.geminiApiKey;
     delete settings.openRouterApiKey;
     delete settings.openaiApiKey;
+  }
+
+  const ai = settings.ai as Record<string, unknown> | undefined;
+  if (ai?.minimaxM4Effort !== undefined) {
+    ai.minimaxReasoningEffort ??= ai.minimaxM4Effort;
+    delete ai.minimaxM4Effort;
   }
 
   // NOTE: cleanJson, model and temperature are intentional settings — do not remove them during migration.
@@ -221,7 +227,7 @@ export const defaultSettings: SettingsType = {
     minimaxApiKey: '',
     minimaxRegion: 'global_en',
     minimaxProtocol: 'openai',
-    minimaxM4Effort: 'max',
+    minimaxReasoningEffort: 'max',
     ollamaMode: 'local',
     ollamaBaseUrl: '',
     ollamaApiKey: '',
