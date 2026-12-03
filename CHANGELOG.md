@@ -18,6 +18,11 @@ All significant updates and improvements
 ([@Opgeek-1](https://github.com/Opgeek-1))
 ([034acb7](https://github.com/gisto/gisto/commit/034acb758f2399d3e0e88c63a5ed378f98c10b62))
 
+- Support MiniMax-M4 reasoning effort in the AI assistant
+・ by octo-patch
+([@octo-patch](https://github.com/octo-patch))
+([fa6e88b](https://github.com/gisto/gisto/commit/fa6e88b924b2456810ab8aaca00475607b643a9e))
+
 
 ### 🐛 Bug Fixes
 
@@ -45,6 +50,11 @@ All significant updates and improvements
 ・ by Sasha Khamkov
 ([@sanusart](https://github.com/sanusart))
 ([46c50f7](https://github.com/gisto/gisto/commit/46c50f75d0b092cf1b260df20aa8f1505e1f1cbc))
+
+- Localize MiniMax reasoning effort and support Flash
+・ by octo-patch
+([@octo-patch](https://github.com/octo-patch))
+([303a1ff](https://github.com/gisto/gisto/commit/303a1ff725bf8456694c2f3c04dae205b51502d9))
 
 
 ## v2.19.0
