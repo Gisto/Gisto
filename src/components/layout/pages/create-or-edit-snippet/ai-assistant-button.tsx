@@ -19,6 +19,7 @@ const AI_PROVIDER_LABELS: Record<string, string> = {
   uberllm: 'UberLLM',
   atlascloud: 'Atlas Cloud',
   morse: 'Morse',
+  worldrouter: 'WorldRouter',
 };
 
 const aiProviderLabel = (provider?: string): string =>
