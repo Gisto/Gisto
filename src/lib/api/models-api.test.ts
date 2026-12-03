@@ -128,6 +128,7 @@ describe('fetchMiniMaxModels', () => {
             { id: 'MiniMax-M3', object: 'model', owned_by: 'minimax' },
             { id: 'MiniMax-M2.7', object: 'model', owned_by: 'minimax' },
             { id: 'MiniMax-M3.1-Flash', object: 'model', owned_by: 'minimax' },
+            { id: 'MiniMax-M4', name: 'MiniMax M4' },
             { id: 'MiniMax-M2.5', object: 'model', owned_by: 'minimax' },
             { id: 'speech-02-hd', object: 'model', owned_by: 'minimax' },
           ],
@@ -138,6 +139,7 @@ describe('fetchMiniMaxModels', () => {
 
     await expect(fetchMiniMaxModels()).resolves.toEqual([
       { id: 'MiniMax-M3.1-Flash', name: 'MiniMax-M3.1-Flash' },
+      { id: 'MiniMax-M4', name: 'MiniMax M4' },
       { id: 'MiniMax-M3', name: 'MiniMax-M3' },
     ]);
     expect(fetchSpy.mock.calls[0][0]).toBe(endpoint);

@@ -27,6 +27,7 @@ import {
   OLLAMA_MODE_OPTIONS,
 } from '@/constants';
 import { languageMap } from '@/constants/language-map.ts';
+import { MINIMAX_M4, MINIMAX_M4_EFFORTS } from '@/constants/minimax-models.ts';
 import { includeSelectedModel, useAiModels } from '@/hooks/use-ai-models';
 import { useGoogleFonts } from '@/hooks/use-google-fonts';
 import { t } from '@/lib/i18n';
@@ -323,6 +324,9 @@ function ModelSelect({
 export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps) => {
   const { setTheme } = useTheme();
   const { fonts: googleFonts, isLoading: isGoogleFontsLoading } = useGoogleFonts();
+  const aiSettings = settings as Record<string, unknown>;
+  const isMiniMaxM4 =
+    path === 'ai' && aiSettings.activeAiProvider === 'minimax' && aiSettings.model === MINIMAX_M4;
 
   const renderFontPicker = (
     key: string,
@@ -368,6 +372,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
     }
 
     if (key === 'temperature') {
+      if (isMiniMaxM4) return null;
       const tempValue = parseFloat(value as string);
       return (
         <div key={key} className="mb-3">
@@ -841,6 +846,22 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                   </SelectContent>
                 </Select>
               </div>
+            );
+          }
+
+          if (key === 'minimaxM4Effort') {
+            if (!isMiniMaxM4) return null;
+
+            return (
+              <SpecialSelect
+                key={key}
+                settingKey={key}
+                value={value}
+                onChange={onChange}
+                fullPath={fullPath}
+                options={MINIMAX_M4_EFFORTS.map((effort) => ({ value: effort, label: effort }))}
+                label="Reasoning effort"
+              />
             );
           }
 

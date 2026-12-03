@@ -1,6 +1,7 @@
 import { globalState } from '../store/globalState.ts';
 
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
+import { MINIMAX_M4, MINIMAX_M4_EFFORTS } from '@/constants/minimax-models.ts';
 import { resolveOllamaEndpoint } from '@/constants/ollama-endpoints.ts';
 
 const GEMINI_ENDPOINT =
@@ -195,6 +196,28 @@ function contentToText(content: ChatContent): string {
     .join('\n');
 }
 
+function miniMaxM4Content(content: ChatContent, protocol: 'openai' | 'anthropic') {
+  if (typeof content === 'string') return content;
+  return content.map((part) => {
+    if (part.type === 'text') return part;
+    if (protocol === 'openai') {
+      return part.type === 'image_url' && part.image_url.detail === 'auto'
+        ? { type: 'image_url', image_url: { url: part.image_url.url } }
+        : part;
+    }
+    const media = part.type === 'image_url' ? part.image_url : part.video_url;
+    const encoded = /^data:([^;,]+);base64,/.exec(media.url);
+    const source = encoded
+      ? { type: 'base64', media_type: encoded[1], data: media.url.slice(encoded[0].length) }
+      : { type: 'url', url: media.url };
+    const detail = part.type === 'image_url' ? part.image_url.detail : undefined;
+    return {
+      type: part.type === 'image_url' ? 'image' : 'video',
+      source: { ...source, ...(detail && detail !== 'auto' && { detail }) },
+    };
+  });
+}
+
 function buildGeminiMessages(prompt: string, messages?: ChatMessage[], systemContext?: string) {
   const base =
     messages && messages.length > 0
@@ -229,6 +252,9 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     activeAiProvider === 'minimax'
       ? resolveMiniMaxEndpoint(ai.minimaxRegion, ai.minimaxProtocol)
       : null;
+  const isMiniMaxM4 = minimaxEndpoint != null && model === MINIMAX_M4;
+  const effort =
+    isMiniMaxM4 && MINIMAX_M4_EFFORTS.includes(ai.minimaxM4Effort) ? ai.minimaxM4Effort : undefined;
   const ollamaEndpoint =
     activeAiProvider === 'ollama' ? resolveOllamaEndpoint(ai.ollamaMode, ai.ollamaBaseUrl) : null;
 
@@ -252,6 +278,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     (activeAiProvider === 'minimax' && minimaxEndpoint?.protocol === 'openai');
 
   if (isOpenAiCompatible) {
+    const messages = buildMessages(prompt, chatMessages, systemContext);
     const response = await fetch(
       resolveOpenAiCompatibleEndpoint(activeAiProvider, minimaxEndpoint, ollamaEndpoint),
       {
@@ -259,8 +286,11 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
         headers: buildOpenAiCompatibleHeaders(activeAiProvider, apiKey),
         body: JSON.stringify({
           model,
-          messages: buildMessages(prompt, chatMessages, systemContext),
-          temperature,
+          messages: isMiniMaxM4
+            ? messages.map((m) => ({ ...m, content: miniMaxM4Content(m.content, 'openai') }))
+            : messages,
+          temperature: isMiniMaxM4 ? undefined : temperature,
+          reasoning_effort: effort,
         }),
       }
     );
@@ -294,8 +324,13 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     const anthropicBody: Record<string, unknown> = {
       model,
       max_tokens: 4096,
-      messages: anthropicMessages.filter((m) => m.role !== 'system'),
-      temperature,
+      messages: anthropicMessages
+        .filter((m) => m.role !== 'system')
+        .map((m) =>
+          isMiniMaxM4 ? { ...m, content: miniMaxM4Content(m.content, 'anthropic') } : m
+        ),
+      temperature: isMiniMaxM4 ? undefined : temperature,
+      ...(effort && { output_config: { effort } }),
     };
     if (anthropicSystem) {
       anthropicBody.system = anthropicSystem;
