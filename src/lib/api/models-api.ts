@@ -31,6 +31,7 @@ function getApiKey(provider: string): string | null {
     atlascloud: 'atlascloudApiKey',
     morse: 'morseApiKey',
     worldrouter: 'worldrouterApiKey',
+    requesty: 'requestyApiKey',
   };
   const key = keyField[provider];
   if (!key) return null;
@@ -165,6 +166,30 @@ export async function fetchWorldRouterModels(): Promise<ModelInfo[]> {
   return models.filter((model) => !WORLDROUTER_NON_CHAT_MODEL.test(model.id));
 }
 
+// Requesty ids are shown in the model picker, so skip any with control characters
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
+
+export async function fetchRequestyModels(): Promise<ModelInfo[]> {
+  const apiKey = getApiKey('requesty') || '';
+
+  // Managed policies (short ids like claude-sonnet-5) come first, then the full
+  // vendor/model catalog. Both lists are public; the key narrows the catalog to
+  // the models approved for the account, so send it only when set
+  const [managed, models] = await Promise.all([
+    fetchModelList({
+      provider: 'Requesty',
+      url: 'https://router.requesty.ai/v1/models/managed',
+    }).catch(() => []),
+    fetchModelList({
+      provider: 'Requesty',
+      url: 'https://router.requesty.ai/v1/models',
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+    }),
+  ]);
+  return [...managed, ...models].filter((model) => !CONTROL_CHARS.test(model.id));
+}
+
 export async function fetchOpenAiModels(): Promise<ModelInfo[]> {
   const apiKey = getApiKey('openai');
   if (!apiKey) throw new Error(t('api.openAiApiKeyNotConfigured'));
@@ -261,6 +286,8 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchMorseModels();
     case 'worldrouter':
       return fetchWorldRouterModels();
+    case 'requesty':
+      return fetchRequestyModels();
     case 'ollama':
       return fetchOllamaModels();
     default:

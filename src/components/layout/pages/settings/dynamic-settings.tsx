@@ -954,7 +954,8 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             key === 'uberllmApiKey' ||
             key === 'atlascloudApiKey' ||
             key === 'morseApiKey' ||
-            key === 'worldrouterApiKey'
+            key === 'worldrouterApiKey' ||
+            key === 'requestyApiKey'
           ) {
             const providerMap: Record<
               string,
@@ -968,6 +969,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               | 'atlascloud'
               | 'morse'
               | 'worldrouter'
+              | 'requesty'
             > = {
               openaiApiKey: 'openai',
               geminiApiKey: 'gemini',
@@ -979,6 +981,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               atlascloudApiKey: 'atlascloud',
               morseApiKey: 'morse',
               worldrouterApiKey: 'worldrouter',
+              requestyApiKey: 'requesty',
             };
             const provider = providerMap[key];
             const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
