@@ -15,6 +15,8 @@ export type Manifest = {
   done?: string[];
   /** flashcards only: spaced repetition state, keyed by card key */
   reviews?: Record<string, FlashcardReview>;
+  /** template only: predefined choices per placeholder */
+  options?: Record<string, string[]>;
 };
 
 const parseReviews = (value: unknown): Record<string, FlashcardReview> | undefined => {
@@ -33,6 +35,28 @@ const parseReviews = (value: unknown): Record<string, FlashcardReview> | undefin
   return entries.length ? Object.fromEntries(entries) : undefined;
 };
 
+const parseOptions = (value: unknown): Record<string, string[]> | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+
+  const entries = Object.entries(value as Record<string, unknown>).flatMap(([name, choices]) => {
+    if (!Array.isArray(choices)) return [];
+
+    const options = Array.from(
+      new Set(
+        choices
+          .filter((choice): choice is string => typeof choice === 'string')
+          .map((choice) => choice.trim())
+          .filter(Boolean)
+      )
+    );
+    const key = name.trim();
+
+    return key && options.length ? [[key, options] as const] : [];
+  });
+
+  return entries.length ? Object.fromEntries(entries) : undefined;
+};
+
 const parseManifest = (content?: string): Manifest | null => {
   if (!content) return null;
 
@@ -42,6 +66,7 @@ const parseManifest = (content?: string): Manifest | null => {
       ordered?: unknown;
       done?: unknown;
       reviews?: unknown;
+      options?: unknown;
     };
     return typeof manifest.type === 'string' &&
       (SNIPPET_KINDS as readonly string[]).includes(manifest.type)
@@ -52,6 +77,7 @@ const parseManifest = (content?: string): Manifest | null => {
             ? manifest.done.filter((title): title is string => typeof title === 'string')
             : [],
           reviews: parseReviews(manifest.reviews),
+          options: parseOptions(manifest.options),
         }
       : null;
   } catch {
@@ -72,6 +98,10 @@ export const serializeManifest = (manifest: Manifest): string => {
 
   if (manifest.reviews && Object.keys(manifest.reviews).length > 0) {
     body.reviews = manifest.reviews;
+  }
+
+  if (manifest.options && Object.keys(manifest.options).length > 0) {
+    body.options = manifest.options;
   }
 
   return JSON.stringify(body, null, 2);
@@ -105,3 +135,7 @@ export const getDocDone = (files: Record<string, SnippetFileType>): string[] =>
 export const getCardReviews = (
   files: Record<string, SnippetFileType>
 ): Record<string, FlashcardReview> => getManifest(files)?.reviews ?? {};
+
+export const getTemplateOptions = (
+  files: Record<string, SnippetFileType>
+): Record<string, string[]> => getManifest(files)?.options ?? {};

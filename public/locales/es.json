@@ -76,7 +76,8 @@
     "copied": "copiado",
     "previous": "anterior",
     "next": "siguiente",
-    "doc": "documento"
+    "doc": "documento",
+    "template": "plantilla"
   },
   "components": {
     "filterTags": "Filtrar {number} etiquetas",
@@ -120,7 +121,8 @@
     "editingCards": "Editando {n} tarjetas",
     "editingSteps": "Editando {n} pasos",
     "editingEntries": "Editando {n} entradas",
-    "editingFlashcards": "Editando {n} tarjetas"
+    "editingFlashcards": "Editando {n} tarjetas",
+    "editingPlaceholders": "Editando {n} marcadores"
   },
   "menu": {
     "logOut": "Cerrar sesión",
@@ -268,7 +270,17 @@
       "markCorrect": "Marcar como correcta",
       "cardChoiceBadge": "Opción múltiple",
       "cardTimeLimit": "Límite de tiempo",
-      "secondsShort": "s"
+      "secondsShort": "s",
+      "typeTemplate": "Plantilla",
+      "createNewTemplate": "Crear nueva plantilla",
+      "editTemplate": "Editar plantilla",
+      "templateEmptyError": "Añade el texto de la plantilla",
+      "templateText": "Texto de la plantilla",
+      "templateHint": "Usa {{name}} para marcar un marcador",
+      "templatePlaceholder": "Escribe tu plantilla, p. ej. Redacta un correo {{tone}} sobre {{topic}}",
+      "templatePlaceholders": "Marcadores",
+      "templateOptionsHint": "Añade opciones separadas por comas para convertir un marcador en un desplegable",
+      "templateOptionsPlaceholder": "opción 1, opción 2"
     },
     "settings": {
       "title": "Configuraciones",
@@ -434,7 +446,13 @@
       "flashcardsSecondsLeft": "{seconds}s restantes",
       "flashcardsTimeUp": "Tiempo agotado",
       "fullScreen": "Pantalla completa",
-      "exitFullScreen": "Salir de pantalla completa"
+      "exitFullScreen": "Salir de pantalla completa",
+      "templateEmpty": "Esta plantilla está vacía",
+      "templateFillHint": "Rellena los marcadores",
+      "templateUnfilled": "{n} sin rellenar",
+      "templateNoPlaceholders": "Esta plantilla no tiene marcadores",
+      "templateResult": "Resultado",
+      "templateCopy": "Copiar resultado"
     },
     "about": {
       "title": "Acerca de",

@@ -5,6 +5,7 @@ export const KIND_FILENAMES: Record<StructuredSnippetKind, string> = {
   kanban: 'board.json',
   doc: 'doc.md',
   flashcards: 'cards.json',
+  template: 'template.md',
 };
 
 export const KIND_LANGUAGES: Record<StructuredSnippetKind, string> = {
@@ -12,6 +13,7 @@ export const KIND_LANGUAGES: Record<StructuredSnippetKind, string> = {
   kanban: 'JSON',
   doc: 'Markdown',
   flashcards: 'JSON',
+  template: 'Markdown',
 };
 
 export const STRUCTURED_SNIPPET_KINDS = Object.keys(KIND_FILENAMES) as StructuredSnippetKind[];

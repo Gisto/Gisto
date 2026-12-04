@@ -18,6 +18,8 @@ export type StateType = {
   docEntries: DocEntry[];
   docOrdered: boolean;
   cards: Flashcard[];
+  template: string;
+  templateOptions: Record<string, string[]>;
   files: { filename: string; content: string; language: string }[];
 };
 type SettingsType = StoreStateType['settings'];
@@ -53,6 +55,8 @@ const getInitialState = (settings: Partial<SettingsType>): StateType => ({
   docEntries: [newDocEntry()],
   docOrdered: false,
   cards: [newCard()],
+  template: '',
+  templateOptions: {},
   files: [{ filename: '', content: '', language: settings.newSnippetDefaultLanguage ?? '' }],
 });
 
@@ -75,6 +79,8 @@ export type ActionType =
   | { type: 'SET_DOC_ENTRIES'; payload: DocEntry[] }
   | { type: 'SET_DOC_ORDERED'; payload: boolean }
   | { type: 'SET_FLASHCARDS'; payload: Flashcard[] }
+  | { type: 'SET_TEMPLATE'; payload: string }
+  | { type: 'SET_TEMPLATE_OPTIONS'; payload: Record<string, string[]> }
   | { type: 'ADD_COLUMN' }
   | { type: 'REMOVE_COLUMN'; payload: string }
   | { type: 'SET_COLUMN_TITLE'; payload: { id: string; title: string } }
@@ -209,6 +215,10 @@ export function reducer(state: StateType, action: ActionType): StateType {
       return { ...state, docOrdered: action.payload };
     case 'SET_FLASHCARDS':
       return { ...state, cards: action.payload.length ? action.payload : [newCard()] };
+    case 'SET_TEMPLATE':
+      return { ...state, template: action.payload };
+    case 'SET_TEMPLATE_OPTIONS':
+      return { ...state, templateOptions: action.payload };
     case 'ADD_DOC_ENTRY':
       return { ...state, docEntries: [...state.docEntries, newDocEntry()] };
     case 'REMOVE_DOC_ENTRY':
@@ -293,6 +303,8 @@ export function reducer(state: StateType, action: ActionType): StateType {
         docEntries: [newDocEntry()],
         docOrdered: false,
         cards: [newCard()],
+        template: '',
+        templateOptions: {},
         files: [{ filename: '', content: '', language: state.files[0]?.language || '' }],
       };
     default:

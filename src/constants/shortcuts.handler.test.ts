@@ -31,6 +31,11 @@ const createMockHandler = () => {
     }
 
     if (!isMod && e.key === '/') {
+      const el = e.target as HTMLElement;
+      const isEditable =
+        el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.isContentEditable;
+      if (isEditable) return;
+
       e.preventDefault();
       return;
     }
@@ -114,5 +119,29 @@ describe('? key handler (editable element guard)', () => {
     handler(event);
 
     expect(setShowShortcutsModal).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('/ key handler (editable element guard)', () => {
+  it('does not steal focus when / pressed in INPUT', () => {
+    const { handler } = createMockHandler();
+    const input = document.createElement('input');
+    const event = new KeyboardEvent('keydown', { key: '/' });
+    Object.defineProperty(event, 'target', { value: input });
+    vi.spyOn(event, 'preventDefault');
+
+    handler(event);
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('handles / outside editable elements', () => {
+    const { handler } = createMockHandler();
+    const event = new KeyboardEvent('keydown', { key: '/' });
+    vi.spyOn(event, 'preventDefault');
+
+    handler(event);
+
+    expect(event.preventDefault).toHaveBeenCalled();
   });
 });

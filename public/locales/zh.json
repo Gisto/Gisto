@@ -76,7 +76,8 @@
     "copied": "已复制",
     "previous": "上一个",
     "next": "下一个",
-    "doc": "文档"
+    "doc": "文档",
+    "template": "模板"
   },
   "components": {
     "filterTags": "过滤 {number} 个标签",
@@ -120,7 +121,8 @@
     "editingCards": "正在编辑 {n} 张卡片",
     "editingSteps": "正在编辑 {n} 个步骤",
     "editingEntries": "正在编辑 {n} 个条目",
-    "editingFlashcards": "正在编辑 {n} 张卡片"
+    "editingFlashcards": "正在编辑 {n} 张卡片",
+    "editingPlaceholders": "正在编辑 {n} 个占位符"
   },
   "menu": {
     "logOut": "退出登录",
@@ -268,7 +270,17 @@
       "markCorrect": "标记为正确答案",
       "cardChoiceBadge": "选择题",
       "cardTimeLimit": "时间限制",
-      "secondsShort": "秒"
+      "secondsShort": "秒",
+      "typeTemplate": "模板",
+      "createNewTemplate": "新建模板",
+      "editTemplate": "编辑模板",
+      "templateEmptyError": "添加模板文本",
+      "templateText": "模板文本",
+      "templateHint": "使用 {{name}} 标记占位符",
+      "templatePlaceholder": "编写模板，例如：写一封关于 {{topic}} 的 {{tone}} 邮件",
+      "templatePlaceholders": "占位符",
+      "templateOptionsHint": "用逗号分隔选项，把占位符变成下拉框",
+      "templateOptionsPlaceholder": "选项 1, 选项 2"
     },
     "settings": {
       "title": "设置",
@@ -434,7 +446,13 @@
       "flashcardsSecondsLeft": "剩余 {seconds} 秒",
       "flashcardsTimeUp": "时间到",
       "fullScreen": "全屏",
-      "exitFullScreen": "退出全屏"
+      "exitFullScreen": "退出全屏",
+      "templateEmpty": "此模板为空",
+      "templateFillHint": "填写占位符",
+      "templateUnfilled": "{n} 个未填写",
+      "templateNoPlaceholders": "此模板没有占位符",
+      "templateResult": "结果",
+      "templateCopy": "复制结果"
     },
     "about": {
       "title": "关于",
