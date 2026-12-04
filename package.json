@@ -3,7 +3,7 @@
   "description": "Cross-platform snippets management desktop application",
   "productName": "Gisto",
   "private": true,
-  "version": "2.20.2",
+  "version": "2.20.3",
   "type": "module",
   "scripts": {
     "// ℹ️ ------- build and develop -------": "",

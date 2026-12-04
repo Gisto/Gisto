@@ -20,6 +20,7 @@ const AI_PROVIDER_LABELS: Record<string, string> = {
   atlascloud: 'Atlas Cloud',
   morse: 'Morse',
   worldrouter: 'WorldRouter',
+  requesty: 'Requesty',
 };
 
 const aiProviderLabel = (provider?: string): string =>

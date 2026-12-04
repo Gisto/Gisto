@@ -72,7 +72,8 @@ export type StoreStateType = {
         | 'uberllm'
         | 'atlascloud'
         | 'morse'
-        | 'worldrouter';
+        | 'worldrouter'
+        | 'requesty';
       geminiApiKey?: string;
       openRouterApiKey?: string;
       openaiApiKey?: string;
@@ -83,6 +84,7 @@ export type StoreStateType = {
       atlascloudApiKey?: string;
       morseApiKey?: string;
       worldrouterApiKey?: string;
+      requestyApiKey?: string;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
       minimaxReasoningEffort: MiniMaxReasoningEffort;
@@ -235,6 +237,7 @@ export const defaultSettings: SettingsType = {
     atlascloudApiKey: '',
     morseApiKey: '',
     worldrouterApiKey: '',
+    requestyApiKey: '',
     model: 'meta-llama/llama-3.2-3b-instruct:free',
     temperature: 0.2,
     cleanJson: true,
