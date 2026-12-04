@@ -32,6 +32,7 @@ import { Loading } from '@/components/loading.tsx';
 import { DocView } from '@/components/snippet-kinds/views/doc-view.tsx';
 import { FlashcardsView } from '@/components/snippet-kinds/views/flashcards-view.tsx';
 import { KanbanBoard } from '@/components/snippet-kinds/views/kanban-board.tsx';
+import { TemplateView } from '@/components/snippet-kinds/views/template-view.tsx';
 import { TodoChecklist } from '@/components/snippet-kinds/views/todo-checklist.tsx';
 import { toast } from '@/components/toast';
 import { Badge } from '@/components/ui/badge.tsx';
@@ -113,6 +114,14 @@ const KindView = ({
   if (kind === 'flashcards') {
     // the view owns its own scroll container so it can center on the page
     return <FlashcardsView snippet={snippet} onUpdated={onFlashcardsUpdated} />;
+  }
+
+  if (kind === 'template') {
+    return (
+      <ScrollArea className="h-full pb-10">
+        <TemplateView snippet={snippet} />
+      </ScrollArea>
+    );
   }
 
   if (kind === 'todo') {

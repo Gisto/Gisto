@@ -76,7 +76,8 @@
     "copied": "コピー済み",
     "previous": "前へ",
     "next": "次へ",
-    "doc": "ドキュメント"
+    "doc": "ドキュメント",
+    "template": "テンプレート"
   },
   "components": {
     "filterTags": "{number}個のタグをフィルタリング",
@@ -120,7 +121,8 @@
     "editingCards": "{n} 枚のカードを編集中",
     "editingSteps": "{n} 件の手順を編集中",
     "editingEntries": "{n} 件の項目を編集中",
-    "editingFlashcards": "{n} 枚のカードを編集中"
+    "editingFlashcards": "{n} 枚のカードを編集中",
+    "editingPlaceholders": "{n} 個のプレースホルダーを編集中"
   },
   "menu": {
     "logOut": "ログアウト",
@@ -268,7 +270,17 @@
       "markCorrect": "正解にする",
       "cardChoiceBadge": "多肢選択式",
       "cardTimeLimit": "制限時間",
-      "secondsShort": "秒"
+      "secondsShort": "秒",
+      "typeTemplate": "テンプレート",
+      "createNewTemplate": "新しいテンプレートを作成",
+      "editTemplate": "テンプレートを編集",
+      "templateEmptyError": "テンプレートのテキストを追加してください",
+      "templateText": "テンプレートのテキスト",
+      "templateHint": "{{name}} でプレースホルダーを指定します",
+      "templatePlaceholder": "テンプレートを入力（例：{{topic}} についての {{tone}} メールを書く）",
+      "templatePlaceholders": "プレースホルダー",
+      "templateOptionsHint": "カンマ区切りで選択肢を追加すると、プレースホルダーがドロップダウンになります",
+      "templateOptionsPlaceholder": "選択肢 1, 選択肢 2"
     },
     "settings": {
       "title": "設定",
@@ -434,7 +446,13 @@
       "flashcardsSecondsLeft": "残り {seconds} 秒",
       "flashcardsTimeUp": "時間切れ",
       "fullScreen": "全画面表示",
-      "exitFullScreen": "全画面表示を終了"
+      "exitFullScreen": "全画面表示を終了",
+      "templateEmpty": "このテンプレートは空です",
+      "templateFillHint": "プレースホルダーを入力",
+      "templateUnfilled": "未入力 {n} 件",
+      "templateNoPlaceholders": "このテンプレートにはプレースホルダーがありません",
+      "templateResult": "結果",
+      "templateCopy": "結果をコピー"
     },
     "about": {
       "title": "について",

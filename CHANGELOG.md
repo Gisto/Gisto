@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## v2.20.2
+
+Released on: Dec 4, 2026
+
+### 🚀 Features
+
+- *(snippets)* Add template with placeholder snippet type
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([15298df](https://github.com/gisto/gisto/commit/15298df42b1f649b7746433323dedfb0e2a8dc6e))
+
+
 ## v2.20.1
 
 Released on: Dec 4, 2026

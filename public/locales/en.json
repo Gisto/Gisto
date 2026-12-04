@@ -76,7 +76,8 @@
     "copied": "copied",
     "previous": "previous",
     "next": "next",
-    "doc": "document"
+    "doc": "document",
+    "template": "template"
   },
   "components": {
     "filterTags": "Filter {number} tags",
@@ -120,7 +121,8 @@
     "listening": "Listening…",
     "editingSteps": "Editing {n} steps",
     "editingEntries": "Editing {n} entries",
-    "editingFlashcards": "Editing {n} flashcards"
+    "editingFlashcards": "Editing {n} flashcards",
+    "editingPlaceholders": "Editing {n} placeholders"
   },
   "menu": {
     "logOut": "Log-out",
@@ -268,7 +270,17 @@
       "markCorrect": "Mark as correct answer",
       "cardChoiceBadge": "Multiple choice",
       "cardTimeLimit": "Time limit",
-      "secondsShort": "sec"
+      "secondsShort": "sec",
+      "typeTemplate": "Template",
+      "createNewTemplate": "Create new template",
+      "editTemplate": "Edit template",
+      "templateEmptyError": "Add template text",
+      "templateText": "Template text",
+      "templateHint": "Use {{name}} to mark a placeholder",
+      "templatePlaceholder": "Write your template, e.g. Write a {{tone}} email about {{topic}}",
+      "templatePlaceholders": "Placeholders",
+      "templateOptionsHint": "Add comma-separated choices to turn a placeholder into a dropdown",
+      "templateOptionsPlaceholder": "choice 1, choice 2"
     },
     "settings": {
       "title": "Settings",
@@ -441,7 +453,13 @@
       "flashcardsSecondsLeft": "{seconds}s left",
       "flashcardsTimeUp": "Time is up",
       "fullScreen": "Full screen",
-      "exitFullScreen": "Exit full screen"
+      "exitFullScreen": "Exit full screen",
+      "templateEmpty": "This template is empty",
+      "templateFillHint": "Fill in the placeholders",
+      "templateUnfilled": "{n} unfilled",
+      "templateNoPlaceholders": "This template has no placeholders",
+      "templateResult": "Result",
+      "templateCopy": "Copy result"
     },
     "about": {
       "title": "About",

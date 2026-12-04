@@ -1,4 +1,11 @@
-import { BookOpen, FileText, GalleryVerticalEnd, ListTodo, SquareKanban } from 'lucide-react';
+import {
+  BookOpen,
+  Braces,
+  FileText,
+  GalleryVerticalEnd,
+  ListTodo,
+  SquareKanban,
+} from 'lucide-react';
 
 import type { LucideIcon } from 'lucide-react';
 
@@ -64,6 +71,14 @@ export const KIND_META: Record<SnippetKind, KindMeta> = {
     icon: GalleryVerticalEnd,
     filename: KIND_FILENAMES.flashcards,
     language: KIND_LANGUAGES.flashcards,
+    wide: false,
+  },
+  template: {
+    labelKey: 'common.template',
+    emptyErrorKey: 'pages.new.templateEmptyError',
+    icon: Braces,
+    filename: KIND_FILENAMES.template,
+    language: KIND_LANGUAGES.template,
     wide: false,
   },
 };

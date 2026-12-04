@@ -76,7 +76,8 @@
     "copied": "kopiert",
     "previous": "zurück",
     "next": "weiter",
-    "doc": "Dokument"
+    "doc": "Dokument",
+    "template": "Vorlage"
   },
   "components": {
     "filterTags": "Filter {number} Tags",
@@ -120,7 +121,8 @@
     "editingCards": "{n} Karten bearbeiten",
     "editingSteps": "{n} Schritte bearbeiten",
     "editingEntries": "{n} Einträge bearbeiten",
-    "editingFlashcards": "{n} Karteikarten bearbeiten"
+    "editingFlashcards": "{n} Karteikarten bearbeiten",
+    "editingPlaceholders": "Bearbeite {n} Platzhalter"
   },
   "menu": {
     "logOut": "Abmelden",
@@ -268,7 +270,17 @@
       "markCorrect": "Als richtig markieren",
       "cardChoiceBadge": "Multiple Choice",
       "cardTimeLimit": "Zeitlimit",
-      "secondsShort": "s"
+      "secondsShort": "s",
+      "typeTemplate": "Vorlage",
+      "createNewTemplate": "Neue Vorlage erstellen",
+      "editTemplate": "Vorlage bearbeiten",
+      "templateEmptyError": "Füge den Vorlagentext hinzu",
+      "templateText": "Vorlagentext",
+      "templateHint": "Verwende {{name}}, um einen Platzhalter zu markieren",
+      "templatePlaceholder": "Schreibe deine Vorlage, z. B. Schreibe eine {{tone}} E-Mail über {{topic}}",
+      "templatePlaceholders": "Platzhalter",
+      "templateOptionsHint": "Füge durch Kommas getrennte Optionen hinzu, um einen Platzhalter in ein Dropdown umzuwandeln",
+      "templateOptionsPlaceholder": "Option 1, Option 2"
     },
     "settings": {
       "title": "Einstellungen",
@@ -434,7 +446,13 @@
       "flashcardsSecondsLeft": "{seconds}s übrig",
       "flashcardsTimeUp": "Zeit abgelaufen",
       "fullScreen": "Vollbild",
-      "exitFullScreen": "Vollbild beenden"
+      "exitFullScreen": "Vollbild beenden",
+      "templateEmpty": "Diese Vorlage ist leer",
+      "templateFillHint": "Fülle die Platzhalter aus",
+      "templateUnfilled": "{n} unausgefüllt",
+      "templateNoPlaceholders": "Diese Vorlage hat keine Platzhalter",
+      "templateResult": "Ergebnis",
+      "templateCopy": "Ergebnis kopieren"
     },
     "about": {
       "title": "Über",

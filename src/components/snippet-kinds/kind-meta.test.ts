@@ -44,7 +44,7 @@ describe('KIND_META', () => {
   });
 
   it('keeps kind order stable for rendering tabs', () => {
-    expect(structuredKinds()).toEqual(['todo', 'kanban', 'doc', 'flashcards']);
+    expect(structuredKinds()).toEqual(['todo', 'kanban', 'doc', 'flashcards', 'template']);
   });
 
   it('exposes label and empty-error keys by kind', () => {
