@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## v2.20.1
+
+Released on: Dec 4, 2026
+
+### 🐛 Bug Fixes
+
+- *(ai)* Use the value-lite Claude routes in the WorldRouter presets
+・ by Opgeek-1
+([@Opgeek-1](https://github.com/Opgeek-1))
+([8058731](https://github.com/gisto/gisto/commit/8058731fc4d05baae9858b64723c2f57c9f019d0))
+
+
 ## v2.20.0
 
 Released on: Dec 3, 2026
