@@ -179,7 +179,7 @@ describe('generateAiResponse', () => {
     mockSettings.ai = {
       activeAiProvider: 'worldrouter',
       worldrouterApiKey: 'test-key',
-      model: 'claude-sonnet-5-5',
+      model: 'claude-opus-5-5:value-lite',
       temperature: 0.7,
     };
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
@@ -201,7 +201,7 @@ describe('generateAiResponse', () => {
     const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer test-key');
     const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
-    expect(callBody.model).toBe('claude-sonnet-5-5');
+    expect(callBody.model).toBe('claude-opus-5-5:value-lite');
 
     fetchSpy.mockRestore();
   });

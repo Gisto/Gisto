@@ -442,7 +442,7 @@ describe('fetchWorldRouterModels', () => {
       new Response(
         JSON.stringify({
           data: [
-            { id: 'claude-sonnet-5-5', object: 'model' },
+            { id: 'claude-opus-5-5:value-lite', object: 'model' },
             { id: 'deepseek-v4-flash', object: 'model' },
             { id: 'gpt-image-2', object: 'model' },
             { id: 'text-embedding-3-small', object: 'model' },
@@ -453,7 +453,7 @@ describe('fetchWorldRouterModels', () => {
     );
 
     await expect(fetchWorldRouterModels()).resolves.toEqual([
-      { id: 'claude-sonnet-5-5', name: 'claude-sonnet-5-5' },
+      { id: 'claude-opus-5-5:value-lite', name: 'claude-opus-5-5:value-lite' },
       { id: 'deepseek-v4-flash', name: 'deepseek-v4-flash' },
     ]);
     expect(fetchSpy.mock.calls[0][0]).toBe('https://inference-api.worldrouter.ai/v1/models');
