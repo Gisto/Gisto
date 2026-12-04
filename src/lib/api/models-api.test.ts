@@ -8,6 +8,7 @@ import {
   fetchAtlasCloudModels,
   fetchMorseModels,
   fetchWorldRouterModels,
+  fetchRequestyModels,
 } from './models-api.ts';
 
 const mockSettings: {
@@ -466,5 +467,59 @@ describe('fetchWorldRouterModels', () => {
 
     await expect(fetchWorldRouterModels()).resolves.toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('fetchRequestyModels', () => {
+  beforeEach(() => {
+    mockSettings.ai = { requestyApiKey: 'test-key' };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const jsonResponse = (body: unknown) =>
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  it('lists managed policies first, then the catalog fetched with the key', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) =>
+        String(input).endsWith('/managed')
+          ? jsonResponse({ data: [{ id: 'claude-sonnet-5' }] })
+          : jsonResponse({ data: [{ id: 'openai/gpt-4o-mini' }, { id: 'bad\u001b[31mid' }] })
+      );
+
+    await expect(fetchRequestyModels()).resolves.toEqual([
+      { id: 'claude-sonnet-5', name: 'claude-sonnet-5' },
+      { id: 'openai/gpt-4o-mini', name: 'openai/gpt-4o-mini' },
+    ]);
+    const catalogCall = fetchSpy.mock.calls.find(
+      ([url]) => url === 'https://router.requesty.ai/v1/models'
+    );
+    expect(catalogCall?.[1]?.headers).toEqual({ Authorization: 'Bearer test-key' });
+  });
+
+  it('still returns the catalog without a key when managed policies fail', async () => {
+    mockSettings.ai = { requestyApiKey: '' };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) =>
+        String(input).endsWith('/managed')
+          ? new Response('', { status: 500 })
+          : jsonResponse({ data: [{ id: 'openai/gpt-4o-mini' }] })
+      );
+
+    await expect(fetchRequestyModels()).resolves.toEqual([
+      { id: 'openai/gpt-4o-mini', name: 'openai/gpt-4o-mini' },
+    ]);
+    const catalogCall = fetchSpy.mock.calls.find(
+      ([url]) => url === 'https://router.requesty.ai/v1/models'
+    );
+    expect(catalogCall?.[1]?.headers).toEqual({});
   });
 });
