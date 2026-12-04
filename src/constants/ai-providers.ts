@@ -9,6 +9,7 @@ import {
   AtlasCloudIcon,
   MorseIcon,
   WorldRouterIcon,
+  RequestyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -170,6 +171,19 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
       { value: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
       { value: 'glm-5.3', label: 'GLM 5.3' },
       { value: 'kimi-k3', label: 'Kimi K3' },
+    ],
+  },
+  requesty: {
+    label: 'Requesty',
+    description: 'Multiple Models',
+    icon: RequestyIcon,
+    apiKeyUrl: 'https://app.requesty.ai/api-keys',
+    modelOptions: [
+      { value: 'openai/gpt-4o-mini', label: '🏃‍♂️ GPT-4o Mini' },
+      { value: 'google/gemini-3.5-flash', label: '💸 Gemini 3.5 Flash' },
+      { value: 'deepseek/deepseek-chat', label: '💸 DeepSeek Chat' },
+      { value: 'openai/gpt-5.4', label: '🔥 GPT-5.4' },
+      { value: 'anthropic/claude-sonnet-5-5', label: '🔥 Claude Sonnet 5.5' },
     ],
   },
 };
