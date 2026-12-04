@@ -2,6 +2,26 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🚀 Features
+
+- *(ai)* Add Requesty provider
+・ by Thibault Jaigu
+([@Thibaultjaigu](https://github.com/Thibaultjaigu))
+([e56ddf6](https://github.com/gisto/gisto/commit/e56ddf6878fafe3bb8968f3adbd44e89ebc8188f))
+
+
+### 🧪 Testing
+
+- *(ai)* Cover Requesty routing, model listing and icon
+・ by Thibault Jaigu
+([@Thibaultjaigu](https://github.com/Thibaultjaigu))
+([9acd4bb](https://github.com/gisto/gisto/commit/9acd4bb1267f414eac693bccfb8b09530e1e8036))
+
+
 ## v2.20.2
 
 Released on: Dec 4, 2026
