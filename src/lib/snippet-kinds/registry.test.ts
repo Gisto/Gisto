@@ -4,6 +4,7 @@ import {
   KANBAN_FILENAME,
   DOC_FILENAME,
   FLASHCARDS_FILENAME,
+  TEMPLATE_FILENAME,
   MANIFEST_FILENAME,
   KIND_LANGUAGES,
   STRUCTURED_SNIPPET_KINDS,
@@ -23,6 +24,7 @@ describe('kind filename registry', () => {
     expect(KANBAN_FILENAME).toBe(KIND_FILENAMES.kanban);
     expect(DOC_FILENAME).toBe(KIND_FILENAMES.doc);
     expect(FLASHCARDS_FILENAME).toBe(KIND_FILENAMES.flashcards);
+    expect(TEMPLATE_FILENAME).toBe(KIND_FILENAMES.template);
   });
 
   it('uses distinct filenames so kind data files never collide', () => {

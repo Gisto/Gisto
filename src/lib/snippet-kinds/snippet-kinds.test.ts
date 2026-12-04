@@ -11,6 +11,7 @@ import {
   isOrderedDoc,
   getDocDone,
   serializeManifest,
+  getTemplateOptions,
   KIND_FILENAMES,
 } from './index.ts';
 
@@ -130,6 +131,7 @@ describe('manifest', () => {
     expect(getSnippetKind(manifest('{"type":"kanban"}'))).toBe('kanban');
     expect(getSnippetKind(manifest('{"type":"doc"}'))).toBe('doc');
     expect(getSnippetKind(manifest('{"type":"flashcards"}'))).toBe('flashcards');
+    expect(getSnippetKind(manifest('{"type":"template"}'))).toBe('template');
     expect(getSnippetKind(manifest('{"type":"snippet"}'))).toBe('snippet');
     expect(getSnippetKind({})).toBe('snippet');
     expect(getSnippetKind(manifest('not json'))).toBe('snippet');
@@ -162,6 +164,21 @@ describe('manifest', () => {
       type: 'doc',
       ordered: true,
       done: ['a'],
+    });
+  });
+
+  it('reads and writes predefined template options', () => {
+    const files = manifest(
+      '{"type":"template","options":{"tone":["friendly","friendly"," formal "],"empty":[]}}'
+    );
+
+    expect(getTemplateOptions(files)).toEqual({ tone: ['friendly', 'formal'] });
+    expect(JSON.parse(serializeManifest({ type: 'template', options: { tone: ['a'] } }))).toEqual({
+      type: 'template',
+      options: { tone: ['a'] },
+    });
+    expect(JSON.parse(serializeManifest({ type: 'template', options: {} }))).toEqual({
+      type: 'template',
     });
   });
 });

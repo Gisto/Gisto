@@ -1,7 +1,13 @@
 import { StateType } from './reducer.ts';
 
 import { t } from '@/lib/i18n';
-import { serializeBoard, serializeDoc, serializeFlashcards, serializeTodoList } from '@/utils';
+import {
+  parsePlaceholders,
+  serializeBoard,
+  serializeDoc,
+  serializeFlashcards,
+  serializeTodoList,
+} from '@/utils';
 
 /** Serializes the active kind's editor state into its data file content. */
 export const kindContent = (state: StateType): string => {
@@ -14,6 +20,8 @@ export const kindContent = (state: StateType): string => {
       return serializeDoc(state.docEntries);
     case 'flashcards':
       return serializeFlashcards(state.cards);
+    case 'template':
+      return state.template;
     default:
       return state.files.map((file) => file.content).join('\n');
   }
@@ -36,6 +44,8 @@ export const kindCounterLabel = (state: StateType): string => {
       });
     case 'flashcards':
       return t('components.editingFlashcards', { n: state.cards.length });
+    case 'template':
+      return t('components.editingPlaceholders', { n: parsePlaceholders(state.template).length });
     default:
       return t('components.editingFiles', { n: state.files.length });
   }

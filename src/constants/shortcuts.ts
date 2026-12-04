@@ -99,6 +99,13 @@ export const shortcutsConfig: ShortcutCategory[] = [
   },
 ];
 
+const isEditableTarget = (target: EventTarget | null): boolean => {
+  const el = target as HTMLElement | null;
+  return Boolean(
+    el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
+  );
+};
+
 export function useKeyboardShortcuts(
   enabled = true,
   setShowCommandPalette: (open: boolean) => void,
@@ -123,10 +130,7 @@ export function useKeyboardShortcuts(
       }
 
       if (e.key === '?' && !isMod) {
-        const el = e.target as HTMLElement;
-        const isEditable =
-          el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA' || el?.isContentEditable;
-        if (!isEditable) {
+        if (!isEditableTarget(e.target)) {
           e.preventDefault();
           setShowShortcutsModal(true);
         }
@@ -141,6 +145,8 @@ export function useKeyboardShortcuts(
       }
 
       if (!isMod && e.key === '/') {
+        if (isEditableTarget(e.target)) return;
+
         e.preventDefault();
         const searchInput = document.querySelector('[data-search-input]') as HTMLInputElement;
         searchInput?.focus();

@@ -6,6 +6,7 @@ import { FileCard } from '@/components/layout/pages/create-or-edit-snippet/file-
 import { DocEditor } from '@/components/snippet-kinds/editors/doc-editor.tsx';
 import { FlashcardsEditor } from '@/components/snippet-kinds/editors/flashcards-editor.tsx';
 import { KanbanBoardEditor } from '@/components/snippet-kinds/editors/kanban-board-editor.tsx';
+import { TemplateEditor } from '@/components/snippet-kinds/editors/template-editor.tsx';
 import { TodoListEditor } from '@/components/snippet-kinds/editors/todo-list-editor.tsx';
 import { t } from '@/lib/i18n';
 
@@ -36,6 +37,15 @@ export const KindEditor = ({
       );
     case 'flashcards':
       return <FlashcardsEditor cards={state.cards} dispatch={dispatch} errors={errors} />;
+    case 'template':
+      return (
+        <TemplateEditor
+          template={state.template}
+          templateOptions={state.templateOptions}
+          dispatch={dispatch}
+          errors={errors}
+        />
+      );
     default:
       return (
         <>

@@ -38,18 +38,21 @@ import {
   findDocFile,
   findFlashcardsFile,
   findKanbanFile,
+  findTemplateFile,
   findTodoFile,
   formatSnippetForSaving,
   getFilesNeedingLanguageExtension,
   getLanguageName,
   getVisibleSnippetKind,
   getTags,
+  getTemplateOptions,
   isOrderedDoc,
   KIND_FILENAMES,
   MANIFEST_FILENAME,
   parseBoard,
   parseDoc,
   parseFlashcards,
+  parsePlaceholders,
   parseTodoList,
   removeTags,
   serializeManifest,
@@ -143,6 +146,15 @@ export const CreateOrEditSnippet = ({
             type: 'SET_FLASHCARDS',
             payload: parseFlashcards(findFlashcardsFile(snippet.files)?.content ?? ''),
           });
+        } else if (kind === 'template') {
+          dispatch({
+            type: 'SET_TEMPLATE',
+            payload: findTemplateFile(snippet.files)?.content ?? '',
+          });
+          dispatch({
+            type: 'SET_TEMPLATE_OPTIONS',
+            payload: getTemplateOptions(snippet.files),
+          });
         }
       })();
     }
@@ -196,13 +208,19 @@ export const CreateOrEditSnippet = ({
       return state;
     }
 
+    const placeholderNames = parsePlaceholders(state.template);
+    const templateOptions = Object.fromEntries(
+      Object.entries(state.templateOptions).filter(
+        ([name, options]) => options.length > 0 && placeholderNames.includes(name)
+      )
+    );
     const manifest = {
       filename: MANIFEST_FILENAME,
-      content: serializeManifest(
-        meta.supportsOrdering
-          ? { type: state.kind, ordered: state.docOrdered }
-          : { type: state.kind }
-      ),
+      content: serializeManifest({
+        type: state.kind,
+        ...(meta.supportsOrdering ? { ordered: state.docOrdered } : {}),
+        ...(state.kind === 'template' ? { options: templateOptions } : {}),
+      }),
       language: 'JSON',
     };
     const kindFiles = new Set<string>([MANIFEST_FILENAME, ...Object.values(KIND_FILENAMES)]);

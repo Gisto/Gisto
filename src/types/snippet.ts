@@ -1,4 +1,11 @@
-export const SNIPPET_KINDS = ['snippet', 'todo', 'kanban', 'doc', 'flashcards'] as const;
+export const SNIPPET_KINDS = [
+  'snippet',
+  'todo',
+  'kanban',
+  'doc',
+  'flashcards',
+  'template',
+] as const;
 export type SnippetKind = (typeof SNIPPET_KINDS)[number];
 export type StructuredSnippetKind = Exclude<SnippetKind, 'snippet'>;
 

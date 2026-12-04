@@ -9,27 +9,93 @@ const OUT_DIR = 'e2e/screenshots';
 const RAW_DIR = join(OUT_DIR, '.raw');
 const MOCK_COUNT = 60;
 const DEMO_ID = 'local_screenshot_demo';
+const SPECIAL_IDS = {
+  todo: 'local_screenshot_todo',
+  kanban: 'local_screenshot_kanban',
+  doc: 'local_screenshot_doc',
+  flashcards: 'local_screenshot_flashcards',
+  template: 'local_screenshot_template',
+} as const;
+
+const SPECIAL_CONTENT = {
+  todo: ['- [x] Set up project', '- [ ] Write docs', '- [ ] Ship release'].join('\n'),
+  kanban: JSON.stringify(
+    {
+      columns: [
+        { title: 'To do', cards: [{ title: 'Write docs', labels: ['docs'] }] },
+        { title: 'Done', cards: [{ title: 'Set up project', priority: 'high' }] },
+      ],
+    },
+    null,
+    2
+  ),
+  doc: [
+    '# Release checklist',
+    '',
+    '## Before shipping',
+    '',
+    '1. Run tests',
+    '2. Update docs',
+    '3. Tag release',
+  ].join('\n'),
+  flashcards: JSON.stringify(
+    {
+      cards: [
+        { front: 'What is Gisto?', back: 'A code snippet manager' },
+        {
+          front: 'Which languages can snippets use?',
+          back: 'Many',
+          options: ['JavaScript', 'Python', 'All of the above'],
+          answers: [2],
+        },
+      ],
+    },
+    null,
+    2
+  ),
+  template: [
+    'Write a {{tone}} explanation of {{topic}} for {{audience}}.',
+    '',
+    'Format: {{format}}',
+    'Length: about {{length}} words.',
+  ].join('\n'),
+};
+
+const SPECIAL_TEMPLATE_OPTIONS = {
+  tone: ['friendly', 'professional', 'concise'],
+};
 const THEMES = ['light', 'dark'] as const;
 
 const SLOTS = [
+  'login',
   'dashboard-list',
   'dashboard-tags',
   'dashboard-languages',
+  'dashboard-tags-filter',
   'snippet',
+  'preview-code',
+  'preview-json',
+  'preview-markdown',
   'new-snippet',
   'edit-snippet',
-  'about',
-  'settings-appearance',
-  'settings-snippets',
-  'settings-editor',
-  'settings-fonts',
-  'settings-ai',
+  'markdown-editor',
   'kind-snippet',
   'kind-todo',
   'kind-kanban',
   'kind-doc',
   'kind-flashcards',
-  'login',
+  'kind-template',
+  'snippet-todo',
+  'snippet-kanban',
+  'snippet-doc',
+  'snippet-flashcards',
+  'snippet-template',
+  'settings-appearance',
+  'settings-snippets',
+  'settings-editor',
+  'settings-fonts',
+  'settings-ai',
+  'about',
 ] as const;
 
 const LIST_VIEWS = [
@@ -52,6 +118,7 @@ const SNIPPET_KINDS = [
   { name: 'kanban', label: 'Kanban board' },
   { name: 'doc', label: 'Structured doc' },
   { name: 'flashcards', label: 'Flashcards' },
+  { name: 'template', label: 'Template' },
 ];
 
 async function setTheme(page: Page, theme: string) {
@@ -59,22 +126,26 @@ async function setTheme(page: Page, theme: string) {
     const key = 'gisto-app-settings';
     const settings = JSON.parse(localStorage.getItem(key) || '{}');
     settings.theme = theme;
+    settings.filesPreviewEnabledByDefault = true;
+    settings.jsonPreviewCollapsedByDefault = false;
     localStorage.setItem(key, JSON.stringify(settings));
   }, theme);
 }
 
+const demoFile = (filename: string, content: string, language: string) => ({
+  filename,
+  content,
+  language,
+  encoding: 'text',
+  raw_url: '',
+  size: content.length,
+  truncated: false,
+  type: 'file',
+});
+
 function seedDemoSnippet(page: Page): Promise<void> {
   const now = new Date().toISOString();
-  const file = (filename: string, content: string, language: string) => ({
-    filename,
-    content,
-    language,
-    encoding: 'text',
-    raw_url: '',
-    size: content.length,
-    truncated: false,
-    type: 'file',
-  });
+  const file = demoFile;
 
   const snippet = {
     id: DEMO_ID,
@@ -102,7 +173,7 @@ function seedDemoSnippet(page: Page): Promise<void> {
           '',
           'export const debouncedSearch = debounce(searchUsers, SEARCH_DEBOUNCE_MS);',
         ].join('\n'),
-        'typescript'
+        'TypeScript'
       ),
       'utils.ts': file(
         'utils.ts',
@@ -118,22 +189,24 @@ function seedDemoSnippet(page: Page): Promise<void> {
           '  };',
           '}',
         ].join('\n'),
-        'typescript'
+        'TypeScript'
       ),
       'package.json': file(
         'package.json',
         JSON.stringify(
           {
             name: 'user-search',
-            version: '1.0.0',
+            version: '1.2.0',
+            private: true,
             type: 'module',
-            scripts: { dev: 'vite', build: 'tsc && vite build' },
+            scripts: { dev: 'vite', build: 'tsc && vite build', test: 'vitest run' },
             dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0' },
+            devDependencies: { typescript: '^5.8.0', vite: '^7.0.0' },
           },
           null,
           2
         ),
-        'json'
+        'JSON'
       ),
       'README.md': file(
         'README.md',
@@ -142,10 +215,18 @@ function seedDemoSnippet(page: Page): Promise<void> {
           '',
           'Small helper for debounced user search.',
           '',
-          '- `searchUsers(query)` — fetch users from the API',
-          '- `debouncedSearch` — debounced wrapper (300ms)',
+          '## Usage',
+          '',
+          '```ts',
+          "const users = await searchUsers('alex');",
+          '```',
+          '',
+          '- `searchUsers(query)` fetches users from the API',
+          '- `debouncedSearch` wraps it with a 300ms delay',
+          '',
+          '> Tip: debounce prevents a request on every keystroke.',
         ].join('\n'),
-        'markdown'
+        'Markdown'
       ),
     },
   };
@@ -163,6 +244,99 @@ function seedDemoSnippet(page: Page): Promise<void> {
         };
       }),
     snippet
+  );
+}
+
+function seedSpecialSnippets(page: Page): Promise<void> {
+  const now = new Date().toISOString();
+  const file = demoFile;
+
+  const snippets = [
+    {
+      id: SPECIAL_IDS.todo,
+      description: 'Release checklist #todo #workflow',
+      files: {
+        '.config-manifest.json': file(
+          '.config-manifest.json',
+          JSON.stringify({ type: 'todo' }),
+          'JSON'
+        ),
+        'todo.md': file('todo.md', SPECIAL_CONTENT.todo, 'Markdown'),
+      },
+    },
+    {
+      id: SPECIAL_IDS.kanban,
+      description: 'Sprint board #kanban #project',
+      files: {
+        '.config-manifest.json': file(
+          '.config-manifest.json',
+          JSON.stringify({ type: 'kanban' }),
+          'JSON'
+        ),
+        'board.json': file('board.json', SPECIAL_CONTENT.kanban, 'JSON'),
+      },
+    },
+    {
+      id: SPECIAL_IDS.doc,
+      description: 'Release process #doc #guide',
+      files: {
+        '.config-manifest.json': file(
+          '.config-manifest.json',
+          JSON.stringify({ type: 'doc', ordered: true }),
+          'JSON'
+        ),
+        'doc.md': file('doc.md', SPECIAL_CONTENT.doc, 'Markdown'),
+      },
+    },
+    {
+      id: SPECIAL_IDS.flashcards,
+      description: 'Study cards #flashcards #learning',
+      files: {
+        '.config-manifest.json': file(
+          '.config-manifest.json',
+          JSON.stringify({ type: 'flashcards' }),
+          'JSON'
+        ),
+        'cards.json': file('cards.json', SPECIAL_CONTENT.flashcards, 'JSON'),
+      },
+    },
+    {
+      id: SPECIAL_IDS.template,
+      description: 'Prompt template #template #ai',
+      files: {
+        '.config-manifest.json': file(
+          '.config-manifest.json',
+          JSON.stringify({ type: 'template', options: SPECIAL_TEMPLATE_OPTIONS }),
+          'JSON'
+        ),
+        'template.md': file('template.md', SPECIAL_CONTENT.template, 'Markdown'),
+      },
+    },
+  ].map((snippet) => ({
+    id: snippet.id,
+    description: snippet.description,
+    isPublic: true,
+    starred: false,
+    stars: 0,
+    createdAt: now,
+    updatedAt: now,
+    files: snippet.files,
+  }));
+
+  return page.evaluate(
+    (snippets) =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('GistoDB');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('snippets', 'readwrite');
+          const store = tx.objectStore('snippets');
+          snippets.forEach((snippet) => store.put(snippet));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    snippets
   );
 }
 
@@ -197,7 +371,7 @@ test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 
 test('capture all pages in light and dark', async ({ page }) => {
   test.setTimeout(600_000);
-  mkdirSync(OUT_DIR, { recursive: true });
+  rmSync(OUT_DIR, { recursive: true, force: true });
   for (const theme of THEMES) mkdirSync(join(RAW_DIR, theme), { recursive: true });
 
   for (const theme of THEMES) {
@@ -220,6 +394,7 @@ test('capture all pages in light and dark', async ({ page }) => {
     MOCK_COUNT
   );
   await seedDemoSnippet(page);
+  await seedSpecialSnippets(page);
 
   const simplePages = [
     { name: 'snippet', path: `/snippets/${DEMO_ID}` },
@@ -241,12 +416,69 @@ test('capture all pages in light and dark', async ({ page }) => {
     }
     await page.getByRole('button', { name: 'list', exact: true }).click();
 
+    await page.getByTestId('tag-api').click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${RAW_DIR}/${theme}/dashboard-tags-filter.png` });
+    await page.getByTestId('tag-api').click();
+
     for (const { name, path } of simplePages) {
       await page.goto(path);
       await page.waitForSelector('text=New snippet');
       await page.waitForSelector('.monaco-editor', { timeout: 10_000 }).catch(() => undefined);
       await page.waitForTimeout(1000);
       await page.screenshot({ path: `${RAW_DIR}/${theme}/${name}.png` });
+    }
+
+    await page.goto(`/edit/${DEMO_ID}`);
+    await page.waitForSelector('.monaco-editor', { timeout: 10_000 });
+    await page
+      .locator('input#file')
+      .nth(3)
+      .locator('xpath=../..')
+      .getByRole('button', { name: 'expand' })
+      .click();
+    await page.locator('[role="dialog"] .markdown-body').waitFor();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${RAW_DIR}/${theme}/markdown-editor.png` });
+    await page.keyboard.press('Escape');
+
+    await page.goto(`/snippets/${DEMO_ID}`);
+    await page.locator('.markdown-body').first().waitFor();
+
+    const codeHeader = page.getByTestId('snippet-header').filter({ hasText: 'app.ts' });
+    await codeHeader.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${RAW_DIR}/${theme}/preview-code.png` });
+
+    const jsonHeader = page.getByTestId('snippet-header').filter({ hasText: 'package.json' });
+    await jsonHeader.scrollIntoViewIfNeeded();
+    if (await jsonHeader.locator('button:has(svg.lucide-eye)').count()) {
+      await jsonHeader.locator('button:has(svg.lucide-eye)').click();
+    }
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${RAW_DIR}/${theme}/preview-json.png` });
+
+    const mdHeader = page.getByTestId('snippet-header').filter({ hasText: 'README.md' });
+    await mdHeader.scrollIntoViewIfNeeded();
+    if ((await page.locator('.markdown-body').count()) === 0) {
+      await mdHeader.locator('button:has(svg.lucide-eye)').click();
+    }
+    await page.locator('.markdown-body').first().waitFor();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${RAW_DIR}/${theme}/preview-markdown.png` });
+
+    for (const [name, id] of Object.entries(SPECIAL_IDS)) {
+      await page.goto(`/snippets/${id}`);
+      await page.waitForSelector('text=New snippet');
+      if (name === 'template') {
+        await page.locator('input[placeholder="tone"]').fill('friendly');
+        await page.locator('input[placeholder="topic"]').fill('how caching works');
+        await page.locator('input[placeholder="audience"]').fill('junior developers');
+        await page.locator('input[placeholder="format"]').fill('short bullet list');
+        await page.locator('input[placeholder="length"]').fill('120');
+      }
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: `${RAW_DIR}/${theme}/snippet-${name}.png` });
     }
 
     await page.goto('/settings');
@@ -262,6 +494,22 @@ test('capture all pages in light and dark', async ({ page }) => {
     await page.getByRole('tab', { name: SNIPPET_KINDS[0].label }).waitFor();
     for (const { name, label } of SNIPPET_KINDS) {
       await page.getByRole('tab', { name: label, exact: true }).click();
+      if (name === 'template') {
+        await page
+          .locator('#template-text')
+          .fill(
+            [
+              'Write a {{tone}} explanation of {{topic}} for {{audience}}.',
+              '',
+              'Format: {{format}}',
+              'Length: about {{length}} words.',
+            ].join('\n')
+          );
+        await page
+          .locator('input[placeholder="choice 1, choice 2"]')
+          .first()
+          .fill('friendly, professional, concise');
+      }
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${RAW_DIR}/${theme}/kind-${name}.png` });
     }
