@@ -164,7 +164,8 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     icon: WorldRouterIcon,
     apiKeyUrl: 'https://router.worldclaw.ai',
     modelOptions: [
-      { value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' },
+      { value: 'claude-opus-5-5:value-lite', label: 'Claude Opus 5.5' },
+      { value: 'claude-sonnet-4-6:value-lite', label: 'Claude Sonnet 4.6' },
       { value: 'deepseek-v4-flash', label: 'DeepSeek V4 Flash' },
       { value: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
       { value: 'glm-5.3', label: 'GLM 5.3' },
