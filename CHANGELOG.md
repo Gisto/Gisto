@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🧪 Testing
+
+- Upgrade playwright and add more e2e
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([9b9272f](https://github.com/gisto/gisto/commit/9b9272fec63a3d70c8cd99f5dcc9fab9ad201042))
+
+
 ## v2.20.3
 
 Released on: Dec 4, 2026
