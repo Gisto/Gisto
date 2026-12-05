@@ -2,30 +2,30 @@ import { expect, Page } from '@playwright/test';
 
 export async function loginWithLocal(page: Page) {
   await page.goto('/');
-  await page.waitForSelector('text=Local');
+  await page.getByText('Local').waitFor();
   await page.click('text=Local');
   await page.click('button:has-text("Continue")');
-  await page.waitForSelector('text=Dashboard');
+  await page.getByText('Dashboard').last().waitFor();
 }
 
 export async function navigateToNewSnippet(page: Page) {
   await page.click('text=New snippet');
-  await page.waitForSelector('text=Create new snippet');
+  await page.getByText('Create new snippet').first().waitFor();
 }
 
 export async function navigateToSettings(page: Page) {
   await page.goto('/settings');
-  await page.waitForSelector('text=Gisto settings');
+  await page.getByText('Gisto settings').waitFor();
 }
 
 export async function navigateToAbout(page: Page) {
   await page.click('text=About');
-  await page.waitForSelector('text=Gisto is a code snippet manager');
+  await page.getByText('Gisto is a code snippet manager').waitFor();
 }
 
 export async function navigateToDashboard(page: Page) {
   await page.goto('/');
-  await page.waitForSelector('text=Dashboard');
+  await page.getByText('Dashboard').first().waitFor();
 }
 
 export async function createSnippet(
@@ -50,24 +50,22 @@ export async function createSnippet(
   }
 
   await page.click('button:has-text("Create")');
-
-  await page.waitForTimeout(3000);
+  await expect(page).toHaveURL(/\/snippets\//);
 }
 
 export async function deleteSnippet(page: Page, snippetTitle: string, fileName = 'hello.js') {
   await page.click(`text=${snippetTitle}`);
-  await page.waitForSelector(`text=${fileName}`);
+  await page.getByText(fileName).first().waitFor();
 
   await page.click('button:has-text("More")');
 
-  page.on('dialog', async (dialog) => {
+  page.once('dialog', async (dialog) => {
     expect(dialog.message()).toContain('delete');
     await dialog.accept();
   });
 
   await page.getByTestId('delete-snippet').click();
-
-  await page.waitForTimeout(1000);
+  await expect(page).toHaveURL(/\/$/);
 }
 
 // the language picker is a searchable dropdown; the search field filters on label and keywords,
@@ -79,7 +77,7 @@ export async function selectLanguage(page: Page, language: string) {
   await page.fill('input[placeholder="Find language"]', language);
 
   const option = page.locator('.searchable-select button', { hasText: language }).first();
-  await expect(option).toBeVisible({ timeout: 5000 });
+  await expect(option).toBeVisible();
   await option.click();
 
   await expect(trigger).toContainText(language);
@@ -92,5 +90,5 @@ export async function logout(page: Page) {
   });
 
   await page.click('text=Log-out');
-  await page.waitForSelector('text=Please sign-in using token');
+  await page.getByText('Please sign-in using token').waitFor();
 }

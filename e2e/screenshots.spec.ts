@@ -7,6 +7,12 @@ import { loginWithLocal } from './test-utils';
 
 const OUT_DIR = 'e2e/screenshots';
 const RAW_DIR = join(OUT_DIR, '.raw');
+const FRAME_WIDTH = 1920;
+const FRAME_HEIGHT = 1080;
+const FRAME_BAR_HEIGHT = 40;
+const FRAME_BORDER = 1;
+const APP_WIDTH = FRAME_WIDTH - FRAME_BORDER * 2;
+const APP_HEIGHT = FRAME_HEIGHT - FRAME_BAR_HEIGHT - FRAME_BORDER * 2;
 const MOCK_COUNT = 60;
 const DEMO_ID = 'local_screenshot_demo';
 const SPECIAL_IDS = {
@@ -349,11 +355,11 @@ async function frame(page: Page, rawPath: string, outPath: string, theme: 'light
   await page.setContent(
     `<!doctype html><html><head><style>
       *{margin:0;box-sizing:border-box}
-      #frame{width:1440px;border-radius:10px;overflow:hidden;border:1px solid ${border};background:${barBg}}
-      .bar{height:40px;display:flex;align-items:center;padding:0 14px;background:${barBg}}
+      #frame{width:${FRAME_WIDTH}px;border-radius:10px;overflow:hidden;border:${FRAME_BORDER}px solid ${border};background:${barBg}}
+      .bar{height:${FRAME_BAR_HEIGHT}px;display:flex;align-items:center;padding:0 14px;background:${barBg}}
       .dots{display:flex;gap:8px}
       .dots i{width:12px;height:12px;border-radius:50%;display:block}
-      img{display:block;width:1440px}
+      img{display:block;width:${APP_WIDTH}px}
     </style></head><body>
       <div id="frame">
         <div class="bar"><div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div></div>
@@ -367,7 +373,7 @@ async function frame(page: Page, rawPath: string, outPath: string, theme: 'light
 
 test.skip(!process.env.SCREENSHOTS, 'screenshots are opt-in (run `pnpm screenshots`)');
 
-test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+test.use({ viewport: { width: APP_WIDTH, height: APP_HEIGHT }, deviceScaleFactor: 2 });
 
 test('capture all pages in light and dark', async ({ page }) => {
   test.setTimeout(600_000);

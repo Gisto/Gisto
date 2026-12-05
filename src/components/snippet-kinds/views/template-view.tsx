@@ -33,7 +33,10 @@ export const TemplateView = ({ snippet }: { snippet: SnippetSingleType }) => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 pb-10">
+    <div
+      data-testid="template-view"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 pb-10"
+    >
       {placeholders.length > 0 ? (
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
@@ -41,13 +44,13 @@ export const TemplateView = ({ snippet }: { snippet: SnippetSingleType }) => {
               {t('pages.snippet.templateFillHint')}
             </h3>
             {unfilled > 0 && (
-              <span className="text-xs text-muted-foreground">
+              <span data-testid="template-unfilled" className="text-xs text-muted-foreground">
                 {t('pages.snippet.templateUnfilled', { n: unfilled })}
               </span>
             )}
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div data-testid="template-fields" className="grid gap-2 sm:grid-cols-2">
             {placeholders.map((name, index) => {
               const choices = Object.hasOwn(options, name) ? options[name] : [];
               const listId = `template-options-${index}`;
@@ -57,6 +60,7 @@ export const TemplateView = ({ snippet }: { snippet: SnippetSingleType }) => {
                 <label key={name} className="flex flex-col gap-1">
                   <span className="font-mono text-xs text-muted-foreground">{name}</span>
                   <Input
+                    data-testid={`template-field-${name}`}
                     list={choices.length > 0 ? listId : undefined}
                     value={value}
                     onChange={(event) => setValues({ ...values, [name]: event.target.value })}
@@ -84,13 +88,21 @@ export const TemplateView = ({ snippet }: { snippet: SnippetSingleType }) => {
           <h3 className="text-xs font-semibold tracking-wide text-primary uppercase">
             {t('pages.snippet.templateResult')}
           </h3>
-          <Button variant="outline" size="sm" onClick={() => copyToClipboard(output)}>
+          <Button
+            data-testid="template-copy"
+            variant="outline"
+            size="sm"
+            onClick={() => copyToClipboard(output)}
+          >
             <Copy className="size-3.5" />
             {t('pages.snippet.templateCopy')}
           </Button>
         </div>
 
-        <pre className="overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-sm whitespace-pre-wrap break-words">
+        <pre
+          data-testid="template-result"
+          className="overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-sm whitespace-pre-wrap break-words"
+        >
           {output}
         </pre>
       </section>
