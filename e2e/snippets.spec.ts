@@ -21,11 +21,8 @@ test.describe('Snippet CRUD', () => {
 
     await page.reload();
 
-    await expect(page.getByRole('heading', { name: 'E2E private test' })).toBeVisible({
-      timeout: 10000,
-    });
-
-    await expect(page.getByText('console.log("Hello World");')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'E2E private test' })).toBeVisible();
+    await expect(page.getByText('console.log("Hello World");')).toBeVisible();
 
     await deleteSnippet(page, 'E2E private test');
 
@@ -48,8 +45,7 @@ test.describe('Snippet CRUD', () => {
       `# Title\n\n${'A'.repeat(400)}\n\n\`\`\`js\n${'C'.repeat(3000)}\n\`\`\``
     );
     await page.click('button:has-text("Create")');
-
-    await page.waitForSelector('.markdown-body', { timeout: 40000 });
+    await expect(page.locator('.markdown-body')).toBeVisible();
 
     const metrics = await page.evaluate(() => {
       const mdb = document.querySelector('.markdown-body') as HTMLElement | null;
@@ -82,4 +78,30 @@ test.describe('Snippet CRUD', () => {
 
     await deleteSnippet(page, 'E2E markdown width', 'README.md');
   });
+});
+
+test('can create a template snippet and fill placeholders', async ({ page }) => {
+  await loginWithLocal(page);
+  await navigateToNewSnippet(page);
+
+  await page.fill('textarea[id="description"]', 'E2E template #e2e-tag');
+  await page.getByRole('tab', { name: 'Template', exact: true }).click();
+  await page.getByTestId('template-text').fill('Hi {{name}}, welcome to {{product}}!');
+  await page.getByTestId('template-option-product').fill('Gisto, Gisto Pro');
+  await page.click('button:has-text("Create")');
+
+  await page.getByTestId('template-view').waitFor();
+  await expect(page.getByTestId('template-unfilled')).toContainText('2');
+  await expect(page.locator('datalist option')).toHaveCount(2);
+
+  await page.getByTestId('template-field-name').fill('Sam');
+  await page.getByTestId('template-field-product').fill('Gisto Pro');
+
+  await expect(page.getByTestId('template-unfilled')).toHaveCount(0);
+  await expect(page.getByTestId('template-result')).toHaveText('Hi Sam, welcome to Gisto Pro!');
+
+  await page.getByRole('button', { name: 'More' }).click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByTestId('delete-snippet').click();
+  await expect(page).toHaveURL(/\/$/);
 });
