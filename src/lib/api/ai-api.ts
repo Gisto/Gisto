@@ -1,5 +1,11 @@
 import { globalState } from '../store/globalState.ts';
 
+import {
+  AI_PROVIDERS,
+  type AiProtocol,
+  type AiProvider as AiProviderConfig,
+  type AiProviderId,
+} from '@/constants/ai-providers.ts';
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
 import {
   MINIMAX_M4,
@@ -10,14 +16,7 @@ import { resolveOllamaEndpoint } from '@/constants/ollama-endpoints.ts';
 
 const GEMINI_ENDPOINT =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const UBERLLM_ENDPOINT = 'https://api.uberllm.dev/v1/chat/completions';
-const ATLASCLOUD_ENDPOINT = 'https://api.atlascloud.ai/v1/chat/completions';
-const MORSE_ENDPOINT = 'https://inference.trymorse.ai/v1/chat/completions';
-const WORLDROUTER_ENDPOINT = 'https://inference-api.worldrouter.ai/v1/chat/completions';
-const REQUESTY_ENDPOINT = 'https://router.requesty.ai/v1/chat/completions';
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
-const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -39,87 +38,42 @@ export interface GenerateAiResponseOptions {
   systemContext?: string;
   model?: string;
   temperature?: number;
-  activeAiProvider?:
-    | 'openrouter'
-    | 'gemini'
-    | 'openai'
-    | 'claude'
-    | 'minimax'
-    | 'ollama'
-    | 'uberllm'
-    | 'atlascloud'
-    | 'morse'
-    | 'worldrouter'
-    | 'requesty';
+  activeAiProvider?: AiProviderId;
 }
 
 type AiProvider = NonNullable<GenerateAiResponseOptions['activeAiProvider']>;
-type AiApiKeyField =
-  | 'openRouterApiKey'
-  | 'geminiApiKey'
-  | 'openaiApiKey'
-  | 'claudeApiKey'
-  | 'minimaxApiKey'
-  | 'ollamaApiKey'
-  | 'uberllmApiKey'
-  | 'atlascloudApiKey'
-  | 'morseApiKey'
-  | 'worldrouterApiKey'
-  | 'requestyApiKey';
-
-const AI_PROVIDER_API_KEYS: Record<AiProvider, AiApiKeyField> = {
-  openrouter: 'openRouterApiKey',
-  gemini: 'geminiApiKey',
-  openai: 'openaiApiKey',
-  claude: 'claudeApiKey',
-  minimax: 'minimaxApiKey',
-  ollama: 'ollamaApiKey',
-  uberllm: 'uberllmApiKey',
-  atlascloud: 'atlascloudApiKey',
-  morse: 'morseApiKey',
-  worldrouter: 'worldrouterApiKey',
-  requesty: 'requestyApiKey',
-};
 
 export type ResolvedMiniMaxEndpoint = ReturnType<typeof resolveMiniMaxEndpoint>;
 export type ResolvedOllamaEndpoint = ReturnType<typeof resolveOllamaEndpoint>;
 
-function resolveOpenAiCompatibleEndpoint(
-  provider: AiProvider,
+function resolveChatEndpoint(
+  provider: AiProviderConfig,
   minimaxEndpoint: ResolvedMiniMaxEndpoint | null,
   ollamaEndpoint: ResolvedOllamaEndpoint | null
 ): string {
-  switch (provider) {
-    case 'openrouter':
-      return OPENROUTER_ENDPOINT;
-    case 'uberllm':
-      return UBERLLM_ENDPOINT;
-    case 'atlascloud':
-      return ATLASCLOUD_ENDPOINT;
-    case 'morse':
-      return MORSE_ENDPOINT;
-    case 'worldrouter':
-      return WORLDROUTER_ENDPOINT;
-    case 'requesty':
-      return REQUESTY_ENDPOINT;
+  switch (provider.protocol) {
+    case 'gemini':
+      return GEMINI_ENDPOINT;
+    case 'anthropic':
+      return `${provider.baseUrl}/v1/messages`;
     case 'minimax':
       return minimaxEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     case 'ollama':
       return ollamaEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     default:
-      return OPENAI_ENDPOINT;
+      return `${provider.baseUrl}/chat/completions`;
   }
 }
 
 function buildOpenAiCompatibleHeaders(
-  provider: AiProvider,
+  providerId: AiProvider,
   apiKey: string
 ): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (apiKey) {
     headers.Authorization = `Bearer ${apiKey}`;
   }
-  if (provider === 'openrouter') {
+  if (providerId === 'openrouter') {
     headers['HTTP-Referer'] = window.location.origin;
     headers['X-Title'] = 'Gisto';
   }
@@ -169,16 +123,11 @@ export class AiApiError extends Error {
 export function isAiAvailable(): boolean {
   const { ai } = globalState.getState().settings;
 
-  const activeAiProvider = (ai.activeAiProvider || 'openrouter') as AiProvider;
+  const provider = AI_PROVIDERS[(ai.activeAiProvider || 'openrouter') as string];
+  if (!provider) return false;
+  if (provider.requiresApiKey === false) return true;
 
-  // Ollama runs locally (or on a self-hosted server) and needs no API key
-  if (activeAiProvider === 'ollama') {
-    return true;
-  }
-
-  const apiKey = ai[AI_PROVIDER_API_KEYS[activeAiProvider]] || '';
-
-  return Boolean(apiKey);
+  return Boolean(ai[provider.apiKeyField] || '');
 }
 
 type ApiMessage = { role: 'user' | 'assistant' | 'system'; content: ChatContent };
@@ -257,9 +206,13 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
 
   // Get the active provider and its API key
   const activeAiProvider = (ai.activeAiProvider || 'openrouter') as AiProvider;
-  const apiKey = ai[AI_PROVIDER_API_KEYS[activeAiProvider]] || '';
+  const provider = AI_PROVIDERS[activeAiProvider];
+  if (!provider) {
+    throw new AiApiError('Invalid AI provider configured.', activeAiProvider);
+  }
+  const apiKey = ai[provider.apiKeyField] || '';
   const minimaxEndpoint =
-    activeAiProvider === 'minimax'
+    provider.protocol === 'minimax'
       ? resolveMiniMaxEndpoint(ai.minimaxRegion, ai.minimaxProtocol)
       : null;
   const isMiniMaxM4 = minimaxEndpoint != null && model === MINIMAX_M4;
@@ -269,50 +222,43 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
       ? ai.minimaxReasoningEffort
       : undefined;
   const ollamaEndpoint =
-    activeAiProvider === 'ollama' ? resolveOllamaEndpoint(ai.ollamaMode, ai.ollamaBaseUrl) : null;
+    provider.protocol === 'ollama' ? resolveOllamaEndpoint(ai.ollamaMode, ai.ollamaBaseUrl) : null;
 
-  if (activeAiProvider !== 'ollama' && !apiKey) {
+  if (provider.requiresApiKey !== false && !apiKey) {
     throw new AiApiError(
-      `No API key provided for ${activeAiProvider}. Please add your ${activeAiProvider.charAt(0).toUpperCase() + activeAiProvider.slice(1)} API key in Settings > AI Assistant.`,
-      activeAiProvider as GenerateAiResponseOptions['activeAiProvider']
+      `No API key provided for ${activeAiProvider}. Please add your ${provider.label} API key in Settings > AI Assistant.`,
+      activeAiProvider
     );
+  }
+
+  let wireProtocol: AiProtocol = provider.protocol;
+  if (provider.protocol === 'minimax') {
+    wireProtocol = minimaxEndpoint?.protocol ?? 'openai';
+  } else if (provider.protocol === 'ollama') {
+    wireProtocol = 'openai';
   }
 
   let rawResponse: string;
 
-  const isOpenAiCompatible =
-    activeAiProvider === 'openai' ||
-    activeAiProvider === 'openrouter' ||
-    activeAiProvider === 'uberllm' ||
-    activeAiProvider === 'atlascloud' ||
-    activeAiProvider === 'morse' ||
-    activeAiProvider === 'worldrouter' ||
-    activeAiProvider === 'requesty' ||
-    activeAiProvider === 'ollama' ||
-    (activeAiProvider === 'minimax' && minimaxEndpoint?.protocol === 'openai');
-
-  if (isOpenAiCompatible) {
+  if (wireProtocol === 'openai') {
     const messages = buildMessages(prompt, chatMessages, systemContext);
-    const response = await fetch(
-      resolveOpenAiCompatibleEndpoint(activeAiProvider, minimaxEndpoint, ollamaEndpoint),
-      {
-        method: 'POST',
-        headers: buildOpenAiCompatibleHeaders(activeAiProvider, apiKey),
-        body: JSON.stringify({
-          model,
-          messages: isMiniMaxM4
-            ? messages.map((m) => ({ ...m, content: miniMaxM4Content(m.content, 'openai') }))
-            : messages,
-          temperature: supportsEffort ? undefined : temperature,
-          reasoning_effort: effort,
-        }),
-      }
-    );
+    const response = await fetch(resolveChatEndpoint(provider, minimaxEndpoint, ollamaEndpoint), {
+      method: 'POST',
+      headers: buildOpenAiCompatibleHeaders(activeAiProvider, apiKey),
+      body: JSON.stringify({
+        model,
+        messages: isMiniMaxM4
+          ? messages.map((m) => ({ ...m, content: miniMaxM4Content(m.content, 'openai') }))
+          : messages,
+        temperature: supportsEffort ? undefined : temperature,
+        reasoning_effort: effort,
+      }),
+    });
 
     const res = await parseJsonResponse<OpenAiChatResponse>(response, activeAiProvider);
     rawResponse = res.choices?.[0]?.message?.content ?? '';
-  } else if (activeAiProvider === 'gemini') {
-    const response = await fetch(GEMINI_ENDPOINT, {
+  } else if (wireProtocol === 'gemini') {
+    const response = await fetch(resolveChatEndpoint(provider, minimaxEndpoint, ollamaEndpoint), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -323,12 +269,9 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
       }),
     });
 
-    const res = await parseJsonResponse<GeminiResponse>(response, 'gemini');
+    const res = await parseJsonResponse<GeminiResponse>(response, activeAiProvider);
     rawResponse = res.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-  } else if (
-    activeAiProvider === 'claude' ||
-    (activeAiProvider === 'minimax' && minimaxEndpoint?.protocol === 'anthropic')
-  ) {
+  } else {
     const anthropicMessages = buildMessages(prompt, chatMessages, systemContext);
     const anthropicSystem =
       anthropicMessages
@@ -349,8 +292,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
     if (anthropicSystem) {
       anthropicBody.system = anthropicSystem;
     }
-    const endpoint =
-      activeAiProvider === 'minimax' && minimaxEndpoint ? minimaxEndpoint.chatUrl : CLAUDE_ENDPOINT;
+    const endpoint = resolveChatEndpoint(provider, minimaxEndpoint, ollamaEndpoint);
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -366,8 +308,6 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
       res.content?.find((block) => block.type === 'text')?.text ??
       res.content?.find((block) => block.text)?.text ??
       '';
-  } else {
-    throw new AiApiError('Invalid AI provider configured.', activeAiProvider);
   }
 
   // Always clean JSON responses to handle any markdown formatting from AI

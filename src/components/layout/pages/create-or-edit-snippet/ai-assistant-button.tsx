@@ -6,25 +6,12 @@ import { ActionType, StateType } from '@/components/layout/pages/create-or-edit-
 import { toast } from '@/components/toast';
 import { Button } from '@/components/ui/button.tsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx';
+import { AI_PROVIDERS } from '@/constants/ai-providers.ts';
 import { generateAiResponse, AiApiError, isAiAvailable } from '@/lib/api/ai-api.ts';
 import { t } from '@/lib/i18n';
 
-const AI_PROVIDER_LABELS: Record<string, string> = {
-  openrouter: 'OpenRouter',
-  gemini: 'Gemini',
-  openai: 'OpenAI',
-  claude: 'Claude',
-  minimax: 'MiniMax',
-  ollama: 'Ollama',
-  uberllm: 'UberLLM',
-  atlascloud: 'Atlas Cloud',
-  morse: 'Morse',
-  worldrouter: 'WorldRouter',
-  requesty: 'Requesty',
-};
-
 const aiProviderLabel = (provider?: string): string =>
-  (provider && AI_PROVIDER_LABELS[provider]) || provider || '';
+  (provider && AI_PROVIDERS[provider]?.label) || provider || '';
 
 interface AiAssistantButtonProps {
   state: StateType;

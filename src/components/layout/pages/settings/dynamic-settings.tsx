@@ -22,6 +22,8 @@ import { Slider } from '@/components/ui/slider.tsx';
 import { Switch } from '@/components/ui/switch.tsx';
 import {
   AI_PROVIDERS,
+  getActiveAiApiKeyProvider,
+  getAiProviderByApiKeyField,
   MINIMAX_PROTOCOL_OPTIONS,
   MINIMAX_REGION_OPTIONS,
   OLLAMA_MODE_OPTIONS,
@@ -229,7 +231,7 @@ function ModelSelect({
         <SimpleTooltip
           className="max-w-xs"
           content={
-            <div className="space-y-1 text-primary-foreground text-xs">
+            <div className="space-y-1 text-popover-foreground text-xs">
               <p className="font-medium">{AI_PROVIDERS[provider]?.label ?? provider}</p>
               <p>{t('components.selected', { label: selectedModel?.label ?? value })}</p>
               <p>{t('components.available', { freeCount, paidCount })}</p>
@@ -944,60 +946,18 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
           }
 
           // API Key fields
-          if (
-            key === 'openaiApiKey' ||
-            key === 'geminiApiKey' ||
-            key === 'claudeApiKey' ||
-            key === 'minimaxApiKey' ||
-            key === 'openRouterApiKey' ||
-            key === 'ollamaApiKey' ||
-            key === 'uberllmApiKey' ||
-            key === 'atlascloudApiKey' ||
-            key === 'morseApiKey' ||
-            key === 'worldrouterApiKey' ||
-            key === 'requestyApiKey'
-          ) {
-            const providerMap: Record<
-              string,
-              | 'openai'
-              | 'gemini'
-              | 'claude'
-              | 'minimax'
-              | 'openrouter'
-              | 'ollama'
-              | 'uberllm'
-              | 'atlascloud'
-              | 'morse'
-              | 'worldrouter'
-              | 'requesty'
-            > = {
-              openaiApiKey: 'openai',
-              geminiApiKey: 'gemini',
-              claudeApiKey: 'claude',
-              minimaxApiKey: 'minimax',
-              openRouterApiKey: 'openrouter',
-              ollamaApiKey: 'ollama',
-              uberllmApiKey: 'uberllm',
-              atlascloudApiKey: 'atlascloud',
-              morseApiKey: 'morse',
-              worldrouterApiKey: 'worldrouter',
-              requestyApiKey: 'requesty',
-            };
-            const provider = providerMap[key];
-            const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
+          const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
+          const apiKeyOwner = getAiProviderByApiKeyField(key);
+          if (apiKeyOwner) {
             const activeProvider = (aiSettings?.activeAiProvider as string) || 'openrouter';
+            const isVisible = getActiveAiApiKeyProvider(
+              key,
+              activeProvider,
+              aiSettings?.ollamaMode as string | undefined
+            );
+            if (!isVisible) return null;
 
-            // Only show the API key field for the currently selected provider
-            if (provider !== activeProvider) {
-              return null;
-            }
-
-            // Local Ollama does not require an API key
-            if (provider === 'ollama' && (aiSettings?.ollamaMode as string) !== 'remote') {
-              return null;
-            }
-
-            const providerData = AI_PROVIDERS[provider];
+            const [provider, providerData] = apiKeyOwner;
 
             return (
               <div key={key} className="mb-3">
@@ -1006,7 +966,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                   {provider === 'ollama' && (
                     <span className="text-[11px] text-muted-foreground">(optional)</span>
                   )}
-                  {providerData?.apiKeyUrl && provider !== 'ollama' && (
+                  {providerData.apiKeyUrl && provider !== 'ollama' && (
                     <SimpleTooltip
                       className="max-w-2xs"
                       content={
@@ -1029,6 +989,9 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               </div>
             );
           }
+
+          // Hide orphaned API key fields left by providers removed after being persisted.
+          if (path === 'ai' && key.endsWith('ApiKey')) return null;
 
           // Model selection
           if (key === 'model') {
