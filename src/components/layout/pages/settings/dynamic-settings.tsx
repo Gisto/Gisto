@@ -1,6 +1,8 @@
 import { Sun, Moon, LaptopMinimal, RefreshCw, Info, Check } from 'lucide-react';
 import { ReactNode } from 'react';
 
+import { AiProviderSelect } from './ai-provider-select';
+
 import { SimpleTooltip } from '@/components/simple-tooltip.tsx';
 import { useTheme, type Theme } from '@/components/theme/theme-provider.tsx';
 import { Input } from '@/components/ui/input.tsx';
@@ -788,70 +790,18 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
           }
 
           if (key === 'activeAiProvider') {
-            const providers = Object.keys(AI_PROVIDERS);
-            const selectedProvider = AI_PROVIDERS[value as string];
-            const SelectedIcon = selectedProvider?.icon;
-
             return (
               <div key={key} className="mb-3">
                 <label className="mb-2 block text-[13px] font-medium text-foreground">
                   {t('pages.settings.aiProvider')}
                 </label>
-                <Select
+                <AiProviderSelect
                   value={value}
-                  onValueChange={(selectedValue) => {
+                  onChange={(selectedValue) => {
                     onChange(fullPath, selectedValue);
                     onChange(`${path}.model`, '');
                   }}
-                >
-                  <SelectTrigger className="h-auto min-h-[60px] w-full px-3 py-2.5">
-                    <div className="flex items-center gap-3">
-                      {SelectedIcon && (
-                        <span className="size-7 shrink-0">
-                          <SelectedIcon />
-                        </span>
-                      )}
-                      <div className="text-left">
-                        <div className="text-[13px] font-medium">
-                          {selectedProvider?.label ?? t('pages.settings.aiProvider')}
-                        </div>
-                        {selectedProvider && (
-                          <div className="mt-0.5 text-[11px] text-muted-foreground">
-                            {selectedProvider.description}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent className="min-w-[var(--radix-select-trigger-width)] p-2">
-                    {providers.map((provider) => {
-                      const providerData = AI_PROVIDERS[provider];
-                      if (!providerData) return null;
-
-                      const IconComponent = providerData.icon;
-
-                      return (
-                        <SelectItem
-                          key={provider}
-                          value={provider}
-                          className="cursor-pointer rounded-md px-2 py-2"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="size-7 shrink-0">
-                              <IconComponent />
-                            </span>
-                            <div>
-                              <div className="text-[13px] font-medium">{providerData.label}</div>
-                              <div className="mt-0.5 text-[11px] text-muted-foreground">
-                                {providerData.description}
-                              </div>
-                            </div>
-                          </div>
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
+                />
               </div>
             );
           }
