@@ -6,6 +6,14 @@ All significant updates and improvements
 
 [Release candidate build](https://main-branch-gisto-app.netlify.app/)
 
+### 🚜 Refactor
+
+- Assistant integration
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([125fc5b](https://github.com/gisto/gisto/commit/125fc5b5d10ca09291ac39ada7c5bb4914315cc2))
+
+
 ### 🧪 Testing
 
 - Upgrade playwright and add more e2e
