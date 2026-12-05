@@ -9,7 +9,10 @@ import {
   fetchMorseModels,
   fetchWorldRouterModels,
   fetchRequestyModels,
+  fetchModels,
 } from './models-api.ts';
+
+import { AI_PROVIDERS, type AiProvider, type AiProviderId } from '@/constants/ai-providers.ts';
 
 const mockSettings: {
   ai: Record<string, string | undefined>;
@@ -521,5 +524,28 @@ describe('fetchRequestyModels', () => {
       ([url]) => url === 'https://router.requesty.ai/v1/models'
     );
     expect(catalogCall?.[1]?.headers).toEqual({});
+  });
+});
+
+describe('registry-driven model listing', () => {
+  const openAiProviders = (Object.entries(AI_PROVIDERS) as [AiProviderId, AiProvider][]).filter(
+    ([, provider]) => provider.protocol === 'openai'
+  );
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(openAiProviders)('%s lists models from its base URL', async (id, provider) => {
+    mockSettings.ai = { [provider.apiKeyField]: 'test-key' };
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => Response.json({ data: [] }));
+
+    await fetchModels(id);
+
+    const urls = fetchSpy.mock.calls.map(([url]) => String(url));
+    expect(urls).toContain(`${provider.baseUrl}/models`);
   });
 });

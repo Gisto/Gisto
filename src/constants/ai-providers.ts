@@ -13,20 +13,35 @@ import {
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
+export type AiProtocol = 'openai' | 'anthropic' | 'gemini' | 'minimax' | 'ollama';
+
+export type AiApiKeyField = `${string}ApiKey`;
+
 export interface AiProvider {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   description: string;
   apiKeyUrl: string;
+  /** Settings field that stores this provider's API key. */
+  apiKeyField: AiApiKeyField;
+  /** Wire format: most providers speak the OpenAI chat-completions API. */
+  protocol: AiProtocol;
+  /** Base URL for openai/anthropic providers; chat and models paths are appended. */
+  baseUrl?: string;
+  /** Local providers need no key. Defaults to true. */
+  requiresApiKey?: boolean;
   modelOptions: { value: string; label: string }[];
 }
 
-export const AI_PROVIDERS: Record<string, AiProvider> = {
+const aiProviders = {
   openai: {
     label: 'OpenAI',
     description: 'GPT models',
     icon: OpenAIIcon,
     apiKeyUrl: 'https://platform.openai.com/api-keys',
+    apiKeyField: 'openaiApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.openai.com/v1',
     modelOptions: [
       { value: 'gpt-4o', label: '🔥 GPT-4o (Latest & Smartest)' },
       { value: 'gpt-4-turbo', label: '🔥 GPT-4 Turbo (Fast & Smart)' },
@@ -39,6 +54,8 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Google AI',
     icon: GeminiIcon,
     apiKeyUrl: 'https://aistudio.google.com/app/apikey',
+    apiKeyField: 'geminiApiKey',
+    protocol: 'gemini',
     modelOptions: [
       { value: 'gemini-2.0-flash', label: '🔥 Gemini 2.0 Flash (Latest)' },
       { value: 'gemini-1.5-pro', label: '🔥 Gemini 1.5 Pro' },
@@ -50,6 +67,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Anthropic AI',
     icon: ClaudeIcon,
     apiKeyUrl: 'https://console.anthropic.com/',
+    apiKeyField: 'claudeApiKey',
+    protocol: 'anthropic',
+    baseUrl: 'https://api.anthropic.com',
     modelOptions: [
       { value: 'claude-opus-4-5-20251101', label: '🔥 Claude Opus 4.5 (Latest & Most Capable)' },
       { value: 'claude-haiku-4-5-20251001', label: '💸 Claude Haiku 4.5 (Fast & Cheap)' },
@@ -65,6 +85,8 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'MiniMax models',
     icon: MiniMaxIcon,
     apiKeyUrl: 'https://platform.minimax.io/user-center/basic-information/interface-key',
+    apiKeyField: 'minimaxApiKey',
+    protocol: 'minimax',
     modelOptions: MINIMAX_TEXT_MODELS.map((value) => ({ value, label: value })),
   },
   ollama: {
@@ -72,6 +94,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Local & remote models',
     icon: OllamaIcon,
     apiKeyUrl: 'https://ollama.com/download',
+    apiKeyField: 'ollamaApiKey',
+    protocol: 'ollama',
+    requiresApiKey: false,
     modelOptions: [
       { value: 'llama3.2', label: 'Llama 3.2' },
       { value: 'llama3.1', label: 'Llama 3.1' },
@@ -88,6 +113,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Multiple Models',
     icon: OpenRouterIcon,
     apiKeyUrl: 'https://openrouter.ai/keys',
+    apiKeyField: 'openRouterApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://openrouter.ai/api/v1',
     modelOptions: [
       {
         value: 'meta-llama/llama-3.2-3b-instruct:free',
@@ -122,6 +150,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Multiple Models',
     icon: UberLLMIcon,
     apiKeyUrl: 'https://uberllm.dev/signup',
+    apiKeyField: 'uberllmApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.uberllm.dev/v1',
     modelOptions: [
       { value: 'deepseek/deepseek-v4.1-flash', label: '💸 DeepSeek V4.1 Flash' },
       { value: 'google/gemini-3.5-flash', label: '💸 Gemini 3.5 Flash' },
@@ -135,6 +166,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Multiple Models',
     icon: AtlasCloudIcon,
     apiKeyUrl: 'https://console.atlascloud.ai/api-keys',
+    apiKeyField: 'atlascloudApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.atlascloud.ai/v1',
     modelOptions: [
       { value: 'deepseek-ai/deepseek-v4-flash', label: '💸 DeepSeek V4 Flash' },
       { value: 'deepseek-ai/deepseek-v4-pro', label: '🔥 DeepSeek V4 Pro' },
@@ -148,6 +182,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Private & uncensored models',
     icon: MorseIcon,
     apiKeyUrl: 'https://trymorse.ai/inference?src=gh-gisto',
+    apiKeyField: 'morseApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://inference.trymorse.ai/v1',
     modelOptions: [
       { value: 'z-ai/glm-5.3-flash-uncensored', label: '💸 GLM 5.3 Flash Uncensored' },
       {
@@ -164,6 +201,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Claude, GPT, Gemini, DeepSeek & GLM with one key',
     icon: WorldRouterIcon,
     apiKeyUrl: 'https://router.worldclaw.ai',
+    apiKeyField: 'worldrouterApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://inference-api.worldrouter.ai/v1',
     modelOptions: [
       { value: 'claude-opus-5-5:value-lite', label: 'Claude Opus 5.5' },
       { value: 'claude-sonnet-4-6:value-lite', label: 'Claude Sonnet 4.6' },
@@ -178,6 +218,9 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
     description: 'Multiple Models',
     icon: RequestyIcon,
     apiKeyUrl: 'https://app.requesty.ai/api-keys',
+    apiKeyField: 'requestyApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://router.requesty.ai/v1',
     modelOptions: [
       { value: 'openai/gpt-4o-mini', label: '🏃‍♂️ GPT-4o Mini' },
       { value: 'google/gemini-3.5-flash', label: '💸 Gemini 3.5 Flash' },
@@ -186,4 +229,54 @@ export const AI_PROVIDERS: Record<string, AiProvider> = {
       { value: 'anthropic/claude-sonnet-5-5', label: '🔥 Claude Sonnet 5.5' },
     ],
   },
-};
+} satisfies Record<string, AiProvider>;
+
+export type AiProviderId = keyof typeof aiProviders;
+
+export const AI_PROVIDERS: Record<string, AiProvider> = aiProviders;
+
+export const DEFAULT_AI_PROVIDER_ID: AiProviderId = 'openrouter';
+
+const aiProviderIds = new Set<string>(Object.keys(AI_PROVIDERS));
+const aiApiKeyFields = new Set<string>(Object.values(AI_PROVIDERS).map((p) => p.apiKeyField));
+
+export function isAiProviderId(value: unknown): value is AiProviderId {
+  return typeof value === 'string' && aiProviderIds.has(value);
+}
+
+/** Reset removed providers and drop their abandoned settings after an upgrade. */
+export function sanitizeAiSettings(ai: Record<string, unknown>): void {
+  if (!isAiProviderId(ai.activeAiProvider)) {
+    ai.activeAiProvider = DEFAULT_AI_PROVIDER_ID;
+    ai.model = AI_PROVIDERS[DEFAULT_AI_PROVIDER_ID].modelOptions[0]?.value ?? '';
+  }
+
+  for (const key of Object.keys(ai)) {
+    if (key.endsWith('ApiKey') && !aiApiKeyFields.has(key)) {
+      delete ai[key];
+    }
+  }
+}
+
+/** Find the provider that owns the API key settings field. */
+export function getAiProviderByApiKeyField(field: string): [AiProviderId, AiProvider] | undefined {
+  return Object.entries(AI_PROVIDERS).find(([, provider]) => provider.apiKeyField === field) as
+    | [AiProviderId, AiProvider]
+    | undefined;
+}
+
+/** Find the provider whose API key field is `field` and is currently active. */
+export function getActiveAiApiKeyProvider(
+  field: string,
+  activeProvider: string,
+  ollamaMode?: string
+): [AiProviderId, AiProvider] | undefined {
+  const entry = getAiProviderByApiKeyField(field);
+  if (!entry) return undefined;
+
+  const [id] = entry;
+  if (id !== activeProvider) return undefined;
+  if (id === 'ollama' && ollamaMode !== 'remote') return undefined;
+
+  return entry;
+}

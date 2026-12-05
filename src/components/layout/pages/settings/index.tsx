@@ -9,6 +9,7 @@ import {
   Code2,
   Type,
   Boxes,
+  Scale,
 } from 'lucide-react';
 import { useState, useRef, useCallback } from 'react';
 
@@ -630,6 +631,11 @@ console.log(createNote('Gisto Settings', ['UI', 'ui', ' Editor ']));`}
                   onClear={() => setChatMessages([])}
                   isLoading={chatLoading}
                 />
+
+                <p className="col-span-full flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground/70">
+                  <Scale className="mt-0.5 size-3 shrink-0 text-primary" />
+                  All product names, logos, and brands are property of their respective owners. All company, product, and service names used on this page are for identification purposes only. Use of these names, logos, and brands does not imply endorsement.
+                </p>
               </div>
             </TabsContent>
           </div>

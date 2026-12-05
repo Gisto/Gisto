@@ -1,3 +1,4 @@
+import { AI_PROVIDERS } from '@/constants/ai-providers.ts';
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models.ts';
 import { resolveOllamaEndpoint } from '@/constants/ollama-endpoints.ts';
@@ -19,23 +20,11 @@ type ModelListEntry = Record<string, unknown>;
 type RawModelList = { data?: ModelListEntry[]; models?: ModelListEntry[] };
 
 function getApiKey(provider: string): string | null {
+  const config = AI_PROVIDERS[provider];
+  if (!config) return null;
+
   const { ai } = globalState.getState().settings;
-  const keyField: Record<string, string> = {
-    openai: 'openaiApiKey',
-    gemini: 'geminiApiKey',
-    claude: 'claudeApiKey',
-    minimax: 'minimaxApiKey',
-    openrouter: 'openRouterApiKey',
-    ollama: 'ollamaApiKey',
-    uberllm: 'uberllmApiKey',
-    atlascloud: 'atlascloudApiKey',
-    morse: 'morseApiKey',
-    worldrouter: 'worldrouterApiKey',
-    requesty: 'requestyApiKey',
-  };
-  const key = keyField[provider];
-  if (!key) return null;
-  const val = (ai as Record<string, unknown>)[key];
+  const val = (ai as Record<string, unknown>)[config.apiKeyField];
   return typeof val === 'string' ? val : null;
 }
 
@@ -82,19 +71,40 @@ async function fetchModelList(options: {
   return mapModelList(list, includeDetails);
 }
 
+async function fetchOpenAiCompatibleModels(
+  provider: string,
+  options: { includeDetails?: boolean; requireKey?: boolean; filter?: RegExp } = {}
+): Promise<ModelInfo[]> {
+  const config = AI_PROVIDERS[provider];
+  if (!config) return [];
+
+  const apiKey = getApiKey(provider) || '';
+  if (options.requireKey && !apiKey) return [];
+
+  const models = await fetchModelList({
+    provider: config.label,
+    url: `${config.baseUrl}/models`,
+    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+    includeDetails: options.includeDetails,
+  });
+
+  return options.filter ? models.filter((model) => !options.filter!.test(model.id)) : models;
+}
+
 export async function fetchOpenRouterModels(): Promise<ModelInfo[]> {
+  const baseUrl = AI_PROVIDERS.openrouter.baseUrl;
   const apiKey = getApiKey('openrouter') || '';
   const headers: Record<string, string> = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
 
   const [models, presetsResponse] = await Promise.all([
     fetchModelList({
       provider: 'OpenRouter',
-      url: 'https://openrouter.ai/api/v1/models',
+      url: `${baseUrl}/models`,
       headers,
       includeDetails: true,
     }),
     apiKey
-      ? fetch('https://openrouter.ai/api/v1/presets?limit=100', { headers }).catch(() => null)
+      ? fetch(`${baseUrl}/presets?limit=100`, { headers }).catch(() => null)
       : Promise.resolve(null),
   ]);
 
@@ -116,36 +126,18 @@ export async function fetchOpenRouterModels(): Promise<ModelInfo[]> {
 }
 
 export async function fetchUberLLMModels(): Promise<ModelInfo[]> {
-  const apiKey = getApiKey('uberllm') || '';
-
   // The model list is public; an invalid key gets a 401, so send it only when set
-  return fetchModelList({
-    provider: 'UberLLM',
-    url: 'https://api.uberllm.dev/v1/models',
-    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-  });
+  return fetchOpenAiCompatibleModels('uberllm');
 }
 
 export async function fetchAtlasCloudModels(): Promise<ModelInfo[]> {
-  const apiKey = getApiKey('atlascloud') || '';
-
   // The model list is public, so the key is optional here
-  return fetchModelList({
-    provider: 'Atlas Cloud',
-    url: 'https://api.atlascloud.ai/v1/models',
-    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-  });
+  return fetchOpenAiCompatibleModels('atlascloud');
 }
 
 export async function fetchMorseModels(): Promise<ModelInfo[]> {
-  const apiKey = getApiKey('morse') || '';
-
   // The model list is public, so the key is optional here
-  return fetchModelList({
-    provider: 'Morse',
-    url: 'https://inference.trymorse.ai/v1/models',
-    headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-  });
+  return fetchOpenAiCompatibleModels('morse');
 }
 
 // WorldRouter's model list also has image, audio, embedding and video models.
@@ -153,17 +145,11 @@ const WORLDROUTER_NON_CHAT_MODEL =
   /image|dall-e|embed|tts|whisper|transcri|speech|audio|rerank|moderation|video|veo|sora/i;
 
 export async function fetchWorldRouterModels(): Promise<ModelInfo[]> {
-  const apiKey = getApiKey('worldrouter') || '';
-
   // The model list needs a key; without one the preset model options are used
-  if (!apiKey) return [];
-
-  const models = await fetchModelList({
-    provider: 'WorldRouter',
-    url: 'https://inference-api.worldrouter.ai/v1/models',
-    headers: { Authorization: `Bearer ${apiKey}` },
+  return fetchOpenAiCompatibleModels('worldrouter', {
+    requireKey: true,
+    filter: WORLDROUTER_NON_CHAT_MODEL,
   });
-  return models.filter((model) => !WORLDROUTER_NON_CHAT_MODEL.test(model.id));
 }
 
 // Requesty ids are shown in the model picker, so skip any with control characters
@@ -171,6 +157,7 @@ export async function fetchWorldRouterModels(): Promise<ModelInfo[]> {
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 
 export async function fetchRequestyModels(): Promise<ModelInfo[]> {
+  const baseUrl = AI_PROVIDERS.requesty.baseUrl;
   const apiKey = getApiKey('requesty') || '';
 
   // Managed policies (short ids like claude-sonnet-5) come first, then the full
@@ -179,11 +166,11 @@ export async function fetchRequestyModels(): Promise<ModelInfo[]> {
   const [managed, models] = await Promise.all([
     fetchModelList({
       provider: 'Requesty',
-      url: 'https://router.requesty.ai/v1/models/managed',
+      url: `${baseUrl}/models/managed`,
     }).catch(() => []),
     fetchModelList({
       provider: 'Requesty',
-      url: 'https://router.requesty.ai/v1/models',
+      url: `${baseUrl}/models`,
       headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
     }),
   ]);
@@ -194,11 +181,7 @@ export async function fetchOpenAiModels(): Promise<ModelInfo[]> {
   const apiKey = getApiKey('openai');
   if (!apiKey) throw new Error(t('api.openAiApiKeyNotConfigured'));
 
-  return fetchModelList({
-    provider: 'OpenAI',
-    url: 'https://api.openai.com/v1/models',
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
+  return fetchOpenAiCompatibleModels('openai');
 }
 
 export async function fetchGeminiModels(): Promise<ModelInfo[]> {
@@ -278,19 +261,13 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchClaudeModels();
     case 'minimax':
       return fetchMiniMaxModels();
-    case 'uberllm':
-      return fetchUberLLMModels();
-    case 'atlascloud':
-      return fetchAtlasCloudModels();
-    case 'morse':
-      return fetchMorseModels();
-    case 'worldrouter':
-      return fetchWorldRouterModels();
-    case 'requesty':
-      return fetchRequestyModels();
     case 'ollama':
       return fetchOllamaModels();
+    case 'requesty':
+      return fetchRequestyModels();
+    case 'worldrouter':
+      return fetchWorldRouterModels();
     default:
-      return [];
+      return fetchOpenAiCompatibleModels(provider);
   }
 }
