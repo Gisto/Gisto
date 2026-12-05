@@ -45,13 +45,14 @@ export const TemplateEditor = ({ template, templateOptions, dispatch, errors }: 
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div data-testid="template-editor" className="flex flex-col gap-2">
       <label htmlFor="template-text" className="flex gap-2 text-sm font-medium text-primary">
         {t('pages.new.templateText')} <ZodError errors={errors} path="files.0.content" />
       </label>
 
       <Textarea
         id="template-text"
+        data-testid="template-text"
         value={template}
         onChange={(event) => dispatch({ type: 'SET_TEMPLATE', payload: event.target.value })}
         placeholder={t('pages.new.templatePlaceholder')}
@@ -62,7 +63,7 @@ export const TemplateEditor = ({ template, templateOptions, dispatch, errors }: 
       <p className="text-xs text-muted-foreground">{t('pages.new.templateHint')}</p>
 
       {placeholders.length > 0 && (
-        <div className="flex flex-col gap-1.5">
+        <div data-testid="template-options" className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-foreground">
             {t('pages.new.templatePlaceholders')}
           </span>
@@ -70,17 +71,25 @@ export const TemplateEditor = ({ template, templateOptions, dispatch, errors }: 
           {placeholders.map((name) => {
             const choices = Object.hasOwn(templateOptions, name) ? templateOptions[name] : [];
             return (
-            <div key={name} className="flex items-center gap-2">
-              <span className="w-32 shrink-0 truncate font-mono text-xs text-primary">{name}</span>
-              <Input
-                value={raw[name] ?? choices.join(', ')}
-                onChange={(event) => setOptions(name, event.target.value)}
-                placeholder={t('pages.new.templateOptionsPlaceholder')}
-                className="h-8 text-sm"
-                aria-label={`${name} options`}
-              />
-            </div>
-          )})}
+              <div
+                key={name}
+                data-testid={`template-option-row-${name}`}
+                className="flex items-center gap-2"
+              >
+                <span className="w-32 shrink-0 truncate font-mono text-xs text-primary">
+                  {name}
+                </span>
+                <Input
+                  data-testid={`template-option-${name}`}
+                  value={raw[name] ?? choices.join(', ')}
+                  onChange={(event) => setOptions(name, event.target.value)}
+                  placeholder={t('pages.new.templateOptionsPlaceholder')}
+                  className="h-8 text-sm"
+                  aria-label={`${name} options`}
+                />
+              </div>
+            );
+          })}
 
           <p className="text-xs text-muted-foreground">{t('pages.new.templateOptionsHint')}</p>
         </div>

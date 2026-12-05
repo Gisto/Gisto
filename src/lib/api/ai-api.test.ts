@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { buildMessages, generateAiResponse, isAiAvailable, AiApiError } from './ai-api.ts';
 
+import { AI_PROVIDERS, type AiProvider, type AiProviderId } from '@/constants/ai-providers.ts';
+
 const mockSettings: {
   ai: Record<string, string | number | undefined>;
 } = {
@@ -324,6 +326,36 @@ describe('generateAiResponse', () => {
     expect(callBody.system).toBe('Code context here');
     expect(callBody.messages).toHaveLength(1);
     expect(callBody.messages[0].role).toBe('user');
+
+    fetchSpy.mockRestore();
+  });
+
+  it('routes Gemini requests to the Google endpoint with the key header', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'gemini',
+      geminiApiKey: 'test-key',
+      model: 'gemini-2.0-flash',
+      temperature: 0.7,
+    };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: 'Gemini response' }] } }] }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+
+    const result = await generateAiResponse({ prompt: 'hello', systemContext: 'Be brief.' });
+
+    expect(result).toBe('Gemini response');
+    expect(fetchSpy.mock.calls[0][0]).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent'
+    );
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers['x-goog-api-key']).toBe('test-key');
+    const body = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+    expect(body.contents[0]).toEqual({ role: 'user', parts: [{ text: 'Be brief.' }] });
 
     fetchSpy.mockRestore();
   });
@@ -652,6 +684,72 @@ describe('isAiAvailable', () => {
 
   it('returns true for Ollama even without an API key', () => {
     mockSettings.ai = { activeAiProvider: 'ollama', ollamaMode: 'local' };
+    expect(isAiAvailable()).toBe(true);
+  });
+});
+
+const registryProviders = Object.entries(AI_PROVIDERS) as [AiProviderId, AiProvider][];
+
+describe('registry-driven routing', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(registryProviders)(
+    '%s routes to a valid endpoint with the expected auth',
+    async (id, provider) => {
+      const apiKey = 'test-key';
+      mockSettings.ai = {
+        activeAiProvider: id,
+        ...(provider.requiresApiKey === false ? {} : { [provider.apiKeyField]: apiKey }),
+        model: 'test-model',
+        temperature: 0.7,
+        minimaxRegion: 'global_en',
+        minimaxProtocol: 'openai',
+        ollamaMode: 'local',
+      };
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+        Response.json({
+          choices: [{ message: { content: 'ok' } }],
+          content: [{ type: 'text', text: 'ok' }],
+          candidates: [{ content: { parts: [{ text: 'ok' }] } }],
+        })
+      );
+
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('ok');
+
+      const [url, init] = fetchSpy.mock.calls[0];
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+
+      if (provider.protocol === 'gemini') {
+        expect(String(url)).toContain('generativelanguage.googleapis.com');
+        expect(headers['x-goog-api-key']).toBe(apiKey);
+      } else if (provider.protocol === 'anthropic') {
+        expect(String(url)).toBe(`${provider.baseUrl}/v1/messages`);
+        expect(headers['x-api-key']).toBe(apiKey);
+      } else if (provider.protocol === 'minimax') {
+        expect(String(url)).toBe('https://api.minimax.io/v1/chat/completions');
+        expect(headers.Authorization).toBe(`Bearer ${apiKey}`);
+      } else if (provider.protocol === 'ollama') {
+        expect(String(url)).toBe('http://localhost:11434/v1/chat/completions');
+        expect(headers.Authorization).toBeUndefined();
+      } else {
+        expect(String(url)).toBe(`${provider.baseUrl}/chat/completions`);
+        expect(headers.Authorization).toBe(`Bearer ${apiKey}`);
+      }
+
+      fetchSpy.mockRestore();
+    }
+  );
+});
+
+describe('registry-driven availability', () => {
+  it.each(registryProviders)('%s availability follows requiresApiKey', (id, provider) => {
+    mockSettings.ai = { activeAiProvider: id };
+    expect(isAiAvailable()).toBe(provider.requiresApiKey === false);
+
+    mockSettings.ai = { activeAiProvider: id, [provider.apiKeyField]: 'test-key' };
     expect(isAiAvailable()).toBe(true);
   });
 });

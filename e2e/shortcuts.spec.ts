@@ -15,6 +15,18 @@ test.describe('Keyboard Shortcuts', () => {
     await page.keyboard.press('?');
     await expect(page.getByText('Keyboard Shortcuts')).toBeVisible();
   });
+
+  test('/ inside an input is typed instead of moving focus to search', async ({ page }) => {
+    await page.click('text=New snippet');
+    const description = page.locator('textarea[id="description"]');
+
+    await description.click();
+    await page.keyboard.type('a/b');
+
+    await expect(description).toHaveValue('a/b');
+    await expect(page.locator('[data-search-input]:focus')).toHaveCount(0);
+    await expect(page.getByText('Keyboard Shortcuts')).toHaveCount(0);
+  });
 });
 
 test.describe('Command Palette', () => {

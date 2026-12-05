@@ -18,7 +18,7 @@ How-to:
 - Search: use the search box in the sidebar. It filters snippets while you type.
 - Tags: open a snippet, add tags in the editor form (comma separated). Filter the list using the "By Tags" view or tag filters.
 - Languages: set a language per file to get syntax highlighting; group/filter by "By Languages".
-- Create a snippet: use the "New Snippet" action, add files and languages, then save.
+- Create a snippet: use the "New Snippet" action, add files and languages, then save. Special snippet types include templates with placeholders.
 - Star a snippet: use the star action; find it under the Starred view.
 - Theme/colors: change via Settings > Appearance; Gisto supports light, dark, and system themes plus a base color.
 - UI language: Settings > Appearance > UI language (English, French, Spanish, German, Russian, Chinese, Japanese).

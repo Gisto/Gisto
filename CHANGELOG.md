@@ -2,6 +2,26 @@
 
 All significant updates and improvements
 
+## v2.20.4
+
+Released on: Dec 5, 2026
+
+### 🚜 Refactor
+
+- Assistant integration
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([125fc5b](https://github.com/gisto/gisto/commit/125fc5b5d10ca09291ac39ada7c5bb4914315cc2))
+
+
+### 🧪 Testing
+
+- Upgrade playwright and add more e2e
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([9b9272f](https://github.com/gisto/gisto/commit/9b9272fec63a3d70c8cd99f5dcc9fab9ad201042))
+
+
 ## v2.20.3
 
 Released on: Dec 4, 2026

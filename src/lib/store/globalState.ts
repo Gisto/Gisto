@@ -4,6 +4,11 @@ import { Store } from './store.ts';
 
 import type { MiniMaxReasoningEffort } from '@/constants/minimax-models.ts';
 
+import {
+  sanitizeAiSettings,
+  type AiApiKeyField,
+  type AiProviderId,
+} from '@/constants/ai-providers.ts';
 import { SnippetEnrichedType } from '@/types/snippet.ts';
 
 const SETTINGS_STORAGE_KEY = 'gisto-app-settings';
@@ -62,29 +67,7 @@ export type StoreStateType = {
       command: string;
     };
     ai: {
-      activeAiProvider:
-        | 'openrouter'
-        | 'openai'
-        | 'gemini'
-        | 'claude'
-        | 'minimax'
-        | 'ollama'
-        | 'uberllm'
-        | 'atlascloud'
-        | 'morse'
-        | 'worldrouter'
-        | 'requesty';
-      geminiApiKey?: string;
-      openRouterApiKey?: string;
-      openaiApiKey?: string;
-      claudeApiKey?: string;
-      minimaxApiKey?: string;
-      ollamaApiKey?: string;
-      uberllmApiKey?: string;
-      atlascloudApiKey?: string;
-      morseApiKey?: string;
-      worldrouterApiKey?: string;
-      requestyApiKey?: string;
+      activeAiProvider: AiProviderId;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
       minimaxReasoningEffort: MiniMaxReasoningEffort;
@@ -93,7 +76,7 @@ export type StoreStateType = {
       model: string;
       temperature: number;
       cleanJson: boolean;
-    };
+    } & Partial<Record<AiApiKeyField, string>>;
     activeSnippetProvider: 'github' | 'gitlab' | 'local' | 'snippet-bin';
     snippetBinBaseUrl: string;
     dashboardSnippetsOverTimeRange: '7days' | '30days' | '6months' | '1year';
@@ -110,19 +93,29 @@ function saveSettingsToLocalStorage(settings: SettingsType) {
 
 function deepMerge(target: Record<string, unknown>, source: Record<string, unknown>) {
   for (const key of Object.keys(source)) {
-    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-      if (!target[key]) {
-        target[key] = {};
-      }
-      deepMerge(target[key] as Record<string, unknown>, source[key] as Record<string, unknown>);
+    const value = source[key];
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const current = target[key];
+      const base =
+        current && typeof current === 'object' && !Array.isArray(current)
+          ? { ...(current as Record<string, unknown>) }
+          : {};
+      target[key] = deepMerge(base, value as Record<string, unknown>);
     } else {
-      target[key] = source[key];
+      target[key] = value;
     }
   }
   return target;
 }
 
 function migrateSettings(settings: Record<string, unknown>): SettingsType {
+  // Replace a corrupted AI block so defaults can fill it in later.
+  if (settings.ai !== undefined && settings.ai !== null) {
+    if (typeof settings.ai !== 'object' || Array.isArray(settings.ai)) {
+      delete settings.ai;
+    }
+  }
+
   // Migrate old API key structure to new AI section
   if (settings.geminiApiKey || settings.openRouterApiKey || settings.openaiApiKey) {
     if (!settings.ai) {
@@ -149,6 +142,9 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
     ai.minimaxReasoningEffort ??= ai.minimaxM4Effort;
     delete ai.minimaxM4Effort;
   }
+  if (ai) {
+    sanitizeAiSettings(ai);
+  }
 
   // NOTE: cleanJson, model and temperature are intentional settings — do not remove them during migration.
 
@@ -166,20 +162,29 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
   return settings as SettingsType;
 }
 
-function loadSettingsFromLocalStorage() {
+export function loadSettingsFromLocalStorage(): SettingsType {
   if (typeof localStorage === 'undefined') {
     return defaultSettings;
   }
 
   const storedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
-  const parsedSettings = storedSettings ? JSON.parse(storedSettings) : null;
-
-  if (!parsedSettings) {
+  if (!storedSettings) {
     return defaultSettings;
   }
 
-  const migrated = migrateSettings(parsedSettings);
-  return deepMerge({ ...defaultSettings }, migrated);
+  let parsedSettings: unknown;
+  try {
+    parsedSettings = JSON.parse(storedSettings);
+  } catch {
+    return defaultSettings;
+  }
+
+  if (!parsedSettings || typeof parsedSettings !== 'object' || Array.isArray(parsedSettings)) {
+    return defaultSettings;
+  }
+
+  const migrated = migrateSettings(parsedSettings as Record<string, unknown>);
+  return deepMerge({ ...defaultSettings }, migrated) as SettingsType;
 }
 
 export const defaultSettings: SettingsType = {
@@ -307,8 +312,14 @@ function setNestedProperty(obj: { [key: string]: unknown }, path: string, value:
   const keys = path.split('.');
   let current = obj;
   for (let i = 0; i < keys.length - 1; i++) {
-    // @ts-expect-error TODO
-    current = current[keys[i]] = current[keys[i]] || {};
+    const key = keys[i];
+    const existing = current[key];
+    const next =
+      existing && typeof existing === 'object' && !Array.isArray(existing)
+        ? { ...(existing as Record<string, unknown>) }
+        : {};
+    current[key] = next;
+    current = next;
   }
   current[keys[keys.length - 1]] = value;
 }

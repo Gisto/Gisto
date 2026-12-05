@@ -17,18 +17,15 @@ test.describe('Snippet CRUD with language extension dialog', () => {
 
     await page.click('button:has-text("Create")');
 
-    await expect(page.getByText('Add missing file extension?')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('Add missing file extension?')).toBeVisible();
     await expect(page.getByText('server → server.js')).toBeVisible();
     await page.click('button:has-text("Add extension")');
-
-    await page.waitForTimeout(3000);
+    await expect(page).toHaveURL(/\/snippets\//);
 
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'E2E extension apply' })).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page.getByText('server.js')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('console.log("hi");')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'E2E extension apply' })).toBeVisible();
+    await expect(page.getByText('server.js')).toBeVisible();
+    await expect(page.getByText('console.log("hi");')).toBeVisible();
 
     await deleteSnippet(page, 'E2E extension apply', 'server.js');
   });
@@ -47,17 +44,14 @@ test.describe('Snippet CRUD with language extension dialog', () => {
 
     await page.click('button:has-text("Create")');
 
-    await expect(page.getByText('Add missing file extension?')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('Add missing file extension?')).toBeVisible();
     await page.click('button:has-text("Save without extension")');
-
-    await page.waitForTimeout(3000);
+    await expect(page).toHaveURL(/\/snippets\//);
 
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'E2E extension skip' })).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page.getByText('notes')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('print("hi")')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole('heading', { name: 'E2E extension skip' })).toBeVisible();
+    await expect(page.getByText('notes')).toBeVisible();
+    await expect(page.getByText('print("hi")')).toBeVisible();
 
     await deleteSnippet(page, 'E2E extension skip', 'notes');
   });
@@ -76,13 +70,10 @@ test.describe('Snippet CRUD with language extension dialog', () => {
     await page.click('button:has-text("Create")');
 
     await expect(page.getByText('Add missing file extension?')).not.toBeVisible();
-    await page.waitForTimeout(2000);
+    await expect(page).toHaveURL(/\/snippets\//);
 
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'E2E text no extension' })).toBeVisible({
-      timeout: 10000,
-    });
-    await page.waitForTimeout(1000);
+    await expect(page.getByRole('heading', { name: 'E2E text no extension' })).toBeVisible();
     await expect(
       page
         .getByRole('button', { name: 'More' })
@@ -90,7 +81,7 @@ test.describe('Snippet CRUD with language extension dialog', () => {
         .locator('..')
         .getByText('c', { exact: false })
         .first()
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible();
 
     await deleteSnippet(page, 'E2E text no extension', 'c');
   });
@@ -110,12 +101,10 @@ test.describe('Snippet CRUD with language extension dialog', () => {
     await page.click('button:has-text("Create")');
 
     await expect(page.getByText('Add missing file extension?')).not.toBeVisible();
-    await page.waitForTimeout(2000);
+    await expect(page).toHaveURL(/\/snippets\//);
 
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'E2E dockerfile' })).toBeVisible({
-      timeout: 10000,
-    });
+    await expect(page.getByRole('heading', { name: 'E2E dockerfile' })).toBeVisible();
     await expect(
       page
         .getByRole('button', { name: 'More' })
@@ -123,7 +112,7 @@ test.describe('Snippet CRUD with language extension dialog', () => {
         .locator('..')
         .getByText('dockerfile', { exact: false })
         .first()
-    ).toBeVisible({ timeout: 10000 });
+    ).toBeVisible();
 
     await deleteSnippet(page, 'E2E dockerfile', 'dockerfile');
   });

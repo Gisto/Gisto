@@ -7,6 +7,7 @@ import {
   updateSettings,
   setSnippetOpenInEditor,
   defaultSettings,
+  loadSettingsFromLocalStorage,
 } from './globalState';
 
 describe('globalState', () => {
@@ -113,6 +114,74 @@ describe('globalState', () => {
       updateSettings({ 'ai.activeAiProvider': 'claude' } as Record<string, unknown>);
 
       expect(globalState.getState().settings.ai.activeAiProvider).toBe('claude');
+    });
+  });
+
+  describe('loadSettingsFromLocalStorage', () => {
+    const SETTINGS_KEY = 'gisto-app-settings';
+
+    afterEach(() => {
+      localStorage.clear();
+    });
+
+    it('resets an unknown active provider and removes its orphaned key', () => {
+      localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({
+          ai: { activeAiProvider: 'groq', model: 'llama-3.3-70b-versatile', groqApiKey: 'secret' },
+        })
+      );
+
+      const settings = loadSettingsFromLocalStorage();
+
+      expect(settings.ai.activeAiProvider).toBe('openrouter');
+      expect(settings.ai).not.toHaveProperty('groqApiKey');
+      expect(settings.ai.model).not.toBe('llama-3.3-70b-versatile');
+    });
+
+    it('preserves a valid provider, model, and key', () => {
+      localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({ ai: { activeAiProvider: 'openai', openaiApiKey: 'k', model: 'gpt-4o' } })
+      );
+
+      const settings = loadSettingsFromLocalStorage();
+
+      expect(settings.ai.activeAiProvider).toBe('openai');
+      expect(settings.ai.openaiApiKey).toBe('k');
+      expect(settings.ai.model).toBe('gpt-4o');
+    });
+
+    it('does not mutate the shared default settings', () => {
+      localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({ ai: { activeAiProvider: 'openai', model: 'gpt-4o' } })
+      );
+
+      loadSettingsFromLocalStorage();
+
+      expect(defaultSettings.ai.activeAiProvider).toBe('openrouter');
+      expect(defaultSettings.ai.model).not.toBe('gpt-4o');
+    });
+
+    it('falls back to defaults when stored settings are corrupted', () => {
+      localStorage.setItem(SETTINGS_KEY, '{not json');
+
+      expect(loadSettingsFromLocalStorage()).toEqual(defaultSettings);
+    });
+
+    it('falls back to defaults when stored settings are not an object', () => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify('nope'));
+
+      expect(loadSettingsFromLocalStorage()).toEqual(defaultSettings);
+    });
+
+    it('replaces a corrupted AI block with defaults', () => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ai: ['bad'] }));
+
+      const settings = loadSettingsFromLocalStorage();
+
+      expect(settings.ai.activeAiProvider).toBe('openrouter');
     });
   });
 
