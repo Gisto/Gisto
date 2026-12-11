@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🐛 Bug Fixes
+
+- Assistant integration select
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([72a8659](https://github.com/gisto/gisto/commit/72a8659e43fc35a561539426c41a0a4b874b9ff5))
+
+
 ## v2.20.4
 
 Released on: Dec 5, 2026
