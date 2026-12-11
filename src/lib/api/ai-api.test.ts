@@ -214,6 +214,38 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('routes Atlara requests to its OpenAI-compatible endpoint', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'atlara',
+      atlaraApiKey: 'test-key',
+      model: 'DeepSeek-V4.1-Flash',
+      temperature: 0.7,
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Atlara response' } }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const result = await generateAiResponse({ prompt: 'hello' });
+
+    expect(result).toBe('Atlara response');
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.atlara.ai/v1/chat/completions');
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer test-key');
+    const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+    expect(callBody.model).toBe('DeepSeek-V4.1-Flash');
+
+    fetchSpy.mockRestore();
+  });
+
+  it('throws AiApiError when no Atlara API key is configured', async () => {
+    mockSettings.ai = { activeAiProvider: 'atlara', atlaraApiKey: '' };
+
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+  });
+
   it('routes Requesty requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'requesty',
