@@ -145,6 +145,38 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('routes Lunomi requests to its OpenAI-compatible endpoint', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'lunomi',
+      lunomiApiKey: 'test-key',
+      model: 'qwen4-35b-a3b-uncensored-nothink',
+      temperature: 0.7,
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Lunomi response' } }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const result = await generateAiResponse({ prompt: 'hello' });
+
+    expect(result).toBe('Lunomi response');
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.lunomi.io/v1/chat/completions');
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer test-key');
+    const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+    expect(callBody.model).toBe('qwen4-35b-a3b-uncensored-nothink');
+
+    fetchSpy.mockRestore();
+  });
+
+  it('throws AiApiError when no Lunomi API key is configured', async () => {
+    mockSettings.ai = { activeAiProvider: 'lunomi', lunomiApiKey: '' };
+
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+  });
+
   it('routes Morse requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'morse',
