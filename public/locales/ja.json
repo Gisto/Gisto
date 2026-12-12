@@ -280,7 +280,16 @@
       "templatePlaceholder": "テンプレートを入力（例：{{topic}} についての {{tone}} メールを書く）",
       "templatePlaceholders": "プレースホルダー",
       "templateOptionsHint": "カンマ区切りで選択肢を追加すると、プレースホルダーがドロップダウンになります",
-      "templateOptionsPlaceholder": "選択肢 1, 選択肢 2"
+      "templateOptionsPlaceholder": "選択肢 1, 選択肢 2",
+      "markdownSupported": "Markdown対応",
+      "markdownHelpTitle": "Markdown構文",
+      "markdownHelpItems": [
+        "太字/斜体/取り消し線/コード/リンク",
+        "見出し、リスト、タスク、引用、表",
+        "コールアウト: `[!note]`、`[!warning]-`、`[!faq]+` など",
+        "数式: `$...$` と `$$...$$`",
+        "コードブロック + Mermaid 図"
+      ]
     },
     "settings": {
       "title": "設定",

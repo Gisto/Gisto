@@ -280,7 +280,16 @@
       "templatePlaceholder": "Écrivez votre modèle, par ex. Rédige un e-mail {{tone}} à propos de {{topic}}",
       "templatePlaceholders": "Espaces réservés",
       "templateOptionsHint": "Ajoutez des choix séparés par des virgules pour transformer un espace réservé en liste déroulante",
-      "templateOptionsPlaceholder": "choix 1, choix 2"
+      "templateOptionsPlaceholder": "choix 1, choix 2",
+      "markdownSupported": "Markdown pris en charge",
+      "markdownHelpTitle": "Syntaxe Markdown",
+      "markdownHelpItems": [
+        "Gras / italique / barré / code / lien",
+        "Titres, listes, tâches, citation, tableau",
+        "Callouts : `[!note]`, `[!warning]-`, `[!faq]+` + plus",
+        "Maths : `$...$` et `$$...$$`",
+        "Blocs de code + diagrammes Mermaid"
+      ]
     },
     "settings": {
       "title": "Paramètres",

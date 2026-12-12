@@ -280,7 +280,16 @@
       "templatePlaceholder": "编写模板，例如：写一封关于 {{topic}} 的 {{tone}} 邮件",
       "templatePlaceholders": "占位符",
       "templateOptionsHint": "用逗号分隔选项，把占位符变成下拉框",
-      "templateOptionsPlaceholder": "选项 1, 选项 2"
+      "templateOptionsPlaceholder": "选项 1, 选项 2",
+      "markdownSupported": "支持 Markdown",
+      "markdownHelpTitle": "Markdown 语法",
+      "markdownHelpItems": [
+        "粗体/斜体/删除线/代码/链接",
+        "标题、列表、任务、引用、表格",
+        "提示块：`[!note]`、`[!warning]-`、`[!faq]+` 等",
+        "公式：`$...$` 和 `$$...$$`",
+        "代码块 + Mermaid 图表"
+      ]
     },
     "settings": {
       "title": "设置",

@@ -1,11 +1,14 @@
-import { alert } from '@mdit/plugin-alert';
 import { tasklist } from '@mdit/plugin-tasklist';
 import markdownItMermaid from '@wekanteam/markdown-it-mermaid';
+import renderMathInElement from 'katex/contrib/auto-render';
 import { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import 'katex/dist/katex.min.css';
+
 import { CopyToClipboardButton } from '@/components/copy-to-clipboard-button.tsx';
 import { useTheme } from '@/components/theme/theme-provider.tsx';
+import { markdownCallouts } from '@/lib/markdown-callouts.ts';
 import { createMarkdown } from '@/lib/markdown.ts';
 import { SnippetFileType } from '@/types/snippet.ts';
 import { cn } from '@/utils';
@@ -13,7 +16,7 @@ import { cn } from '@/utils';
 const md = createMarkdown();
 
 md.use(tasklist);
-md.use(alert);
+md.use(markdownCallouts);
 md.use(markdownItMermaid);
 
 let codeBlockCounter = 0;
@@ -115,6 +118,17 @@ export const Markdown = ({
         theme: resolvedTheme === 'dark' ? 'dark' : 'default',
       });
       mermaid.default.run({ querySelector: '.mermaid' });
+    });
+
+    renderMathInElement(containerRef.current, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true },
+      ],
+      throwOnError: false,
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
     });
 
     return () => {

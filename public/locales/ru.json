@@ -280,7 +280,16 @@
       "templatePlaceholder": "Напишите шаблон, например: Напиши письмо {{tone}} о {{topic}}",
       "templatePlaceholders": "Заполнители",
       "templateOptionsHint": "Добавьте варианты через запятую, чтобы превратить заполнитель в раскрывающийся список",
-      "templateOptionsPlaceholder": "вариант 1, вариант 2"
+      "templateOptionsPlaceholder": "вариант 1, вариант 2",
+      "markdownSupported": "Поддерживается Markdown",
+      "markdownHelpTitle": "Синтаксис Markdown",
+      "markdownHelpItems": [
+        "Жирный / курсив / зачёркнутый / код / ссылка",
+        "Заголовки, списки, задачи, цитата, таблица",
+        "Callout-блоки: `[!note]`, `[!warning]-`, `[!faq]+` и др.",
+        "Формулы: `$...$` и `$$...$$`",
+        "Блоки кода + диаграммы Mermaid"
+      ]
     },
     "settings": {
       "title": "Настройки",

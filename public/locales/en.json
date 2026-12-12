@@ -280,7 +280,16 @@
       "templatePlaceholder": "Write your template, e.g. Write a {{tone}} email about {{topic}}",
       "templatePlaceholders": "Placeholders",
       "templateOptionsHint": "Add comma-separated choices to turn a placeholder into a dropdown",
-      "templateOptionsPlaceholder": "choice 1, choice 2"
+      "templateOptionsPlaceholder": "choice 1, choice 2",
+      "markdownSupported": "Markdown supported",
+      "markdownHelpTitle": "Markdown syntax",
+      "markdownHelpItems": [
+        "Bold / italic / strike / code / link",
+        "Headings, lists, tasks, quote, table",
+        "Callouts: `[!note]`, `[!warning]-`, `[!faq]+` + more",
+        "Math: `$...$` and `$$...$$`",
+        "Code fences + Mermaid diagrams"
+      ]
     },
     "settings": {
       "title": "Settings",
