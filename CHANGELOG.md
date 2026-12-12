@@ -2,6 +2,26 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🚀 Features
+
+- *(ai)* Add Atlara provider
+・ by Sachin Garg
+([@sachinkrgarg](https://github.com/sachinkrgarg))
+([13df46b](https://github.com/gisto/gisto/commit/13df46b4be877f56303641066afe312c50e2361e))
+
+
+### 🚜 Refactor
+
+- *(ai)* Use the generic OpenAI-compatible path for Atlara
+・ by Sachin Garg
+([@sachinkrgarg](https://github.com/sachinkrgarg))
+([95209a6](https://github.com/gisto/gisto/commit/95209a62e5928498c6ad50c4880687f4448314eb))
+
+
 ## v2.20.5
 
 Released on: Dec 12, 2026
