@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🚀 Features
+
+- *(ai)* Add Lunomi as a snippet assistant option
+・ by slatesys
+([@slatesys](https://github.com/slatesys))
+([606f115](https://github.com/gisto/gisto/commit/606f1159901b9dd735a4980f0954d5e1630326fd))
+
+
 ## v2.20.6
 
 Released on: Dec 12, 2026
