@@ -265,6 +265,8 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchOllamaModels();
     case 'requesty':
       return fetchRequestyModels();
+    case 'lunomi':
+      return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':
       return fetchWorldRouterModels();
     default:

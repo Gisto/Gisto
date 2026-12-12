@@ -1,3 +1,5 @@
+import { Cloud } from 'lucide-react';
+
 import {
   OpenAIIcon,
   GeminiIcon,
@@ -176,6 +178,21 @@ const aiProviders = {
       { value: 'moonshotai/kimi-k2.6', label: '🔥 Kimi K2.6' },
       { value: 'qwen/qwen3.6-plus', label: '🔥 Qwen3.6 Plus' },
       { value: 'openai/gpt-5.4-mini', label: '💸 GPT-5.4 Mini' },
+    ],
+  },
+  lunomi: {
+    label: 'Lunomi',
+    description: 'DeepSeek and Qwen chat models',
+    icon: Cloud,
+    apiKeyUrl: 'https://lunomi.io/keys',
+    apiKeyField: 'lunomiApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.lunomi.io/v1',
+    modelOptions: [
+      { value: 'deepseek-v4.1-flash-uncensored', label: 'deepseek-v4.1-flash-uncensored' },
+      { value: 'deepseek-v4.1-flash-uncensored-nothink', label: 'deepseek-v4.1-flash-uncensored-nothink' },
+      { value: 'qwen4-35b-a3b-uncensored', label: 'qwen4-35b-a3b-uncensored' },
+      { value: 'qwen4-35b-a3b-uncensored-nothink', label: 'qwen4-35b-a3b-uncensored-nothink' },
     ],
   },
   morse: {
