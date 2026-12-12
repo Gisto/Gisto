@@ -1,5 +1,5 @@
-import { Sparkles } from 'lucide-react';
-import React from 'react';
+import { Loader2, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
 
 import { kindContent } from '@/components/layout/pages/create-or-edit-snippet/kind-form.ts';
 import { ActionType, StateType } from '@/components/layout/pages/create-or-edit-snippet/reducer.ts';
@@ -20,11 +20,15 @@ interface AiAssistantButtonProps {
 }
 
 export const AiAssistantButton = ({ state, dispatch, tags }: AiAssistantButtonProps) => {
+  const [isGenerating, setIsGenerating] = useState(false);
+
   if (!isAiAvailable()) {
     return null;
   }
 
   const generate = async () => {
+    if (isGenerating) return;
+    setIsGenerating(true);
     try {
       const codeContent = kindContent(state);
 
@@ -88,6 +92,8 @@ export const AiAssistantButton = ({ state, dispatch, tags }: AiAssistantButtonPr
           title: t('api.aiError'),
         });
       }
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -95,8 +101,8 @@ export const AiAssistantButton = ({ state, dispatch, tags }: AiAssistantButtonPr
     <div className="flex items-center gap-2">
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="outline" size="sm" onClick={generate}>
-            <Sparkles />
+          <Button variant="outline" size="sm" onClick={generate} disabled={isGenerating}>
+            {isGenerating ? <Loader2 className="animate-spin" /> : <Sparkles />}
           </Button>
         </TooltipTrigger>
         <TooltipContent>{t('pages.new.generateDescriptionAndTags')}</TooltipContent>
