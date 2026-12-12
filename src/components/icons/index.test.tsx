@@ -11,6 +11,7 @@ import {
   AtlasCloudIcon,
   MorseIcon,
   WorldRouterIcon,
+  AtlaraIcon,
   RequestyIcon,
   GitHubIcon,
   GitLabIcon,
@@ -64,6 +65,11 @@ describe('Icons', () => {
 
   it('renders WorldRouterIcon', () => {
     const { asFragment } = render(<WorldRouterIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders AtlaraIcon', () => {
+    const { asFragment } = render(<AtlaraIcon />);
     expect(asFragment()).toBeDefined();
   });
 

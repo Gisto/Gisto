@@ -9,6 +9,7 @@ import {
   AtlasCloudIcon,
   MorseIcon,
   WorldRouterIcon,
+  AtlaraIcon,
   RequestyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
@@ -211,6 +212,23 @@ const aiProviders = {
       { value: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' },
       { value: 'glm-5.3', label: 'GLM 5.3' },
       { value: 'kimi-k3', label: 'Kimi K3' },
+    ],
+  },
+  atlara: {
+    label: 'Atlara',
+    description: 'Local-first API: open models, Claude, GPT & Gemini with one key',
+    icon: AtlaraIcon,
+    apiKeyUrl: 'https://cloud.atlara.ai',
+    apiKeyField: 'atlaraApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.atlara.ai/v1',
+    modelOptions: [
+      { value: 'DeepSeek-V4.1-Flash', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'qwen/qwen3.8-27b', label: '💸 Qwen 3.8 27B' },
+      { value: 'GLM-5.3', label: '🔥 GLM 5.3' },
+      { value: 'claude-haiku-5.5', label: '🏃‍♂️ Claude Haiku 5.5' },
+      { value: 'sonnet-5.5', label: '🔥 Claude Sonnet 5.5' },
+      { value: 'gpt-sol-6.2', label: '🔥 GPT Sol 6.2' },
     ],
   },
   requesty: {
