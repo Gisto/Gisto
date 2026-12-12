@@ -159,20 +159,79 @@ export const getLanguageName = (file: SnippetFileType): string => {
   return typeof file.language === 'string' ? file.language : file.language.name;
 };
 
+const snippetSignature = (snippet: SnippetEnrichedType) =>
+  JSON.stringify({
+    id: snippet.id,
+    description: snippet.description,
+    isPublic: snippet.isPublic,
+    starred: snippet.starred,
+    stars: snippet.stars,
+    createdAt: snippet.createdAt,
+    files: (snippet.files as unknown as Array<Record<string, unknown>>).map((file) => ({
+      filename: file.filename,
+      language:
+        typeof file.language === 'string'
+          ? file.language
+          : (file.language as { name?: string } | undefined)?.name,
+      raw_url: file.raw_url,
+      size: file.size,
+      text: file.text,
+    })),
+    comments: snippet.comments?.edges?.length ?? 0,
+  });
+
 export const fetchAndUpdateSnippets = async () => {
   const allFetchedSnippetIds = new Set<string>();
+  const hadSnippets = globalState.getState().snippets.length > 0;
 
-  globalState.setState({ isLoading: true, loadingProgress: 0 });
+  if (!hadSnippets) {
+    globalState.setState({ isLoading: true, loadingProgress: 0 });
+  }
+
+  const applyFetched = (fetchedById: Map<string, SnippetEnrichedType>, final: boolean) => {
+    const currentSnippets = globalState.getState().snippets;
+    let changed = final && currentSnippets.length !== fetchedById.size;
+
+    const merged = currentSnippets
+      .filter((snippet) => !final || allFetchedSnippetIds.has(snippet.id))
+      .map((existingSnippet) => {
+        const fetched = fetchedById.get(existingSnippet.id);
+        if (!fetched) {
+          if (final) changed = true;
+          return existingSnippet;
+        }
+        if (snippetSignature(existingSnippet) !== snippetSignature(fetched)) {
+          changed = true;
+          return fetched;
+        }
+        return existingSnippet;
+      });
+
+    for (const [id, snippet] of fetchedById) {
+      if (!merged.some((item) => item.id === id)) {
+        merged.push(snippet);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      globalState.setState({
+        snippets: merged.sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        ),
+      });
+    }
+  };
 
   try {
     let hasNextPage = true;
     let cursor: string | null = null;
     let totalFetched = 0;
     let totalCount = 0;
+    const fetchedById = new Map<string, SnippetEnrichedType>();
 
     while (hasNextPage) {
       const snippetsPage = await snippetService.fetchSnippets(cursor);
-      const currentSnippetsState = globalState.getState().snippets;
       totalFetched += snippetsPage.nodes.length;
 
       if (!totalCount && snippetsPage.totalCount) {
@@ -180,35 +239,23 @@ export const fetchAndUpdateSnippets = async () => {
         globalState.setState({ totalSnippetCount: totalCount });
       }
 
-      const progress = totalCount
-        ? Math.min(90, Math.round((totalFetched / totalCount) * 100))
-        : Math.min(90, Math.round((totalFetched / (totalFetched + ITEMS_PER_PAGE)) * 100));
-      globalState.setState({ loadingProgress: progress });
+      if (!hadSnippets) {
+        const progress = totalCount
+          ? Math.min(90, Math.round((totalFetched / totalCount) * 100))
+          : Math.min(90, Math.round((totalFetched / (totalFetched + ITEMS_PER_PAGE)) * 100));
+        globalState.setState({ loadingProgress: progress });
+      }
 
-      const newSnippets = snippetsPage.nodes.map((snippet) => processSnippet(snippet));
+      snippetsPage.nodes
+        .map((snippet) => processSnippet(snippet))
+        .forEach((snippet) => {
+          allFetchedSnippetIds.add(snippet.id);
+          fetchedById.set(snippet.id, snippet);
+        });
 
-      newSnippets.forEach((snippet) => allFetchedSnippetIds.add(snippet.id));
-
-      const updatedSnippets = currentSnippetsState.map((existingSnippet) => {
-        const matchingNewSnippet = newSnippets.find(
-          (newSnippet) => newSnippet.id === existingSnippet.id
-        );
-        return matchingNewSnippet || existingSnippet;
-      });
-
-      const completelyNewSnippets = newSnippets.filter(
-        (newSnippet) => !updatedSnippets.some((snippet) => snippet.id === newSnippet.id)
-      );
-
-      const filteredSnippets = updatedSnippets.filter((snippet) =>
-        allFetchedSnippetIds.has(snippet.id)
-      );
-
-      const snippets: SnippetEnrichedType[] = [...completelyNewSnippets, ...filteredSnippets].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-
-      globalState.setState({ snippets });
+      if (!hadSnippets) {
+        applyFetched(fetchedById, false);
+      }
 
       hasNextPage = snippetsPage.pageInfo.hasNextPage;
       cursor = snippetsPage.pageInfo.endCursor;
@@ -217,6 +264,8 @@ export const fetchAndUpdateSnippets = async () => {
         break;
       }
     }
+
+    applyFetched(fetchedById, true);
   } catch (error) {
     console.error('Error fetching snippets:', error);
   } finally {

@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { ExpandedEditor } from './expanded-editor.tsx';
 import { LanguageSelect } from './language-select.tsx';
+import { MarkdownHelp } from './markdown-help.tsx';
 import { ActionType } from './reducer';
 
 import { Button } from '@/components/ui/button.tsx';
@@ -106,9 +107,13 @@ export const FileCard = ({ file, index, dispatch, isEdit, errors, totalFiles }: 
             </div>
 
             <div className="flex items-center justify-between">
-              <label htmlFor="file-content" className="flex gap-2 text-xs font-medium text-muted-foreground">
+              <label
+                htmlFor="file-content"
+                className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
+              >
                 {t('pages.new.fileContent')}{' '}
                 <ZodError errors={errors} path={`files.${index}.content`} />
+                {isMarkdownFile && <MarkdownHelp />}
               </label>
               <ExpandedEditor
                 content={content}

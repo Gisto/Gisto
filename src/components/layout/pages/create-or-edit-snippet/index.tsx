@@ -32,7 +32,7 @@ import { ZodError } from '@/components/zod-error.tsx';
 import { t } from '@/lib/i18n';
 import { snippetService } from '@/lib/providers/snippet-service.ts';
 import { isKanbanCard } from '@/lib/snippet-kinds/kanban.ts';
-import { useStoreValue } from '@/lib/store/globalState.ts';
+import { globalState, useStoreValue } from '@/lib/store/globalState.ts';
 import { SnippetKind, SnippetSingleType } from '@/types/snippet.ts';
 import {
   findDocFile,
@@ -54,6 +54,7 @@ import {
   parseFlashcards,
   parsePlaceholders,
   parseTodoList,
+  processSnippet,
   removeTags,
   serializeManifest,
   upperCaseFirst,
@@ -184,6 +185,20 @@ export const CreateOrEditSnippet = ({
       });
 
       if (save && save.id) {
+        globalState.setState({
+          snippets: globalState.getState().snippets.map((snippet) =>
+            snippet.id === save.id
+              ? {
+                  ...snippet,
+                  ...processSnippet(save as unknown as import('@/types/snippet.ts').SnippetType),
+                  starred: snippet.starred,
+                  stars: snippet.stars,
+                  comments: snippet.comments,
+                }
+              : snippet
+          ),
+        });
+
         navigate(`/snippets/${edit.id}`);
         toast.show({ message: t('pages.new.snippetUpdated') });
 

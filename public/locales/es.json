@@ -280,7 +280,16 @@
       "templatePlaceholder": "Escribe tu plantilla, p. ej. Redacta un correo {{tone}} sobre {{topic}}",
       "templatePlaceholders": "Marcadores",
       "templateOptionsHint": "Añade opciones separadas por comas para convertir un marcador en un desplegable",
-      "templateOptionsPlaceholder": "opción 1, opción 2"
+      "templateOptionsPlaceholder": "opción 1, opción 2",
+      "markdownSupported": "Markdown compatible",
+      "markdownHelpTitle": "Sintaxis Markdown",
+      "markdownHelpItems": [
+        "Negrita / cursiva / tachado / código / enlace",
+        "Títulos, listas, tareas, cita, tabla",
+        "Callouts: `[!note]`, `[!warning]-`, `[!faq]+` y más",
+        "Matemáticas: `$...$` y `$$...$$`",
+        "Bloques de código + diagramas Mermaid"
+      ]
     },
     "settings": {
       "title": "Configuraciones",
@@ -452,7 +461,9 @@
       "templateUnfilled": "{n} sin rellenar",
       "templateNoPlaceholders": "Esta plantilla no tiene marcadores",
       "templateResult": "Resultado",
-      "templateCopy": "Copiar resultado"
+      "templateCopy": "Copiar resultado",
+      "templateMultiline": "Multilínea",
+      "templateFieldType": "Tipo de campo"
     },
     "about": {
       "title": "Acerca de",

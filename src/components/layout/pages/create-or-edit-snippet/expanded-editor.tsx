@@ -2,6 +2,8 @@ import Editor from '@monaco-editor/react';
 import { Expand, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
+import { MarkdownHelp } from './markdown-help.tsx';
+
 import { Csv } from '@/components/layout/pages/snippet/content/preview/csv.tsx';
 import { Html } from '@/components/layout/pages/snippet/content/preview/html.tsx';
 import { JsonViewer } from '@/components/layout/pages/snippet/content/preview/json-viewer.tsx';
@@ -90,16 +92,19 @@ export const ExpandedEditor = ({
         >
           <div className="flex flex-row items-center justify-between gap-4 mr-8">
             <DialogTitle className="mr-24 flex-1 text-[13px] font-medium">{filename || t('pages.new.newFile')}</DialogTitle>
-            {(showPreview || showJsonPreview || showCsvPreview) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowPreviewPanel(!showPreviewPanel)}
-              >
-                {showPreviewPanel ? <EyeOff /> : <Eye />}
-                {showPreviewPanel ? t('common.hidePreview') : t('common.showPreview')}
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              {showPreview && <MarkdownHelp className="text-xs" />}
+              {(showPreview || showJsonPreview || showCsvPreview) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowPreviewPanel(!showPreviewPanel)}
+                >
+                  {showPreviewPanel ? <EyeOff /> : <Eye />}
+                  {showPreviewPanel ? t('common.hidePreview') : t('common.showPreview')}
+                </Button>
+              )}
+            </div>
           </div>
           <div className="flex flex-1 gap-4 mt-4 min-h-0 w-full overflow-hidden">
             <div

@@ -74,9 +74,9 @@ export const TemplateEditor = ({ template, templateOptions, dispatch, errors }: 
               <div
                 key={name}
                 data-testid={`template-option-row-${name}`}
-                className="flex items-center gap-2"
+                className="grid grid-cols-[minmax(8rem,12rem)_minmax(0,1fr)] items-center gap-2"
               >
-                <span className="w-32 shrink-0 truncate font-mono text-xs text-primary">
+                <span className="truncate font-mono text-xs text-primary" title={name}>
                   {name}
                 </span>
                 <Input
@@ -84,7 +84,7 @@ export const TemplateEditor = ({ template, templateOptions, dispatch, errors }: 
                   value={raw[name] ?? choices.join(', ')}
                   onChange={(event) => setOptions(name, event.target.value)}
                   placeholder={t('pages.new.templateOptionsPlaceholder')}
-                  className="h-8 text-sm"
+                  className="h-8 min-w-0 text-sm"
                   aria-label={`${name} options`}
                 />
               </div>
