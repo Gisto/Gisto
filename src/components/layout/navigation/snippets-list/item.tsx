@@ -256,7 +256,7 @@ export const ListItem = ({ snippet }: { snippet: SnippetEnrichedType }) => {
 
       {(snippet.languages.length > 0 || badges.length > 0) && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          {snippet.languages.slice(0, 3).map((language) => {
+          {snippet.languages.map((language) => {
             const filter = `lang:${language.name.toLowerCase()}`;
 
             return (
@@ -281,7 +281,7 @@ export const ListItem = ({ snippet }: { snippet: SnippetEnrichedType }) => {
             );
           })}
 
-          {badges.slice(0, 3).map((tag) => {
+          {badges.map((tag) => {
             const filter = `tag:${tag.replace('#', '')}`;
 
             return (
@@ -301,11 +301,6 @@ export const ListItem = ({ snippet }: { snippet: SnippetEnrichedType }) => {
               </Badge>
             );
           })}
-          {snippet.languages.length + badges.length > 6 && (
-            <span className="text-[10px] text-muted-foreground/60">
-              +{snippet.languages.length + badges.length - 6}
-            </span>
-          )}
         </div>
       )}
     </div>
