@@ -280,7 +280,16 @@
       "templatePlaceholder": "Schreibe deine Vorlage, z. B. Schreibe eine {{tone}} E-Mail über {{topic}}",
       "templatePlaceholders": "Platzhalter",
       "templateOptionsHint": "Füge durch Kommas getrennte Optionen hinzu, um einen Platzhalter in ein Dropdown umzuwandeln",
-      "templateOptionsPlaceholder": "Option 1, Option 2"
+      "templateOptionsPlaceholder": "Option 1, Option 2",
+      "markdownSupported": "Markdown unterstützt",
+      "markdownHelpTitle": "Markdown-Syntax",
+      "markdownHelpItems": [
+        "Fett / Kursiv / Durchgestrichen / Code / Link",
+        "Überschriften, Listen, Aufgaben, Zitat, Tabelle",
+        "Callouts: `[!note]`, `[!warning]-`, `[!faq]+` u. a.",
+        "Mathe: `$...$` und `$$...$$`",
+        "Codeblöcke + Mermaid-Diagramme"
+      ]
     },
     "settings": {
       "title": "Einstellungen",
