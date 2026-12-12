@@ -2,6 +2,41 @@
 
 All significant updates and improvements
 
+## v2.20.5
+
+Released on: Dec 12, 2026
+
+### 🚀 Features
+
+- Add markdown callouts, math rendering, and syntax help
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([b8e078d](https://github.com/gisto/gisto/commit/b8e078d98b024ba6ca9695ee25cf049e4267e23e))
+
+
+### 🐛 Bug Fixes
+
+- Assistant integration select
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([72a8659](https://github.com/gisto/gisto/commit/72a8659e43fc35a561539426c41a0a4b874b9ff5))
+
+- *(snippts)* Better fetch and uptate list
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([b622b2a](https://github.com/gisto/gisto/commit/b622b2a80c11ef3f4d48adcae6981ce2ba969262))
+
+- *(snippet)* Assistant button loading indicator
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([7eedcad](https://github.com/gisto/gisto/commit/7eedcad01533d29864bf0e850f16832d70e95207))
+
+- Align template placeholder inputs and add multiline toggle
+・ by Sasha Khamkov
+([@sanusart](https://github.com/sanusart))
+([5dfe83b](https://github.com/gisto/gisto/commit/5dfe83b60a480314b8f6bf16e8f7a83a4b616775))
+
+
 ## v2.20.4
 
 Released on: Dec 5, 2026

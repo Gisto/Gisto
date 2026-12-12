@@ -1,7 +1,6 @@
 import { useRouter } from 'dirty-react-router';
 import { useEffect, useCallback } from 'react';
 
-import { globalState } from '@/lib/store/globalState.ts';
 import { fetchAndUpdateSnippets } from '@/utils';
 
 export interface Shortcut {
@@ -24,13 +23,10 @@ export interface PaletteCommand {
 }
 
 export const doReload = async () => {
-  globalState.setState({ isLoading: true, snippets: [] });
   try {
     await fetchAndUpdateSnippets();
   } catch (error) {
     console.error('Error reloading snippets:', error);
-  } finally {
-    globalState.setState({ isLoading: false });
   }
 };
 
