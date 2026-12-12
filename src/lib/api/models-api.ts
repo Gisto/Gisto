@@ -152,18 +152,6 @@ export async function fetchWorldRouterModels(): Promise<ModelInfo[]> {
   });
 }
 
-// Atlara's model list also has embedding, image and transcription models.
-const ATLARA_NON_CHAT_MODEL =
-  /embed|image|flux|whisper|transcri|tts|speech|audio|rerank|moderation/i;
-
-export async function fetchAtlaraModels(): Promise<ModelInfo[]> {
-  // The model list needs a key; without one the preset model options are used
-  return fetchOpenAiCompatibleModels('atlara', {
-    requireKey: true,
-    filter: ATLARA_NON_CHAT_MODEL,
-  });
-}
-
 // Requesty ids are shown in the model picker, so skip any with control characters
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
@@ -279,8 +267,6 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchRequestyModels();
     case 'worldrouter':
       return fetchWorldRouterModels();
-    case 'atlara':
-      return fetchAtlaraModels();
     default:
       return fetchOpenAiCompatibleModels(provider);
   }

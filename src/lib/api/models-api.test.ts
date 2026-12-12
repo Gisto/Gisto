@@ -8,7 +8,6 @@ import {
   fetchAtlasCloudModels,
   fetchMorseModels,
   fetchWorldRouterModels,
-  fetchAtlaraModels,
   fetchRequestyModels,
   fetchModels,
 } from './models-api.ts';
@@ -470,48 +469,6 @@ describe('fetchWorldRouterModels', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     await expect(fetchWorldRouterModels()).resolves.toEqual([]);
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe('fetchAtlaraModels', () => {
-  beforeEach(() => {
-    mockSettings.ai = { atlaraApiKey: 'test-key' };
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('fetches chat models from the Atlara endpoint with the key', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          data: [
-            { id: 'DeepSeek-V4.1-Flash', object: 'model' },
-            { id: 'GLM-5.3', object: 'model' },
-            { id: 'gemini-embedding-2', object: 'model' },
-            { id: 'black-forest-labs/flux.2-klein-4b', object: 'model' },
-            { id: 'whisper-1', object: 'model' },
-          ],
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      )
-    );
-
-    await expect(fetchAtlaraModels()).resolves.toEqual([
-      { id: 'DeepSeek-V4.1-Flash', name: 'DeepSeek-V4.1-Flash' },
-      { id: 'GLM-5.3', name: 'GLM-5.3' },
-    ]);
-    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.atlara.ai/v1/models');
-    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer test-key' });
-  });
-
-  it('does not call the endpoint without a key', async () => {
-    mockSettings.ai = { atlaraApiKey: '' };
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-
-    await expect(fetchAtlaraModels()).resolves.toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
