@@ -452,7 +452,9 @@
       "templateUnfilled": "{n} 个未填写",
       "templateNoPlaceholders": "此模板没有占位符",
       "templateResult": "结果",
-      "templateCopy": "复制结果"
+      "templateCopy": "复制结果",
+      "templateMultiline": "多行",
+      "templateFieldType": "字段类型"
     },
     "about": {
       "title": "关于",

@@ -452,7 +452,9 @@
       "templateUnfilled": "{n} unausgefüllt",
       "templateNoPlaceholders": "Diese Vorlage hat keine Platzhalter",
       "templateResult": "Ergebnis",
-      "templateCopy": "Ergebnis kopieren"
+      "templateCopy": "Ergebnis kopieren",
+      "templateMultiline": "Mehrzeilig",
+      "templateFieldType": "Feldtyp"
     },
     "about": {
       "title": "Über",

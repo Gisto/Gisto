@@ -459,7 +459,9 @@
       "templateUnfilled": "{n} unfilled",
       "templateNoPlaceholders": "This template has no placeholders",
       "templateResult": "Result",
-      "templateCopy": "Copy result"
+      "templateCopy": "Copy result",
+      "templateMultiline": "Multiline",
+      "templateFieldType": "Field type"
     },
     "about": {
       "title": "About",

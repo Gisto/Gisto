@@ -452,7 +452,9 @@
       "templateUnfilled": "Не заполнено: {n}",
       "templateNoPlaceholders": "В этом шаблоне нет заполнителей",
       "templateResult": "Результат",
-      "templateCopy": "Скопировать результат"
+      "templateCopy": "Скопировать результат",
+      "templateMultiline": "Многострочный",
+      "templateFieldType": "Тип поля"
     },
     "about": {
       "title": "О программе",

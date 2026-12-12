@@ -452,7 +452,9 @@
       "templateUnfilled": "{n} sin rellenar",
       "templateNoPlaceholders": "Esta plantilla no tiene marcadores",
       "templateResult": "Resultado",
-      "templateCopy": "Copiar resultado"
+      "templateCopy": "Copiar resultado",
+      "templateMultiline": "Multilínea",
+      "templateFieldType": "Tipo de campo"
     },
     "about": {
       "title": "Acerca de",

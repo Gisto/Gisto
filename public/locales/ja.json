@@ -452,7 +452,9 @@
       "templateUnfilled": "未入力 {n} 件",
       "templateNoPlaceholders": "このテンプレートにはプレースホルダーがありません",
       "templateResult": "結果",
-      "templateCopy": "結果をコピー"
+      "templateCopy": "結果をコピー",
+      "templateMultiline": "複数行",
+      "templateFieldType": "フィールド種類"
     },
     "about": {
       "title": "について",

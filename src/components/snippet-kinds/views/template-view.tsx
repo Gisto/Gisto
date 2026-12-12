@@ -1,7 +1,9 @@
-import { Copy } from 'lucide-react';
+import { Copy, WrapText } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button.tsx';
 import { Input } from '@/components/ui/input.tsx';
+import { Textarea } from '@/components/ui/textarea';
 import { t } from '@/lib/i18n';
 import { useKindState } from '@/lib/snippet-kinds/use-kind-state.ts';
 import { SnippetSingleType } from '@/types/snippet.ts';
@@ -19,6 +21,7 @@ export const TemplateView = ({ snippet }: { snippet: SnippetSingleType }) => {
   const content = findTemplateFile(snippet.files)?.content ?? '';
   const options = getTemplateOptions(snippet.files);
   const [values, setValues] = useKindState(content, snippet.id, emptyValues);
+  const [multiline, setMultiline] = useState<Record<string, boolean>>({});
   const placeholders = parsePlaceholders(content);
   const output = fillTemplate(content, values);
   const unfilled = placeholders.filter((name) => {
@@ -56,25 +59,69 @@ export const TemplateView = ({ snippet }: { snippet: SnippetSingleType }) => {
               const listId = `template-options-${index}`;
               const value = Object.hasOwn(values, name) ? values[name] : '';
 
+              const isMultiline = multiline[name] ?? value.includes('\n');
+              const textField = isMultiline ? (
+                <Textarea
+                  data-testid={`template-field-${name}`}
+                  value={value}
+                  onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+                  placeholder={name}
+                  className="min-h-24 bg-card!"
+                  rows={3}
+                />
+              ) : (
+                <Input
+                  data-testid={`template-field-${name}`}
+                  value={value}
+                  onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+                  placeholder={name}
+                  className="bg-card!"
+                />
+              );
+
               return (
-                <label key={name} className="flex flex-col gap-1">
-                  <span className="font-mono text-xs text-muted-foreground">{name}</span>
-                  <Input
-                    data-testid={`template-field-${name}`}
-                    list={choices.length > 0 ? listId : undefined}
-                    value={value}
-                    onChange={(event) => setValues({ ...values, [name]: event.target.value })}
-                    placeholder={name}
-                    className="bg-card!"
-                  />
-                  {choices.length > 0 && (
-                    <datalist id={listId}>
-                      {choices.map((choice) => (
-                        <option key={choice} value={choice} />
-                      ))}
-                    </datalist>
+                <div key={name} className="flex flex-col gap-1">
+                  <div className="flex h-6 items-center justify-between gap-2">
+                    <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+                      {name}
+                    </span>
+                    {choices.length === 0 && (
+                      <Button
+                        type="button"
+                        variant={isMultiline ? 'secondary' : 'ghost'}
+                        size="icon-sm"
+                        className="size-6 shrink-0 text-muted-foreground"
+                        aria-label={t('pages.snippet.templateMultiline')}
+                        aria-pressed={isMultiline}
+                        data-testid={`template-field-toggle-${name}`}
+                        onClick={() =>
+                          setMultiline((current) => ({ ...current, [name]: !isMultiline }))
+                        }
+                      >
+                        <WrapText className="size-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                  {choices.length > 0 ? (
+                    <>
+                      <Input
+                        data-testid={`template-field-${name}`}
+                        list={listId}
+                        value={value}
+                        onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+                        placeholder={name}
+                        className="bg-card!"
+                      />
+                      <datalist id={listId}>
+                        {choices.map((choice) => (
+                          <option key={choice} value={choice} />
+                        ))}
+                      </datalist>
+                    </>
+                  ) : (
+                    textField
                   )}
-                </label>
+                </div>
               );
             })}
           </div>

@@ -452,7 +452,9 @@
       "templateUnfilled": "{n} à remplir",
       "templateNoPlaceholders": "Ce modèle ne contient aucun espace réservé",
       "templateResult": "Résultat",
-      "templateCopy": "Copier le résultat"
+      "templateCopy": "Copier le résultat",
+      "templateMultiline": "Multiligne",
+      "templateFieldType": "Type de champ"
     },
     "about": {
       "title": "À propos",
