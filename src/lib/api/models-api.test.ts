@@ -387,6 +387,30 @@ describe('fetchAtlasCloudModels', () => {
   });
 });
 
+describe('Lunomi chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('skips the private catalog until configured', async () => {
+    mockSettings.ai = { lunomiApiKey: '' };
+    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
+    await expect(fetchModels('lunomi')).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('preserves direct-answer IDs and omits embedding models', async () => {
+    mockSettings.ai = { lunomiApiKey: 'fixture' };
+    const id = 'qwen4-35b-a3b-uncensored-nothink';
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ data: [{ id }, { id: 'eg2-web3-v2' }, { id: 'pplx-web3-v2' }] })
+    );
+    await expect(fetchModels('lunomi')).resolves.toEqual([{ id, name: id }]);
+    expect(request.mock.calls[0][0]).toBe('https://api.lunomi.io/v1/models');
+    expect(request.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer fixture' });
+  });
+});
+
 describe('fetchMorseModels', () => {
   beforeEach(() => {
     mockSettings.ai = { morseApiKey: 'test-key' };
