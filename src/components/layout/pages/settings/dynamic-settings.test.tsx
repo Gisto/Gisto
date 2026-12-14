@@ -56,6 +56,21 @@ describe('DynamicSettings AI API key fields', () => {
     expect(screen.getByDisplayValue('ollama-key')).toBeInTheDocument();
   });
 
+  it.each(['javascript:noop()', 'http://example.com/key', 'https://user:pass@example.com', ''])(
+    'omits unusable key links (%s) without hiding the input',
+    (url) => {
+      const original = AI_PROVIDERS.openai.apiKeyUrl;
+      try {
+        AI_PROVIDERS.openai.apiKeyUrl = url;
+        renderSettings({ activeAiProvider: 'openai', openaiApiKey: '' });
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(screen.getByLabelText('API Key')).toBeInTheDocument();
+      } finally {
+        AI_PROVIDERS.openai.apiKeyUrl = original;
+      }
+    }
+  );
+
   it.each(Object.entries(AI_PROVIDERS))(
     'renders exactly the active %s key field and hides stale keys',
     (id, provider) => {
@@ -68,7 +83,17 @@ describe('DynamicSettings AI API key fields', () => {
 
       expect(screen.getByDisplayValue('active-secret')).toBeInTheDocument();
       expect(screen.queryByDisplayValue('stale-secret')).not.toBeInTheDocument();
-      expect(screen.getAllByText('API Key')).toHaveLength(1);
+      expect(screen.getByLabelText('API Key')).toHaveValue('active-secret');
+      if (id === 'ollama') {
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+      } else {
+        const link = screen.getByRole('link', {
+          name: `Get your ${provider.label} API key at ${provider.apiKeyUrl}.`,
+        });
+        expect(link).toHaveAttribute('href', new URL(provider.apiKeyUrl).href);
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      }
     }
   );
 });
