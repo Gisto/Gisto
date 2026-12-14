@@ -12,5 +12,6 @@ export const EDITOR_OPTIONS = {
 };
 
 export * from './ai-providers';
+export * from './litellm-endpoints';
 export * from './minimax-endpoints';
 export * from './ollama-endpoints';

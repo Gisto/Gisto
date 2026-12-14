@@ -13,10 +13,11 @@ import {
   WorldRouterIcon,
   AtlaraIcon,
   RequestyIcon,
+  LiteLLMIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
-export type AiProtocol = 'openai' | 'anthropic' | 'gemini' | 'minimax' | 'ollama';
+export type AiProtocol = 'openai' | 'anthropic' | 'gemini' | 'minimax' | 'ollama' | 'litellm';
 
 export type AiApiKeyField = `${string}ApiKey`;
 
@@ -263,6 +264,18 @@ const aiProviders = {
       { value: 'openai/gpt-5.4', label: '🔥 GPT-5.4' },
       { value: 'anthropic/claude-sonnet-5-5', label: '🔥 Claude Sonnet 5.5' },
     ],
+  },
+  litellm: {
+    label: 'LiteLLM',
+    description: 'Your LiteLLM proxy: 100+ providers behind one endpoint',
+    icon: LiteLLMIcon,
+    apiKeyUrl: 'https://docs.litellm.ai/docs/proxy/virtual_keys',
+    apiKeyField: 'litellmApiKey',
+    protocol: 'litellm',
+    // A proxy without auth accepts requests without a key; virtual keys are optional.
+    requiresApiKey: false,
+    // Model names are the proxy's own aliases, listed from the proxy itself.
+    modelOptions: [],
   },
 } satisfies Record<string, AiProvider>;
 

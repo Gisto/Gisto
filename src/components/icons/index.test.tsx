@@ -13,6 +13,7 @@ import {
   WorldRouterIcon,
   AtlaraIcon,
   RequestyIcon,
+  LiteLLMIcon,
   GitHubIcon,
   GitLabIcon,
 } from '.';
@@ -75,6 +76,11 @@ describe('Icons', () => {
 
   it('renders RequestyIcon', () => {
     const { asFragment } = render(<RequestyIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders LiteLLMIcon', () => {
+    const { asFragment } = render(<LiteLLMIcon />);
     expect(asFragment()).toBeDefined();
   });
 

@@ -9,6 +9,7 @@ import {
   fetchMorseModels,
   fetchWorldRouterModels,
   fetchRequestyModels,
+  fetchLiteLLMModels,
   fetchModels,
 } from './models-api.ts';
 
@@ -82,6 +83,110 @@ describe('fetchOllamaModels', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 500 }));
 
     await expect(fetchOllamaModels()).rejects.toThrow('Ollama API error: 500');
+  });
+});
+
+describe('fetchLiteLLMModels', () => {
+  const modelInfo = {
+    data: [
+      {
+        model_name: 'gpt-4.1-mini',
+        litellm_params: { model: 'azure/gpt-4.1-mini' },
+        model_info: {
+          mode: 'chat',
+          max_input_tokens: 1047576,
+          input_cost_per_token: 4e-7,
+          output_cost_per_token: 1.6e-6,
+        },
+      },
+      // Second deployment of the same alias behind the proxy's load balancer.
+      {
+        model_name: 'gpt-4.1-mini',
+        litellm_params: { model: 'openai/gpt-4.1-mini' },
+        model_info: { mode: 'chat' },
+      },
+      { model_name: 'emb-small', model_info: { mode: 'embedding' } },
+      { model_name: 'dall-e', model_info: { mode: 'image_generation' } },
+      {
+        model_name: 'local-llama',
+        litellm_params: { model: 'ollama/llama3.2' },
+        model_info: { input_cost_per_token: 0, output_cost_per_token: 0 },
+      },
+      { model_name: 'custom-model', model_info: null },
+    ],
+  };
+
+  beforeEach(() => {
+    mockSettings.ai = {};
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('lists chat models from /model/info on the default local proxy', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(modelInfo));
+
+    await expect(fetchLiteLLMModels()).resolves.toEqual([
+      {
+        id: 'gpt-4.1-mini',
+        name: 'gpt-4.1-mini',
+        contextLength: 1047576,
+        pricing: { prompt: 4e-7, completion: 1.6e-6 },
+        isFree: false,
+      },
+      {
+        id: 'local-llama',
+        name: 'local-llama',
+        pricing: { prompt: 0, completion: 0 },
+        isFree: true,
+      },
+      { id: 'custom-model', name: 'custom-model' },
+    ]);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][0]).toBe('http://localhost:4000/model/info');
+    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({});
+  });
+
+  it('uses the configured proxy URL and virtual key', async () => {
+    mockSettings.ai = {
+      litellmBaseUrl: 'https://llm.example.com/v1/',
+      litellmApiKey: 'sk-litellm-virtual',
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(modelInfo));
+
+    await fetchLiteLLMModels();
+
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://llm.example.com/model/info');
+    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({
+      Authorization: 'Bearer sk-litellm-virtual',
+    });
+  });
+
+  it('falls back to /v1/models when /model/info is unavailable', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ data: [{ id: 'gpt-4.1-mini' }, { id: 'claude' }] }));
+
+    await expect(fetchModels('litellm')).resolves.toEqual([
+      { id: 'gpt-4.1-mini', name: 'gpt-4.1-mini' },
+      { id: 'claude', name: 'claude' },
+    ]);
+    expect(fetchSpy.mock.calls[1][0]).toBe('http://localhost:4000/v1/models');
+  });
+
+  it('throws when the proxy rejects the key on both routes', async () => {
+    mockSettings.ai = { litellmApiKey: 'sk-wrong' };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 401 }));
+
+    await expect(fetchLiteLLMModels()).rejects.toThrow('LiteLLM API error: 401');
+  });
+
+  it('throws when the proxy is unreachable', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(fetchLiteLLMModels()).rejects.toThrow('Failed to fetch');
   });
 });
 

@@ -6,6 +6,7 @@ import {
   type AiProvider as AiProviderConfig,
   type AiProviderId,
 } from '@/constants/ai-providers.ts';
+import { resolveLiteLLMEndpoint } from '@/constants/litellm-endpoints.ts';
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
 import {
   MINIMAX_M4,
@@ -45,11 +46,13 @@ type AiProvider = NonNullable<GenerateAiResponseOptions['activeAiProvider']>;
 
 export type ResolvedMiniMaxEndpoint = ReturnType<typeof resolveMiniMaxEndpoint>;
 export type ResolvedOllamaEndpoint = ReturnType<typeof resolveOllamaEndpoint>;
+export type ResolvedLiteLLMEndpoint = ReturnType<typeof resolveLiteLLMEndpoint>;
 
 function resolveChatEndpoint(
   provider: AiProviderConfig,
   minimaxEndpoint: ResolvedMiniMaxEndpoint | null,
-  ollamaEndpoint: ResolvedOllamaEndpoint | null
+  ollamaEndpoint: ResolvedOllamaEndpoint | null,
+  litellmEndpoint: ResolvedLiteLLMEndpoint | null = null
 ): string {
   switch (provider.protocol) {
     case 'gemini':
@@ -60,6 +63,8 @@ function resolveChatEndpoint(
       return minimaxEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     case 'ollama':
       return ollamaEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
+    case 'litellm':
+      return litellmEndpoint?.chatUrl ?? resolveLiteLLMEndpoint().chatUrl;
     default:
       return `${provider.baseUrl}/chat/completions`;
   }
@@ -223,6 +228,8 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
       : undefined;
   const ollamaEndpoint =
     provider.protocol === 'ollama' ? resolveOllamaEndpoint(ai.ollamaMode, ai.ollamaBaseUrl) : null;
+  const litellmEndpoint =
+    provider.protocol === 'litellm' ? resolveLiteLLMEndpoint(ai.litellmBaseUrl) : null;
 
   if (provider.requiresApiKey !== false && !apiKey) {
     throw new AiApiError(
@@ -234,7 +241,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
   let wireProtocol: AiProtocol = provider.protocol;
   if (provider.protocol === 'minimax') {
     wireProtocol = minimaxEndpoint?.protocol ?? 'openai';
-  } else if (provider.protocol === 'ollama') {
+  } else if (provider.protocol === 'ollama' || provider.protocol === 'litellm') {
     wireProtocol = 'openai';
   }
 
@@ -242,7 +249,13 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
 
   if (wireProtocol === 'openai') {
     const messages = buildMessages(prompt, chatMessages, systemContext);
-    const response = await fetch(resolveChatEndpoint(provider, minimaxEndpoint, ollamaEndpoint), {
+    const endpoint = resolveChatEndpoint(
+      provider,
+      minimaxEndpoint,
+      ollamaEndpoint,
+      litellmEndpoint
+    );
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: buildOpenAiCompatibleHeaders(activeAiProvider, apiKey),
       body: JSON.stringify({
@@ -252,6 +265,9 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
           : messages,
         temperature: supportsEffort ? undefined : temperature,
         reasoning_effort: effort,
+        // The proxy may route the alias to a model that rejects some OpenAI
+        // params (e.g. temperature on reasoning models); drop them instead of failing.
+        ...(litellmEndpoint && { drop_params: true }),
       }),
     });
 

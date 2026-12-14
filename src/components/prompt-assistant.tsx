@@ -19,7 +19,7 @@ import {
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Textarea } from '@/components/ui/textarea';
 import { AI_PROVIDERS } from '@/constants/ai-providers';
-import { includeSelectedModel, useAiModels } from '@/hooks/use-ai-models';
+import { includeSelectedModel, modelListSource, useAiModels } from '@/hooks/use-ai-models';
 import { t } from '@/lib/i18n';
 import { isMarkdown } from '@/lib/is-markdown';
 import { updateSettings, useStoreValue } from '@/lib/store/globalState.ts';
@@ -89,7 +89,10 @@ export const PromptAssistant = ({
 
   const aiSettings = useStoreValue('settings').ai;
 
-  const { models, isLoading: modelsLoading } = useAiModels(aiSettings.activeAiProvider);
+  const { models, isLoading: modelsLoading } = useAiModels(
+    aiSettings.activeAiProvider,
+    modelListSource(aiSettings.activeAiProvider, aiSettings)
+  );
   const fallbackModels = (AI_PROVIDERS[aiSettings.activeAiProvider]?.modelOptions ?? []).map(
     (option) => ({
       value: option.value,

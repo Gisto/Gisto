@@ -73,6 +73,7 @@ export type StoreStateType = {
       minimaxReasoningEffort: MiniMaxReasoningEffort;
       ollamaMode: 'local' | 'remote';
       ollamaBaseUrl?: string;
+      litellmBaseUrl?: string;
       model: string;
       temperature: number;
       cleanJson: boolean;
@@ -245,6 +246,8 @@ export const defaultSettings: SettingsType = {
     worldrouterApiKey: '',
     atlaraApiKey: '',
     requestyApiKey: '',
+    litellmBaseUrl: '',
+    litellmApiKey: '',
     model: 'meta-llama/llama-3.2-3b-instruct:free',
     temperature: 0.2,
     cleanJson: true,

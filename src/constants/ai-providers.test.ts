@@ -35,9 +35,10 @@ describe('AI provider registry', () => {
     }
   });
 
-  it('only marks Ollama as keyless', () => {
+  it('only marks self-hosted providers as keyless', () => {
     for (const [id, provider] of providers) {
-      expect(provider.requiresApiKey, id).toBe(id === 'ollama' ? false : undefined);
+      const keyless = id === 'ollama' || id === 'litellm';
+      expect(provider.requiresApiKey, id).toBe(keyless ? false : undefined);
     }
   });
 
@@ -47,6 +48,7 @@ describe('AI provider registry', () => {
     expect(getActiveAiApiKeyProvider('model', 'openai')).toBeUndefined();
     expect(getActiveAiApiKeyProvider('ollamaApiKey', 'ollama', 'local')).toBeUndefined();
     expect(getActiveAiApiKeyProvider('ollamaApiKey', 'ollama', 'remote')?.[0]).toBe('ollama');
+    expect(getActiveAiApiKeyProvider('litellmApiKey', 'litellm')?.[0]).toBe('litellm');
   });
 
   it('resolves the owning provider for any API key field', () => {
