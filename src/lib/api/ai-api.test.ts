@@ -145,6 +145,32 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('sends the selected Kunavo ID with only its own key', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'kunavo',
+      kunavoApiKey: 'fixture',
+      openaiApiKey: 'other-key',
+      model: 'claude-sonnet-4-6',
+      temperature: 0.2,
+    };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('ok');
+      const [url, init] = request.mock.calls[0];
+      expect(url).toBe('https://api.kunavo.com/v1/chat/completions');
+      expect(init?.method).toBe('POST');
+      expect(init?.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer fixture',
+      });
+      expect(JSON.parse(String(init?.body)).model).toBe('claude-sonnet-4-6');
+    } finally {
+      request.mockRestore();
+    }
+  });
+
   it('routes Lunomi requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'lunomi',
