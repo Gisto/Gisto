@@ -1,4 +1,5 @@
 import { AI_PROVIDERS } from '@/constants/ai-providers.ts';
+import { resolveLiteLLMEndpoint } from '@/constants/litellm-endpoints.ts';
 import { resolveMiniMaxEndpoint } from '@/constants/minimax-endpoints.ts';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models.ts';
 import { resolveOllamaEndpoint } from '@/constants/ollama-endpoints.ts';
@@ -249,6 +250,63 @@ export async function fetchOllamaModels(): Promise<ModelInfo[]> {
   return fetchModelList({ provider: 'Ollama', url: endpoint.modelsUrl, headers });
 }
 
+type LiteLLMModelInfoEntry = {
+  model_name?: unknown;
+  model_info?: {
+    mode?: unknown;
+    max_input_tokens?: unknown;
+    input_cost_per_token?: unknown;
+    output_cost_per_token?: unknown;
+  } | null;
+};
+
+/** Modes the assistant can chat with; unset means the proxy has no metadata for the model. */
+const LITELLM_CHAT_MODES = new Set([undefined, null, 'chat', 'responses']);
+
+function mapLiteLLMModelInfo(entries: LiteLLMModelInfoEntry[]): ModelInfo[] {
+  const models = new Map<string, ModelInfo>();
+
+  for (const entry of entries) {
+    const id = entry.model_name;
+    const info = entry.model_info ?? {};
+    // One alias can have several deployments (load balancing); list it once.
+    if (typeof id !== 'string' || !id || models.has(id)) continue;
+    if (!LITELLM_CHAT_MODES.has(info.mode as string | undefined | null)) continue;
+
+    const model: ModelInfo = { id, name: id };
+    if (typeof info.max_input_tokens === 'number') {
+      model.contextLength = info.max_input_tokens;
+    }
+    if (
+      typeof info.input_cost_per_token === 'number' &&
+      typeof info.output_cost_per_token === 'number'
+    ) {
+      model.pricing = { prompt: info.input_cost_per_token, completion: info.output_cost_per_token };
+      model.isFree = info.input_cost_per_token === 0 && info.output_cost_per_token === 0;
+    }
+    models.set(id, model);
+  }
+
+  return [...models.values()];
+}
+
+export async function fetchLiteLLMModels(): Promise<ModelInfo[]> {
+  const { ai } = globalState.getState().settings;
+  const endpoint = resolveLiteLLMEndpoint(ai.litellmBaseUrl);
+  const apiKey = getApiKey('litellm');
+  const headers: Record<string, string> = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+
+  // /model/info tells chat models apart from embedding/image/audio ones and
+  // carries context window and cost; it only exists on the LiteLLM proxy.
+  const res = await fetch(endpoint.modelInfoUrl, { headers }).catch(() => null);
+  if (res?.ok) {
+    const data = (await res.json().catch(() => null)) as { data?: LiteLLMModelInfoEntry[] } | null;
+    if (Array.isArray(data?.data)) return mapLiteLLMModelInfo(data.data);
+  }
+
+  return fetchModelList({ provider: 'LiteLLM', url: endpoint.modelsUrl, headers });
+}
+
 export async function fetchModels(provider: string): Promise<ModelInfo[]> {
   switch (provider) {
     case 'openrouter':
@@ -263,6 +321,8 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchMiniMaxModels();
     case 'ollama':
       return fetchOllamaModels();
+    case 'litellm':
+      return fetchLiteLLMModels();
     case 'requesty':
       return fetchRequestyModels();
     case 'lunomi':

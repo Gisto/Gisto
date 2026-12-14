@@ -1,5 +1,5 @@
 import { Sun, Moon, LaptopMinimal, RefreshCw, Info, Check } from 'lucide-react';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 import { AiProviderSelect } from './ai-provider-select';
 
@@ -24,6 +24,7 @@ import { Slider } from '@/components/ui/slider.tsx';
 import { Switch } from '@/components/ui/switch.tsx';
 import {
   AI_PROVIDERS,
+  DEFAULT_LITELLM_BASE_URL,
   getActiveAiApiKeyProvider,
   getAiProviderByApiKeyField,
   MINIMAX_PROTOCOL_OPTIONS,
@@ -35,7 +36,7 @@ import {
   MINIMAX_REASONING_EFFORTS,
   supportsMiniMaxReasoningEffort,
 } from '@/constants/minimax-models.ts';
-import { includeSelectedModel, useAiModels } from '@/hooks/use-ai-models';
+import { includeSelectedModel, modelListSource, useAiModels } from '@/hooks/use-ai-models';
 import { useGoogleFonts } from '@/hooks/use-google-fonts';
 import { t } from '@/lib/i18n';
 import { SettingsType } from '@/lib/store/globalState.ts';
@@ -196,18 +197,29 @@ const SpecialSelect = ({
   );
 };
 
+/** How long typing in the proxy URL or key must pause before the model list is read again. */
+const MODEL_SOURCE_SETTLE_MS = 600;
+
 function ModelSelect({
   value,
   onChange,
   fullPath,
   provider,
+  source = '',
 }: {
   value: string;
   onChange: (path: string, value: string) => void;
   fullPath: string;
   provider: string;
+  source?: string;
 }) {
-  const { models, isLoading, error, refresh } = useAiModels(provider);
+  // Wait for typing in the fields the list depends on to settle, so the list is read once, not per keystroke.
+  const [settledSource, setSettledSource] = useState(source);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettledSource(source), MODEL_SOURCE_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [source]);
+  const { models, isLoading, error, refresh } = useAiModels(provider, settledSource);
 
   const fallbackModels = (AI_PROVIDERS[provider]?.modelOptions ?? []).map((option) => ({
     value: option.value,
@@ -895,6 +907,31 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             );
           }
 
+          if (key === 'litellmBaseUrl') {
+            const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
+            const activeProvider = (aiSettings?.activeAiProvider as string) || 'openrouter';
+
+            if (activeProvider !== 'litellm') {
+              return null;
+            }
+
+            return (
+              <div key={key} className="mb-3">
+                <label className="block mb-1">Proxy URL</label>
+                <Input
+                  type="text"
+                  value={value}
+                  placeholder={DEFAULT_LITELLM_BASE_URL}
+                  onChange={(e) => onChange(fullPath, e.target.value)}
+                  className="w-full"
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  The LiteLLM proxy base URL. Defaults to {DEFAULT_LITELLM_BASE_URL}
+                </p>
+              </div>
+            );
+          }
+
           // API Key fields
           const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
           const apiKeyOwner = getAiProviderByApiKeyField(key);
@@ -913,7 +950,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
               <div key={key} className="mb-3">
                 <label className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
                   {t('pages.settings.apiKey')}
-                  {provider === 'ollama' && (
+                  {providerData.requiresApiKey === false && (
                     <span className="text-[11px] text-muted-foreground">(optional)</span>
                   )}
                   {providerData.apiKeyUrl && provider !== 'ollama' && (
@@ -955,6 +992,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                 onChange={onChange}
                 fullPath={fullPath}
                 provider={currentProvider}
+                source={modelListSource(currentProvider, aiSettings ?? {})}
               />
             );
           }

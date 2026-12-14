@@ -56,6 +56,30 @@ describe('DynamicSettings AI API key fields', () => {
     expect(screen.getByDisplayValue('ollama-key')).toBeInTheDocument();
   });
 
+  it('shows the LiteLLM proxy URL and optional key only for LiteLLM', () => {
+    const settings = {
+      litellmBaseUrl: 'https://llm.example.com',
+      litellmApiKey: 'sk-litellm-virtual',
+    };
+    const { rerender } = renderSettings({ ...settings, activeAiProvider: 'openai' });
+    expect(screen.queryByDisplayValue('https://llm.example.com')).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue('sk-litellm-virtual')).not.toBeInTheDocument();
+
+    rerender(
+      <TooltipProvider>
+        <DynamicSettings
+          settings={{ ...settings, activeAiProvider: 'litellm' }}
+          onChange={() => {}}
+          path="ai"
+        />
+      </TooltipProvider>
+    );
+    expect(screen.getByDisplayValue('https://llm.example.com')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('http://localhost:4000')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('sk-litellm-virtual')).toBeInTheDocument();
+    expect(screen.getByText('(optional)')).toBeInTheDocument();
+  });
+
   it.each(Object.entries(AI_PROVIDERS))(
     'renders exactly the active %s key field and hides stale keys',
     (id, provider) => {

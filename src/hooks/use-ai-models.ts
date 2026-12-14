@@ -84,15 +84,27 @@ const KNOWN_MODEL_LABELS: Record<string, string> = {
   'MiniMax-M4': 'MiniMax-M4',
 };
 
-export function useAiModels(provider: string | undefined): UseAiModelsResult {
+/**
+ * What else a provider's model list depends on besides the provider: a LiteLLM proxy's list is whatever
+ * the proxy at that address serves to that key, so a new address or key means a new list.
+ */
+export function modelListSource(provider: string | undefined, ai: Record<string, unknown>): string {
+  if (provider !== 'litellm') return '';
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+  return `${text(ai.litellmBaseUrl)}\n${text(ai.litellmApiKey)}`;
+}
+
+export function useAiModels(provider: string | undefined, source = ''): UseAiModelsResult {
   const [models, setModels] = useState<ModelOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadModels = useCallback(async () => {
-    if (!provider) return;
+  const cacheKey = source ? `${provider}\n${source}` : provider;
 
-    const cached = cache.get(provider);
+  const loadModels = useCallback(async () => {
+    if (!provider || !cacheKey) return;
+
+    const cached = cache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
       setModels(cached.models);
       return;
@@ -134,14 +146,14 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
 
       const sorted = sortModelOptions(mapped);
 
-      cache.set(provider, { models: sorted, timestamp: Date.now() });
+      cache.set(cacheKey, { models: sorted, timestamp: Date.now() });
       setModels(sorted);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('api.failedToFetchModels'));
     } finally {
       setIsLoading(false);
     }
-  }, [provider]);
+  }, [provider, cacheKey]);
 
   useEffect(() => {
     setModels([]);
@@ -150,12 +162,12 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
   }, [loadModels]);
 
   const refresh = useCallback(() => {
-    if (!provider) return;
-    cache.delete(provider);
+    if (!provider || !cacheKey) return;
+    cache.delete(cacheKey);
     setModels([]);
     setError(null);
     void loadModels();
-  }, [provider, loadModels]);
+  }, [provider, cacheKey, loadModels]);
 
   return { models, isLoading, error, refresh };
 }

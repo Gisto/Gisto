@@ -676,6 +676,107 @@ describe('generateAiResponse', () => {
     fetchSpy.mockRestore();
   });
 
+  it('routes LiteLLM requests to the default local proxy without a key', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'litellm',
+      model: 'claude-sonnet',
+      temperature: 0.2,
+    };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        Response.json({ choices: [{ message: { content: 'LiteLLM response' } }] })
+      );
+
+    const result = await generateAiResponse({ prompt: 'hello', systemContext: 'Be concise.' });
+
+    expect(result).toBe('LiteLLM response');
+    expect(fetchSpy.mock.calls[0][0]).toBe('http://localhost:4000/v1/chat/completions');
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBeUndefined();
+    const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+    expect(callBody).toMatchObject({
+      model: 'claude-sonnet',
+      temperature: 0.2,
+      drop_params: true,
+      messages: [
+        { role: 'system', content: 'Be concise.' },
+        { role: 'user', content: 'hello' },
+      ],
+    });
+
+    fetchSpy.mockRestore();
+  });
+
+  it.each([
+    'https://llm.example.com',
+    'https://llm.example.com/',
+    'https://llm.example.com/v1',
+    ' https://llm.example.com/v1/ ',
+  ])('routes LiteLLM requests to a configured proxy URL (%s) with the virtual key', async (url) => {
+    mockSettings.ai = {
+      activeAiProvider: 'litellm',
+      litellmBaseUrl: url,
+      litellmApiKey: 'sk-litellm-virtual',
+      model: 'gpt-4.1-mini',
+      temperature: 0.2,
+    };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+
+    await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('ok');
+
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://llm.example.com/v1/chat/completions');
+    const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer sk-litellm-virtual');
+
+    fetchSpy.mockRestore();
+  });
+
+  it('surfaces LiteLLM proxy errors as AiApiError', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'litellm',
+      litellmApiKey: 'sk-wrong',
+      model: 'gpt-4.1-mini',
+      temperature: 0.2,
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json(
+        { error: { message: 'Authentication Error, Invalid proxy server token passed.' } },
+        { status: 401 }
+      )
+    );
+
+    const error = await generateAiResponse({ prompt: 'hello' }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(AiApiError);
+    expect(error).toMatchObject({
+      provider: 'litellm',
+      statusCode: 401,
+      message: 'Authentication Error, Invalid proxy server token passed.',
+    });
+  });
+
+  it('does not send drop_params to other OpenAI-compatible providers', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'openrouter',
+      openRouterApiKey: 'test-key',
+      model: 'test-model',
+      temperature: 0.7,
+    };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+
+    await generateAiResponse({ prompt: 'hello' });
+
+    const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+    expect(callBody).not.toHaveProperty('drop_params');
+
+    fetchSpy.mockRestore();
+  });
+
   it('does not require an API key for Ollama', async () => {
     mockSettings.ai = {
       activeAiProvider: 'ollama',
@@ -716,6 +817,11 @@ describe('isAiAvailable', () => {
 
   it('returns true for Ollama even without an API key', () => {
     mockSettings.ai = { activeAiProvider: 'ollama', ollamaMode: 'local' };
+    expect(isAiAvailable()).toBe(true);
+  });
+
+  it('returns true for LiteLLM even without a virtual key', () => {
+    mockSettings.ai = { activeAiProvider: 'litellm' };
     expect(isAiAvailable()).toBe(true);
   });
 });
@@ -765,6 +871,9 @@ describe('registry-driven routing', () => {
         expect(headers.Authorization).toBe(`Bearer ${apiKey}`);
       } else if (provider.protocol === 'ollama') {
         expect(String(url)).toBe('http://localhost:11434/v1/chat/completions');
+        expect(headers.Authorization).toBeUndefined();
+      } else if (provider.protocol === 'litellm') {
+        expect(String(url)).toBe('http://localhost:4000/v1/chat/completions');
         expect(headers.Authorization).toBeUndefined();
       } else {
         expect(String(url)).toBe(`${provider.baseUrl}/chat/completions`);
