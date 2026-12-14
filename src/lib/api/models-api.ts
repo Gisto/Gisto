@@ -16,6 +16,7 @@ type ModelInfo = {
 };
 
 type ModelListEntry = Record<string, unknown>;
+type ModelPredicate = (entry: ModelListEntry) => boolean;
 
 type RawModelList = { data?: ModelListEntry[]; models?: ModelListEntry[] };
 
@@ -57,6 +58,7 @@ async function fetchModelList(options: {
   provider: string;
   url: string;
   headers?: Record<string, string>;
+  includeEntry?: ModelPredicate;
   includeDetails?: boolean;
 }): Promise<ModelInfo[]> {
   const { provider, url, headers = {}, includeDetails = false } = options;
@@ -68,12 +70,20 @@ async function fetchModelList(options: {
   const data = (await res.json()) as RawModelList;
   const list = (data.data ?? data.models ?? []) as ModelListEntry[];
 
-  return mapModelList(list, includeDetails);
+  return mapModelList(
+    options.includeEntry ? list.filter(options.includeEntry) : list,
+    includeDetails
+  );
 }
 
 async function fetchOpenAiCompatibleModels(
   provider: string,
-  options: { includeDetails?: boolean; requireKey?: boolean; filter?: RegExp } = {}
+  options: {
+    includeDetails?: boolean;
+    requireKey?: boolean;
+    filter?: RegExp;
+    includeEntry?: ModelPredicate;
+  } = {}
 ): Promise<ModelInfo[]> {
   const config = AI_PROVIDERS[provider];
   if (!config) return [];
@@ -85,6 +95,7 @@ async function fetchOpenAiCompatibleModels(
     provider: config.label,
     url: `${config.baseUrl}/models`,
     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+    includeEntry: options.includeEntry,
     includeDetails: options.includeDetails,
   });
 
@@ -265,6 +276,13 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchOllamaModels();
     case 'requesty':
       return fetchRequestyModels();
+    case 'kunavo':
+      // The catalog mixes chat, image, video and audio IDs. Filter before mapping away the metadata.
+      return fetchOpenAiCompatibleModels('kunavo', {
+        requireKey: true,
+        includeEntry: (entry) =>
+          (entry?.kunavo as { endpoint?: string } | undefined)?.endpoint === 'chat',
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':

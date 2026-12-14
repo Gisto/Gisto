@@ -240,6 +240,7 @@ export const defaultSettings: SettingsType = {
     ollamaApiKey: '',
     uberllmApiKey: '',
     atlascloudApiKey: '',
+    kunavoApiKey: '',
     lunomiApiKey: '',
     morseApiKey: '',
     worldrouterApiKey: '',

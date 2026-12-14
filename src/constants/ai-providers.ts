@@ -181,6 +181,20 @@ const aiProviders = {
       { value: 'openai/gpt-5.4-mini', label: '💸 GPT-5.4 Mini' },
     ],
   },
+  kunavo: {
+    label: 'Kunavo',
+    description: 'Claude and GPT chat models (pay per use)',
+    icon: Cloud,
+    apiKeyUrl: 'https://kunavo.com/app/keys',
+    apiKeyField: 'kunavoApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.kunavo.com/v1',
+    modelOptions: [
+      { value: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' },
+      { value: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+      { value: 'gpt-5-5', label: 'GPT-5.5' },
+    ],
+  },
   lunomi: {
     label: 'Lunomi',
     description: 'DeepSeek and Qwen chat models',

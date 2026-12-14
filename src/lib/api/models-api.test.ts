@@ -387,6 +387,45 @@ describe('fetchAtlasCloudModels', () => {
   });
 });
 
+describe('Kunavo chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('waits for a dedicated key even when OpenAI is configured', async () => {
+    mockSettings.ai = { kunavoApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
+
+    await expect(fetchModels('kunavo')).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('keeps only explicit chat entries and preserves exact model IDs', async () => {
+    mockSettings.ai = { kunavoApiKey: 'fixture', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [
+          { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', kunavo: { endpoint: 'chat' } },
+          { id: 'suno-v5', kunavo: { endpoint: 'audio_music' } },
+          { id: 'veo-3', kunavo: { endpoint: 'video' } },
+          { id: 'image-model', kunavo: { endpoint: 'image' } },
+          { id: 'edit-model', kunavo: { endpoint: 'image_edit' } },
+          { id: 'unclassified' },
+          { id: 'gpt-5-5', kunavo: { endpoint: 'chat' } },
+        ],
+      })
+    );
+
+    await expect(fetchModels('kunavo')).resolves.toEqual([
+      { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6' },
+      { id: 'gpt-5-5', name: 'gpt-5-5' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.kunavo.com/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();
