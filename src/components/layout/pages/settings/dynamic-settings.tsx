@@ -1,4 +1,4 @@
-import { Sun, Moon, LaptopMinimal, RefreshCw, Info, Check } from 'lucide-react';
+import { Sun, Moon, LaptopMinimal, RefreshCw, Info, Check, ExternalLink } from 'lucide-react';
 import { ReactNode } from 'react';
 
 import { AiProviderSelect } from './ai-provider-select';
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
 import { Switch } from '@/components/ui/switch.tsx';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx';
 import {
   AI_PROVIDERS,
   getActiveAiApiKeyProvider,
@@ -195,6 +196,34 @@ const SpecialSelect = ({
     </div>
   );
 };
+
+function ApiKeyLink({ provider, url }: { provider: string; url: string }) {
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    return null;
+  }
+  if (target.protocol !== 'https:' || target.username || target.password) return null;
+
+  const help = t('pages.settings.getApiKey', { provider, url });
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <a
+          href={target.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={help}
+          className="inline-flex rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ExternalLink className="size-3.5" aria-hidden="true" />
+        </a>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-2xs break-words">{help}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 function ModelSelect({
   value,
@@ -911,26 +940,16 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
 
             return (
               <div key={key} className="mb-3">
-                <label className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
-                  {t('pages.settings.apiKey')}
-                  {provider === 'ollama' && (
+                <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
+                  <label htmlFor={fullPath}>{t('pages.settings.apiKey')}</label>
+                  {provider === 'ollama' ? (
                     <span className="text-[11px] text-muted-foreground">(optional)</span>
+                  ) : (
+                    <ApiKeyLink provider={providerData.label} url={providerData.apiKeyUrl} />
                   )}
-                  {providerData.apiKeyUrl && provider !== 'ollama' && (
-                    <SimpleTooltip
-                      className="max-w-2xs"
-                      content={
-                        <div className="text-popover-foreground">
-                          {t('pages.settings.getApiKey', {
-                            provider: providerData.label,
-                            url: providerData.apiKeyUrl,
-                          })}
-                        </div>
-                      }
-                    />
-                  )}
-                </label>
+                </div>
                 <InputPassword
+                  id={fullPath}
                   value={value}
                   onChange={(e) => onChange(fullPath, e.target.value)}
                   placeholder={t('pages.settings.apiKeyPlaceholder')}

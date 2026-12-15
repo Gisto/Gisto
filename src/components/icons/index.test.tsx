@@ -12,6 +12,7 @@ import {
   MorseIcon,
   WorldRouterIcon,
   AtlaraIcon,
+  StraitlyIcon,
   RequestyIcon,
   GitHubIcon,
   GitLabIcon,
@@ -70,6 +71,11 @@ describe('Icons', () => {
 
   it('renders AtlaraIcon', () => {
     const { asFragment } = render(<AtlaraIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders StraitlyIcon', () => {
+    const { asFragment } = render(<StraitlyIcon />);
     expect(asFragment()).toBeDefined();
   });
 
