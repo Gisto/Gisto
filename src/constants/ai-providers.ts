@@ -12,6 +12,7 @@ import {
   MorseIcon,
   WorldRouterIcon,
   AtlaraIcon,
+  StraitlyIcon,
   RequestyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
@@ -190,7 +191,10 @@ const aiProviders = {
     baseUrl: 'https://api.lunomi.io/v1',
     modelOptions: [
       { value: 'deepseek-v4.1-flash-uncensored', label: 'deepseek-v4.1-flash-uncensored' },
-      { value: 'deepseek-v4.1-flash-uncensored-nothink', label: 'deepseek-v4.1-flash-uncensored-nothink' },
+      {
+        value: 'deepseek-v4.1-flash-uncensored-nothink',
+        label: 'deepseek-v4.1-flash-uncensored-nothink',
+      },
       { value: 'qwen4-35b-a3b-uncensored', label: 'qwen4-35b-a3b-uncensored' },
       { value: 'qwen4-35b-a3b-uncensored-nothink', label: 'qwen4-35b-a3b-uncensored-nothink' },
     ],
@@ -246,6 +250,23 @@ const aiProviders = {
       { value: 'claude-haiku-5.5', label: '🏃‍♂️ Claude Haiku 5.5' },
       { value: 'sonnet-5.5', label: '🔥 Claude Sonnet 5.5' },
       { value: 'gpt-sol-6.2', label: '🔥 GPT Sol 6.2' },
+    ],
+  },
+  straitly: {
+    label: 'Straitly',
+    description: 'One OpenAI-compatible key for Claude, GPT, Gemini, DeepSeek & more',
+    icon: StraitlyIcon,
+    apiKeyUrl: 'https://straitly.ai/app/keys',
+    apiKeyField: 'straitlyApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.straitly.ai/v1',
+    modelOptions: [
+      { value: 'deepseek/deepseek-v4-1-flash-1017', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'qwen/qwen3.8-flash', label: '💸 Qwen 3.8 Flash' },
+      { value: 'z-ai/glm-5.3', label: '🔥 GLM 5.3' },
+      { value: 'claude-haiku-5-5', label: '🏃‍♂️ Claude Haiku 5.5' },
+      { value: 'claude-sonnet-5-5', label: '🔥 Claude Sonnet 5.5' },
+      { value: 'gpt-6.1-sol', label: '🔥 GPT-6.1 Sol' },
     ],
   },
   requesty: {
