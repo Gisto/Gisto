@@ -169,7 +169,7 @@ const aiProviders = {
     label: 'Atlas Cloud',
     description: 'Multiple Models',
     icon: AtlasCloudIcon,
-    apiKeyUrl: 'https://console.atlascloud.ai/api-keys',
+    apiKeyUrl: 'https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=Gisto',
     apiKeyField: 'atlascloudApiKey',
     protocol: 'openai',
     baseUrl: 'https://api.atlascloud.ai/v1',
