@@ -2,6 +2,17 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🚀 Features
+
+- *(ai)* Add Straitly provider
+・ by hsyed02
+([60986bf](https://github.com/gisto/gisto/commit/60986bf61d054c883124a1fa9cdd609d993ab9f4))
+
+
 ## v2.20.7
 
 Released on: Dec 12, 2026
