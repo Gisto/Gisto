@@ -12,6 +12,11 @@ All significant updates and improvements
 ・ by hsyed02
 ([60986bf](https://github.com/gisto/gisto/commit/60986bf61d054c883124a1fa9cdd609d993ab9f4))
 
+- *(ai)* Add Kunavo chat discovery for the snippet assistant
+・ by cooldk
+([@cooldk](https://github.com/cooldk))
+([43105f8](https://github.com/gisto/gisto/commit/43105f8f5fd1582403bada4867d7a3e1d5c0dbf3))
+
 
 ### 🐛 Bug Fixes
 
