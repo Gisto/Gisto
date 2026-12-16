@@ -272,6 +272,38 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('routes bf16.ai requests to its OpenAI-compatible endpoint with its own key', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'bf16',
+      bf16ApiKey: 'fixture',
+      openaiApiKey: 'other-key',
+      model: 'deepseek/deepseek-v4.1-flash-uncensored',
+      temperature: 0.2,
+    };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'bf16 response' } }] }));
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('bf16 response');
+      const [url, init] = request.mock.calls[0];
+      expect(url).toBe('https://api.bf16.ai/v1/chat/completions');
+      expect(init?.method).toBe('POST');
+      expect(init?.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer fixture',
+      });
+      expect(JSON.parse(String(init?.body)).model).toBe('deepseek/deepseek-v4.1-flash-uncensored');
+    } finally {
+      request.mockRestore();
+    }
+  });
+
+  it('throws AiApiError when no bf16.ai API key is configured', async () => {
+    mockSettings.ai = { activeAiProvider: 'bf16', bf16ApiKey: '', openaiApiKey: 'other-key' };
+
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+  });
+
   it('routes Requesty requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'requesty',
