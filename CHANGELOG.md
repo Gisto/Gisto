@@ -2,9 +2,9 @@
 
 All significant updates and improvements
 
-## Upcoming version
+## v2.20.9
 
-[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+Released on: Dec 16, 2026
 
 ### 🚀 Features
 
