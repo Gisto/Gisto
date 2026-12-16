@@ -6,6 +6,14 @@ All significant updates and improvements
 
 [Release candidate build](https://main-branch-gisto-app.netlify.app/)
 
+### 🚀 Features
+
+- *(ai)* Add bf16.ai provider
+・ by BF16 Team
+([@FiendSaws](https://github.com/FiendSaws))
+([7949f7d](https://github.com/gisto/gisto/commit/7949f7d446da05da94f863e027ae974a0628d6b5))
+
+
 ### 📚 Documentation
 
 - Add UTM parameters to Atlas Cloud links
