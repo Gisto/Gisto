@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 📚 Documentation
+
+- Add UTM parameters to Atlas Cloud links
+・ by binyangzhu000-sudo
+([@binyangzhu000-sudo](https://github.com/binyangzhu000-sudo))
+([6dbc0a7](https://github.com/gisto/gisto/commit/6dbc0a7e9ec691e27faa93f1cd44dc0843a069b7))
+
+
 ## v2.20.8
 
 Released on: Dec 15, 2026
