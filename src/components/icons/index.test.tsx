@@ -13,6 +13,7 @@ import {
   WorldRouterIcon,
   AtlaraIcon,
   StraitlyIcon,
+  Bf16Icon,
   RequestyIcon,
   GitHubIcon,
   GitLabIcon,
@@ -76,6 +77,11 @@ describe('Icons', () => {
 
   it('renders StraitlyIcon', () => {
     const { asFragment } = render(<StraitlyIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders Bf16Icon', () => {
+    const { asFragment } = render(<Bf16Icon />);
     expect(asFragment()).toBeDefined();
   });
 

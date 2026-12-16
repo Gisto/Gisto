@@ -2,6 +2,26 @@
 
 All significant updates and improvements
 
+## v2.20.9
+
+Released on: Dec 16, 2026
+
+### 🚀 Features
+
+- *(ai)* Add bf16.ai provider
+・ by BF16 Team
+([@FiendSaws](https://github.com/FiendSaws))
+([7949f7d](https://github.com/gisto/gisto/commit/7949f7d446da05da94f863e027ae974a0628d6b5))
+
+
+### 📚 Documentation
+
+- Add UTM parameters to Atlas Cloud links
+・ by binyangzhu000-sudo
+([@binyangzhu000-sudo](https://github.com/binyangzhu000-sudo))
+([6dbc0a7](https://github.com/gisto/gisto/commit/6dbc0a7e9ec691e27faa93f1cd44dc0843a069b7))
+
+
 ## v2.20.8
 
 Released on: Dec 15, 2026

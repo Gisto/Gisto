@@ -13,6 +13,7 @@ import {
   WorldRouterIcon,
   AtlaraIcon,
   StraitlyIcon,
+  Bf16Icon,
   RequestyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
@@ -169,7 +170,7 @@ const aiProviders = {
     label: 'Atlas Cloud',
     description: 'Multiple Models',
     icon: AtlasCloudIcon,
-    apiKeyUrl: 'https://console.atlascloud.ai/api-keys',
+    apiKeyUrl: 'https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=Gisto',
     apiKeyField: 'atlascloudApiKey',
     protocol: 'openai',
     baseUrl: 'https://api.atlascloud.ai/v1',
@@ -281,6 +282,24 @@ const aiProviders = {
       { value: 'claude-haiku-5-5', label: '🏃‍♂️ Claude Haiku 5.5' },
       { value: 'claude-sonnet-5-5', label: '🔥 Claude Sonnet 5.5' },
       { value: 'gpt-6.1-sol', label: '🔥 GPT-6.1 Sol' },
+    ],
+  },
+  bf16: {
+    label: 'bf16.ai',
+    description: 'Open-weight chat models & smart router (1M context)',
+    icon: Bf16Icon,
+    apiKeyUrl: 'https://bf16.ai/dashboard/keys',
+    apiKeyField: 'bf16ApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.bf16.ai/v1',
+    modelOptions: [
+      { value: 'bf16/auto', label: 'Smart Router (Balanced)' },
+      { value: 'bf16/auto:coding', label: 'Smart Router (Coding)' },
+      { value: 'deepseek/deepseek-v4.1-flash-uncensored', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'qwen/qwen4-35b-a3b-uncensored', label: '💸 Qwen4 35B-A3B' },
+      { value: 'zai-org/glm-5.3-flash-uncensored', label: '💸 GLM-5.3 Flash' },
+      { value: 'zai-org/glm-5.3-uncensored', label: '🔥 GLM-5.3 Flagship' },
+      { value: 'moonshotai/kimi-k3.1-pro-uncensored', label: '🔥 Kimi K3.1 Pro' },
     ],
   },
   requesty: {

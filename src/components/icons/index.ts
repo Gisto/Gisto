@@ -10,6 +10,7 @@ export { MorseIcon } from './morse-icon';
 export { WorldRouterIcon } from './worldrouter-icon';
 export { AtlaraIcon } from './atlara-icon';
 export { StraitlyIcon } from './straitly-icon';
+export { Bf16Icon } from './bf16-icon';
 export { RequestyIcon } from './requesty-icon';
 export { GitHubIcon } from './github-icon';
 export { GitLabIcon } from './gitlab-icon';

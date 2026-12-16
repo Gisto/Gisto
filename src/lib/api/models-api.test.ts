@@ -441,9 +441,11 @@ describe('Lunomi chat discovery', () => {
   it('preserves direct-answer IDs and omits embedding models', async () => {
     mockSettings.ai = { lunomiApiKey: 'fixture' };
     const id = 'qwen4-35b-a3b-uncensored-nothink';
-    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      Response.json({ data: [{ id }, { id: 'eg2-web3-v2' }, { id: 'pplx-web3-v2' }] })
-    );
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        Response.json({ data: [{ id }, { id: 'eg2-web3-v2' }, { id: 'pplx-web3-v2' }] })
+      );
     await expect(fetchModels('lunomi')).resolves.toEqual([{ id, name: id }]);
     expect(request.mock.calls[0][0]).toBe('https://api.lunomi.io/v1/models');
     expect(request.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer fixture' });
@@ -533,6 +535,54 @@ describe('fetchWorldRouterModels', () => {
 
     await expect(fetchWorldRouterModels()).resolves.toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('bf16.ai model discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('lists public models without a key even when another provider key is configured', async () => {
+    mockSettings.ai = { bf16ApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [
+          { id: 'bf16/auto:coding', name: 'Smart Router (Highest tool & code adherence)' },
+          {
+            id: 'deepseek/deepseek-v4.1-flash-uncensored',
+            name: 'DeepSeek V4.1 Flash 1214 (Uncensored)',
+          },
+          { id: 'qwen/qwen4-35b-a3b-uncensored' },
+        ],
+      })
+    );
+
+    await expect(fetchModels('bf16')).resolves.toEqual([
+      { id: 'bf16/auto:coding', name: 'Smart Router (Highest tool & code adherence)' },
+      {
+        id: 'deepseek/deepseek-v4.1-flash-uncensored',
+        name: 'DeepSeek V4.1 Flash 1214 (Uncensored)',
+      },
+      { id: 'qwen/qwen4-35b-a3b-uncensored', name: 'qwen/qwen4-35b-a3b-uncensored' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.bf16.ai/v1/models', { headers: {} });
+  });
+
+  it('sends only the bf16.ai bearer token when configured', async () => {
+    mockSettings.ai = { bf16ApiKey: 'fixture', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [{ id: 'bf16/auto', name: 'Smart Router (Balanced verification index & latency)' }],
+      })
+    );
+
+    await expect(fetchModels('bf16')).resolves.toEqual([
+      { id: 'bf16/auto', name: 'Smart Router (Balanced verification index & latency)' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.bf16.ai/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
   });
 });
 
