@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## v2.20.10
+
+Released on: Dec 17, 2026
+
+### 🚀 Features
+
+- *(ai)* Add Hopscotch provider
+・ by Rob Palumbo
+([@robpalumbowow](https://github.com/robpalumbowow))
+([bd9735f](https://github.com/gisto/gisto/commit/bd9735f9a1ddeb6e938385e31820e2b474cc7447))
+
+
 ## v2.20.9
 
 Released on: Dec 16, 2026
