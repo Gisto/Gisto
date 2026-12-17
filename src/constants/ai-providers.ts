@@ -14,6 +14,7 @@ import {
   AtlaraIcon,
   StraitlyIcon,
   Bf16Icon,
+  HopscotchIcon,
   RequestyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
@@ -300,6 +301,21 @@ const aiProviders = {
       { value: 'zai-org/glm-5.3-flash-uncensored', label: '💸 GLM-5.3 Flash' },
       { value: 'zai-org/glm-5.3-uncensored', label: '🔥 GLM-5.3 Flagship' },
       { value: 'moonshotai/kimi-k3.1-pro-uncensored', label: '🔥 Kimi K3.1 Pro' },
+    ],
+  },
+  hopscotch: {
+    label: 'Hopscotch',
+    description: 'OpenAI-compatible LLM router with 500+ models at provider rate-card prices',
+    icon: HopscotchIcon,
+    apiKeyUrl: 'https://hopscotchlabs.ai/keys',
+    apiKeyField: 'hopscotchApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.hopscotchlabs.ai/v1',
+    modelOptions: [
+      { value: 'z-ai/glm-5.3', label: 'GLM 5.3' },
+      { value: 'google-aistudio/gemini-4-neon', label: 'Gemini 4 Neon' },
+      { value: 'openai-main/gpt-5.4-mini', label: 'GPT-5.4 Mini' },
+      { value: 'anthropic/claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5' },
     ],
   },
   requesty: {
