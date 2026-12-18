@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🐛 Bug Fixes
+
+- *(ai)* Point the Hopscotch key link at the Keys page
+・ by Rob Palumbo
+([@robpalumbowow](https://github.com/robpalumbowow))
+([7d624c5](https://github.com/gisto/gisto/commit/7d624c574ef405e1f047d85e9b05f2fe7317768e))
+
+
 ## v2.20.10
 
 Released on: Dec 17, 2026
