@@ -307,7 +307,7 @@ const aiProviders = {
     label: 'Hopscotch',
     description: 'OpenAI-compatible LLM router with 500+ models at provider rate-card prices',
     icon: HopscotchIcon,
-    apiKeyUrl: 'https://hopscotchlabs.ai/keys',
+    apiKeyUrl: 'https://platform.hopscotchlabs.ai/keys',
     apiKeyField: 'hopscotchApiKey',
     protocol: 'openai',
     baseUrl: 'https://api.hopscotchlabs.ai/v1',
