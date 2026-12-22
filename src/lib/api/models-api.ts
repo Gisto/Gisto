@@ -283,6 +283,15 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
         includeEntry: (entry) =>
           (entry?.kunavo as { endpoint?: string } | undefined)?.endpoint === 'chat',
       });
+    case 'hopscotch':
+      // The catalog also lists embedding, image, video and audio models. Keep chat models only.
+      return fetchOpenAiCompatibleModels('hopscotch', {
+        requireKey: true,
+        includeEntry: (entry) =>
+          (
+            entry?.uniblock as { endpoint_families?: string[] } | undefined
+          )?.endpoint_families?.includes('chat_completions') === true,
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':
