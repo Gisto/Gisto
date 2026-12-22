@@ -315,7 +315,7 @@ const aiProviders = {
       { value: 'z-ai/glm-5.3', label: 'GLM 5.3' },
       { value: 'google-aistudio/gemini-4-neon', label: 'Gemini 4 Neon' },
       { value: 'openai-main/gpt-5.4-mini', label: 'GPT-5.4 Mini' },
-      { value: 'anthropic/claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5' },
+      { value: 'z-ai/glm-5.3-flash', label: 'GLM 5.3 Flash' },
     ],
   },
   requesty: {
