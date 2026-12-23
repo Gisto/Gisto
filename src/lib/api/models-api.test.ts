@@ -314,7 +314,7 @@ describe('fetchUberLLMModels', () => {
     vi.restoreAllMocks();
   });
 
-  it('fetches and maps models from the UberLLM endpoint', async () => {
+  it('fetches and maps models from the MartLLM endpoint', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -331,7 +331,7 @@ describe('fetchUberLLMModels', () => {
       { id: 'deepseek/deepseek-v4.1-flash', name: 'deepseek/deepseek-v4.1-flash' },
       { id: 'anthropic/claude-sonnet-4.6', name: 'Claude Sonnet 4.6' },
     ]);
-    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.uberllm.dev/v1/models');
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.martllm.com/v1/models');
     expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer test-key' });
   });
 

@@ -360,7 +360,7 @@ describe('generateAiResponse', () => {
     fetchSpy.mockRestore();
   });
 
-  it('routes UberLLM requests to its OpenAI-compatible endpoint', async () => {
+  it('routes MartLLM requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'uberllm',
       uberllmApiKey: 'test-key',
@@ -368,7 +368,7 @@ describe('generateAiResponse', () => {
       temperature: 0.2,
     };
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ choices: [{ message: { content: 'UberLLM response' } }] }), {
+      new Response(JSON.stringify({ choices: [{ message: { content: 'MartLLM response' } }] }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       })
@@ -376,8 +376,8 @@ describe('generateAiResponse', () => {
 
     const result = await generateAiResponse({ prompt: 'hello' });
 
-    expect(result).toBe('UberLLM response');
-    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.uberllm.dev/v1/chat/completions');
+    expect(result).toBe('MartLLM response');
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.martllm.com/v1/chat/completions');
     const headers = fetchSpy.mock.calls[0][1]?.headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer test-key');
     const callBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
@@ -386,7 +386,7 @@ describe('generateAiResponse', () => {
     fetchSpy.mockRestore();
   });
 
-  it('throws AiApiError when no UberLLM API key is configured', async () => {
+  it('throws AiApiError when no MartLLM API key is configured', async () => {
     mockSettings.ai = { activeAiProvider: 'uberllm', uberllmApiKey: '' };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
