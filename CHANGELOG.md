@@ -6,6 +6,14 @@ All significant updates and improvements
 
 [Release candidate build](https://main-branch-gisto-app.netlify.app/)
 
+### 🚀 Features
+
+- *(ai)* Add Hopscotch chat discovery for the snippet assistant
+・ by Rob Palumbo
+([@robpalumbowow](https://github.com/robpalumbowow))
+([0e8f199](https://github.com/gisto/gisto/commit/0e8f199107a5d16c90bec2d40451a80d258895d2))
+
+
 ### 🐛 Bug Fixes
 
 - *(ai)* Rename UberLLM to MartLLM and point it at api.martllm.com
