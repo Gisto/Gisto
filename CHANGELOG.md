@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🐛 Bug Fixes
+
+- *(ai)* Rename UberLLM to MartLLM and point it at api.martllm.com
+・ by PSA-Team-source
+([@al-global-tech](https://github.com/al-global-tech))
+([99b1c96](https://github.com/gisto/gisto/commit/99b1c96db9f90ac290675bb88f89a16914f21ced))
+
+
 ## v2.20.11
 
 Released on: Dec 18, 2026
