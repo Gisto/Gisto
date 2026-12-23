@@ -314,7 +314,7 @@ describe('fetchUberLLMModels', () => {
     vi.restoreAllMocks();
   });
 
-  it('fetches and maps models from the UberLLM endpoint', async () => {
+  it('fetches and maps models from the MartLLM endpoint', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -331,7 +331,7 @@ describe('fetchUberLLMModels', () => {
       { id: 'deepseek/deepseek-v4.1-flash', name: 'deepseek/deepseek-v4.1-flash' },
       { id: 'anthropic/claude-sonnet-4.6', name: 'Claude Sonnet 4.6' },
     ]);
-    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.uberllm.dev/v1/models');
+    expect(fetchSpy.mock.calls[0][0]).toBe('https://api.martllm.com/v1/models');
     expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer test-key' });
   });
 
@@ -421,6 +421,47 @@ describe('Kunavo chat discovery', () => {
       { id: 'gpt-5-5', name: 'gpt-5-5' },
     ]);
     expect(request).toHaveBeenCalledWith('https://api.kunavo.com/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
+  });
+});
+
+describe('Hopscotch chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('waits for a dedicated key even when OpenAI is configured', async () => {
+    mockSettings.ai = { hopscotchApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
+
+    await expect(fetchModels('hopscotch')).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('keeps only chat completion entries and preserves exact model IDs', async () => {
+    mockSettings.ai = { hopscotchApiKey: 'fixture', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [
+          { id: 'z-ai/glm-5.3', uniblock: { endpoint_families: ['chat_completions'] } },
+          { id: 'cohere/embed-english-v3.0', uniblock: { endpoint_families: ['embeddings'] } },
+          { id: 'image-model', uniblock: { endpoint_families: ['image_generations'] } },
+          { id: 'responses-only', uniblock: { endpoint_families: ['responses'] } },
+          { id: 'unclassified' },
+          {
+            id: 'openai-main/gpt-5.4-mini',
+            uniblock: { endpoint_families: ['chat_completions', 'responses'] },
+          },
+        ],
+      })
+    );
+
+    await expect(fetchModels('hopscotch')).resolves.toEqual([
+      { id: 'z-ai/glm-5.3', name: 'z-ai/glm-5.3' },
+      { id: 'openai-main/gpt-5.4-mini', name: 'openai-main/gpt-5.4-mini' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.hopscotchlabs.ai/v1/models', {
       headers: { Authorization: 'Bearer fixture' },
     });
   });

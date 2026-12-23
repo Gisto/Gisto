@@ -2,6 +2,26 @@
 
 All significant updates and improvements
 
+## v2.20.12
+
+Released on: Dec 23, 2026
+
+### 🚀 Features
+
+- *(ai)* Add Hopscotch chat discovery for the snippet assistant
+・ by Rob Palumbo
+([@robpalumbowow](https://github.com/robpalumbowow))
+([0e8f199](https://github.com/gisto/gisto/commit/0e8f199107a5d16c90bec2d40451a80d258895d2))
+
+
+### 🐛 Bug Fixes
+
+- *(ai)* Rename UberLLM to MartLLM and point it at api.martllm.com
+・ by PSA-Team-source
+([@al-global-tech](https://github.com/al-global-tech))
+([99b1c96](https://github.com/gisto/gisto/commit/99b1c96db9f90ac290675bb88f89a16914f21ced))
+
+
 ## v2.20.11
 
 Released on: Dec 18, 2026
