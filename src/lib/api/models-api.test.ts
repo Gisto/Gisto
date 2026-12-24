@@ -467,6 +467,43 @@ describe('Hopscotch chat discovery', () => {
   });
 });
 
+describe('AIGROW chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('lists text models without a key and leaves out the ones Gisto cannot use', async () => {
+    mockSettings.ai = { aigrowApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [
+          {
+            id: 'claude-sonnet-5.5',
+            name: 'Claude Sonnet 5.5',
+            architecture: { output_modalities: ['text'] },
+          },
+          {
+            id: 'claude-opus-5.6',
+            name: 'Claude Opus 5.6',
+            architecture: { output_modalities: ['text'] },
+          },
+          {
+            id: 'gpt-image-2.6-flare',
+            name: 'GPT Image 2.6 Flare',
+            architecture: { output_modalities: ['image'] },
+          },
+          { id: 'unclassified' },
+        ],
+      })
+    );
+
+    await expect(fetchModels('aigrow')).resolves.toEqual([
+      { id: 'claude-sonnet-5.5', name: 'Claude Sonnet 5.5' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://aigrow.gg/v1/models', { headers: {} });
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();

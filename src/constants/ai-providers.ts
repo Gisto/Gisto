@@ -15,6 +15,7 @@ import {
   StraitlyIcon,
   Bf16Icon,
   HopscotchIcon,
+  AigrowIcon,
   RequestyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
@@ -316,6 +317,23 @@ const aiProviders = {
       { value: 'google-aistudio/gemini-4-neon', label: 'Gemini 4 Neon' },
       { value: 'openai-main/gpt-5.4-mini', label: 'GPT-5.4 Mini' },
       { value: 'z-ai/glm-5.3-flash', label: 'GLM 5.3 Flash' },
+    ],
+  },
+  aigrow: {
+    label: 'AIGROW',
+    description: 'Claude, GPT, Gemini & Grok on one prepaid key',
+    icon: AigrowIcon,
+    apiKeyUrl: 'https://aigrow.gg/dashboard',
+    apiKeyField: 'aigrowApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://aigrow.gg/v1',
+    modelOptions: [
+      { value: 'claude-haiku-5.5', label: '🏃‍♂️ Claude Haiku 5.5' },
+      { value: 'claude-sonnet-5.5', label: '🔥 Claude Sonnet 5.5' },
+      { value: 'claude-opus-5.5', label: '🧠 Claude Opus 5.5' },
+      { value: 'gpt-6.1-sol', label: '🔥 GPT-6.1 Sol' },
+      { value: 'gemini-3.8-flash', label: '🏃‍♂️ Gemini 3.8 Flash' },
+      { value: 'grok-4.7', label: '🔥 Grok 4.7' },
     ],
   },
   requesty: {
