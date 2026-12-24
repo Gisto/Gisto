@@ -1,0 +1,16 @@
+export const AigrowIcon = ({ className }: { className?: string }) => (
+  <svg
+    role="img"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+  >
+    <title>AIGROW</title>
+    <path
+      fillRule="evenodd"
+      transform="translate(1.36 21.6) scale(0.03)"
+      d="M5 0 272 -686H436L704 0H563L508 -146H194L139 0ZM235 -256H466L397 -442Q393 -452 387.5 -467.5Q382 -483 376 -501.5Q370 -520 364 -539Q358 -558 353 -573H348Q342 -553 333.5 -527Q325 -501 317 -478Q309 -455 304 -442Z"
+    />
+  </svg>
+);

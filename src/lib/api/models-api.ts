@@ -292,6 +292,16 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
             entry?.uniblock as { endpoint_families?: string[] } | undefined
           )?.endpoint_families?.includes('chat_completions') === true,
       });
+    case 'aigrow':
+      // The model list is public and also has image models. Keep the ones that answer with text.
+      // Claude Opus 5.6 and Sonnet 5.6 refuse the temperature that Gisto sends with every request.
+      return fetchOpenAiCompatibleModels('aigrow', {
+        filter: /^claude-(?:opus|sonnet)-5\.6$/,
+        includeEntry: (entry) =>
+          (
+            entry?.architecture as { output_modalities?: string[] } | undefined
+          )?.output_modalities?.includes('text') === true,
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':

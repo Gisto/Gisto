@@ -14,6 +14,7 @@ import {
   AtlaraIcon,
   StraitlyIcon,
   HopscotchIcon,
+  AigrowIcon,
   Bf16Icon,
   RequestyIcon,
   GitHubIcon,
@@ -88,6 +89,11 @@ describe('Icons', () => {
 
   it('renders HopscotchIcon', () => {
     const { asFragment } = render(<HopscotchIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders AigrowIcon', () => {
+    const { asFragment } = render(<AigrowIcon />);
     expect(asFragment()).toBeDefined();
   });
 
