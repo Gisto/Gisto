@@ -17,6 +17,7 @@ import {
   Bf16Icon,
   RequestyIcon,
   TrustedRouterIcon,
+  FlatkeyIcon,
   GitHubIcon,
   GitLabIcon,
 } from '.';
@@ -99,6 +100,11 @@ describe('Icons', () => {
 
   it('renders TrustedRouterIcon', () => {
     const { asFragment } = render(<TrustedRouterIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders FlatkeyIcon', () => {
+    const { asFragment } = render(<FlatkeyIcon />);
     expect(asFragment()).toBeDefined();
   });
 

@@ -300,6 +300,12 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
+    case 'flatkey':
+      // The list also has image, video and audio models; each entry names its type.
+      return fetchOpenAiCompatibleModels('flatkey', {
+        requireKey: true,
+        includeEntry: (entry) => !['image', 'video', 'audio'].includes(String(entry?.type)),
+      });
     case 'worldrouter':
       return fetchWorldRouterModels();
     default:

@@ -544,6 +544,43 @@ describe('Lunomi chat discovery', () => {
   });
 });
 
+describe('Flatkey chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('waits for a Flatkey key even when OpenAI is configured', async () => {
+    mockSettings.ai = { flatkeyApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
+
+    await expect(fetchModels('flatkey')).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('leaves out image, video and audio models', async () => {
+    mockSettings.ai = { flatkeyApiKey: 'fixture', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [
+          { id: 'deepseek-v4-1-flash-1214', type: 'text' },
+          { id: 'seedream-5-0', type: 'image' },
+          { id: 'seedance-2.0-mini', type: 'video' },
+          { id: 'sonilo-video-to-music', type: 'audio' },
+          { id: 'glm-5.3', type: 'text' },
+        ],
+      })
+    );
+
+    await expect(fetchModels('flatkey')).resolves.toEqual([
+      { id: 'deepseek-v4-1-flash-1214', name: 'deepseek-v4-1-flash-1214' },
+      { id: 'glm-5.3', name: 'glm-5.3' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://router.flatkey.ai/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
+  });
+});
+
 describe('fetchMorseModels', () => {
   beforeEach(() => {
     mockSettings.ai = { morseApiKey: 'test-key' };

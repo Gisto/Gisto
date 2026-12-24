@@ -17,6 +17,7 @@ import {
   HopscotchIcon,
   RequestyIcon,
   TrustedRouterIcon,
+  FlatkeyIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -354,6 +355,22 @@ const aiProviders = {
       { value: 'meta/muse-spark-1.3', label: 'Muse Spark 1.3' },
       { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
       { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
+    ],
+  },
+  flatkey: {
+    label: 'Flatkey',
+    description: 'DeepSeek, Qwen, GLM, Kimi, Gemini & more with one key',
+    icon: FlatkeyIcon,
+    apiKeyUrl:
+      'https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=gisto&utm_medium=app&utm_campaign=own_gisto',
+    apiKeyField: 'flatkeyApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://router.flatkey.ai/v1',
+    modelOptions: [
+      { value: 'deepseek-v4-1-flash-1214', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'qwen3.8-flash', label: '💸 Qwen 3.8 Flash' },
+      { value: 'glm-5.3', label: '🔥 GLM 5.3' },
+      { value: 'qwen3.8-max', label: '🔥 Qwen 3.8 Max' },
     ],
   },
 } satisfies Record<string, AiProvider>;

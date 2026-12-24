@@ -14,6 +14,7 @@ export { HopscotchIcon } from './hopscotch-icon';
 export { Bf16Icon } from './bf16-icon';
 export { RequestyIcon } from './requesty-icon';
 export { TrustedRouterIcon } from './trustedrouter-icon';
+export { FlatkeyIcon } from './flatkey-icon';
 export { GitHubIcon } from './github-icon';
 export { GitLabIcon } from './gitlab-icon';
 export { SnippetBinIcon } from './snippet-bin-icon';
