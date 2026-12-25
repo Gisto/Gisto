@@ -467,6 +467,57 @@ describe('Hopscotch chat discovery', () => {
   });
 });
 
+describe('TrustedRouter chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reads the public list without a key and never sends another provider key', async () => {
+    mockSettings.ai = { trustedrouterApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ object: 'list', data: [] }));
+
+    await expect(fetchModels('trustedrouter')).resolves.toEqual([]);
+    expect(request).toHaveBeenCalledWith('https://api.trustedrouter.com/v1/models', {
+      headers: {},
+    });
+  });
+
+  it('keeps only chat entries and preserves exact model IDs', async () => {
+    mockSettings.ai = { trustedrouterApiKey: 'fixture' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        object: 'list',
+        data: [
+          {
+            id: 'deepseek/deepseek-v4-flash',
+            name: 'DeepSeek: DeepSeek V4 Flash 0423',
+            context_length: 1048576,
+            pricing: { prompt: '0.00000009495', completion: '0.0000001899' },
+            trustedrouter: { supports_chat: true, supports_embeddings: false },
+          },
+          {
+            id: 'mistralai/mistral-embed',
+            name: 'mistral-embed-2312',
+            trustedrouter: { supports_chat: false, supports_embeddings: true },
+          },
+          { id: 'unclassified' },
+          { id: 'z-ai/glm-5.4', name: 'Z.ai: GLM 5.4', trustedrouter: { supports_chat: true } },
+        ],
+      })
+    );
+
+    await expect(fetchModels('trustedrouter')).resolves.toEqual([
+      { id: 'deepseek/deepseek-v4-flash', name: 'DeepSeek: DeepSeek V4 Flash 0423' },
+      { id: 'z-ai/glm-5.4', name: 'Z.ai: GLM 5.4' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.trustedrouter.com/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();
