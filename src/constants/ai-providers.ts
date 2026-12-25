@@ -165,7 +165,6 @@ const aiProviders = {
       { value: 'google/gemini-3.5-flash', label: '💸 Gemini 3.5 Flash' },
       { value: 'qwen/qwen3.6-flash', label: '💸 Qwen3.6 Flash' },
       { value: 'deepseek/deepseek-v4-pro', label: '🔥 DeepSeek V4 Pro' },
-      { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
     ],
   },
   atlascloud: {
