@@ -2,6 +2,17 @@
 
 All significant updates and improvements
 
+## v2.20.14
+
+Released on: Dec 25, 2026
+
+### 🐛 Bug Fixes
+
+- *(ai)* Drop the Claude option from the MartLLM models
+・ by sang nguyen
+([5e88d0c](https://github.com/gisto/gisto/commit/5e88d0cebb300a8130d90d0a3253b54e287f8bf7))
+
+
 ## v2.20.13
 
 Released on: Dec 25, 2026
