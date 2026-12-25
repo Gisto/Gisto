@@ -339,7 +339,7 @@ const aiProviders = {
     label: 'TrustedRouter',
     description: 'OpenAI-compatible router with attested, encrypted gateways',
     icon: TrustedRouterIcon,
-    apiKeyUrl: 'https://trustedrouter.com/console/api-keys',
+    apiKeyUrl: 'https://trustedrouter.com/console/api-keys?utm_source=gisto',
     apiKeyField: 'trustedrouterApiKey',
     protocol: 'openai',
     baseUrl: 'https://api.trustedrouter.com/v1',
