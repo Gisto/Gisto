@@ -2,6 +2,23 @@
 
 All significant updates and improvements
 
+## v2.20.13
+
+Released on: Dec 25, 2026
+
+### 🚀 Features
+
+- *(ai)* Add TrustedRouter provider
+・ by Joseph Perla
+([@jperla](https://github.com/jperla))
+([7624bd3](https://github.com/gisto/gisto/commit/7624bd30d795e8c684e67f89890327c03df9aa25))
+
+- *(ai)* Send app title to TrustedRouter and tag its link
+・ by Joseph Perla
+([@jperla](https://github.com/jperla))
+([de35bea](https://github.com/gisto/gisto/commit/de35bea5b2523e5ab885fd7b0d2f685c1ba69039))
+
+
 ## v2.20.12
 
 Released on: Dec 23, 2026

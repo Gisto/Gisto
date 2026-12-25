@@ -16,6 +16,7 @@ import {
   Bf16Icon,
   HopscotchIcon,
   RequestyIcon,
+  TrustedRouterIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -332,6 +333,28 @@ const aiProviders = {
       { value: 'deepseek/deepseek-chat', label: '💸 DeepSeek Chat' },
       { value: 'openai/gpt-5.4', label: '🔥 GPT-5.4' },
       { value: 'anthropic/claude-sonnet-5-5', label: '🔥 Claude Sonnet 5.5' },
+    ],
+  },
+  trustedrouter: {
+    label: 'TrustedRouter',
+    description: 'OpenAI-compatible router with attested, encrypted gateways',
+    icon: TrustedRouterIcon,
+    apiKeyUrl: 'https://trustedrouter.com/console/api-keys?utm_source=gisto',
+    apiKeyField: 'trustedrouterApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.trustedrouter.com/v1',
+    modelOptions: [
+      { value: 'deepseek/deepseek-v4-flash', label: '💸 DeepSeek V4 Flash' },
+      { value: 'openai/gpt-4.1-mini', label: '🏃‍♂️ GPT-4.1 Mini' },
+      { value: 'google/gemini-3.8-flash', label: '🏃‍♂️ Gemini 3.8 Flash' },
+      { value: 'z-ai/glm-5.4', label: 'GLM 5.4' },
+      { value: 'moonshotai/kimi-k3.1-pro', label: 'Kimi K3.1 Pro' },
+      { value: 'qwen/qwen4-35b-a3b', label: 'Qwen4 35B A3B' },
+      { value: 'mistralai/mistral-large-4', label: 'Mistral Large 4' },
+      { value: 'minimax/minimax-m4', label: 'MiniMax M4' },
+      { value: 'meta/muse-spark-1.3', label: 'Muse Spark 1.3' },
+      { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
+      { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
     ],
   },
 } satisfies Record<string, AiProvider>;
