@@ -51,17 +51,18 @@ function resolveChatEndpoint(
   minimaxEndpoint: ResolvedMiniMaxEndpoint | null,
   ollamaEndpoint: ResolvedOllamaEndpoint | null
 ): string {
+  const baseUrl = (provider.baseUrl ?? '').replace(/\/+$/, '');
   switch (provider.protocol) {
     case 'gemini':
       return GEMINI_ENDPOINT;
     case 'anthropic':
-      return `${provider.baseUrl}/v1/messages`;
+      return `${baseUrl}/v1/messages`;
     case 'minimax':
       return minimaxEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     case 'ollama':
       return ollamaEndpoint?.chatUrl ?? OPENAI_ENDPOINT;
     default:
-      return `${provider.baseUrl}/chat/completions`;
+      return `${baseUrl}/chat/completions`;
   }
 }
 
@@ -92,9 +93,47 @@ type AnthropicChatResponse = {
   content?: Array<{ type?: string; text?: string }>;
 };
 
-const parseErrorMessage = (response: Response, errorBody: unknown) =>
-  (errorBody as { error?: { message?: string } } | null)?.error?.message ||
-  `HTTP ${response.status} ${response.statusText}`;
+function extractEmbeddedError(body: unknown): { message: string; statusCode?: number } | null {
+  if (!body || typeof body !== 'object') return null;
+  const err = (body as Record<string, unknown>).error;
+  if (!err) return null;
+
+  if (typeof err === 'string' && err.trim()) {
+    return { message: err.trim() };
+  }
+
+  if (typeof err === 'object') {
+    const errObj = err as Record<string, unknown>;
+    let message = 'Upstream API error';
+    if (typeof errObj.message === 'string' && errObj.message.trim()) {
+      message = errObj.message.trim();
+    } else if (typeof errObj.type === 'string' && errObj.type.trim()) {
+      message = errObj.type.trim();
+    }
+
+    const rawCode = errObj.code ?? errObj.status;
+    let statusCode: number | undefined;
+    if (
+      typeof rawCode === 'number' &&
+      Number.isInteger(rawCode) &&
+      rawCode >= 400 &&
+      rawCode < 600
+    ) {
+      statusCode = rawCode;
+    }
+    return { message, statusCode };
+  }
+
+  return null;
+}
+
+const parseErrorMessage = (response: Response, errorBody: unknown) => {
+  const embedded = extractEmbeddedError(errorBody);
+  if (embedded) return embedded.message;
+  const topMessage = (errorBody as { message?: unknown } | null)?.message;
+  if (typeof topMessage === 'string' && topMessage.trim()) return topMessage.trim();
+  return `HTTP ${response.status} ${response.statusText}`.trim();
+};
 
 const parseJsonResponse = async <T>(response: Response, provider: AiProvider): Promise<T> => {
   if (!response.ok) {
@@ -103,7 +142,13 @@ const parseJsonResponse = async <T>(response: Response, provider: AiProvider): P
     throw new AiApiError(message, provider, response.status);
   }
 
-  return response.json();
+  const body = (await response.json()) as unknown;
+  const embedded = extractEmbeddedError(body);
+  if (embedded) {
+    throw new AiApiError(embedded.message, provider, embedded.statusCode ?? response.status);
+  }
+
+  return body as T;
 };
 
 export class AiApiError extends Error {

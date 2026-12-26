@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { AI_PROVIDERS } from '@/constants/ai-providers.ts';
 import { fetchModels } from '@/lib/api/models-api.ts';
 import { t } from '@/lib/i18n';
+import { globalState } from '@/lib/store/globalState.ts';
 
 export type ModelOption = {
   value: string;
@@ -49,6 +51,48 @@ export function sortModelOptions(models: ModelOption[]): ModelOption[] {
 const cache = new Map<string, { models: ModelOption[]; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000;
 
+function fingerprintSecret(secret: string): string {
+  if (!secret) return 'anon';
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < secret.length; i += 1) {
+    hash ^= secret.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+function readAiSettings(): Record<string, unknown> | undefined {
+  try {
+    return globalState.getState()?.settings?.ai as Record<string, unknown> | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function resolveProviderCacheScope(provider: string): { cacheKey: string; hasCredential: boolean } {
+  const config = AI_PROVIDERS[provider];
+  const ai = readAiSettings();
+  const rawKey =
+    config && typeof ai?.[config.apiKeyField] === 'string' ? String(ai[config.apiKeyField]) : '';
+  const hasCredential = config?.requiresApiKey === false || Boolean(rawKey);
+
+  let endpointScope = '';
+  if (provider === 'minimax') {
+    endpointScope = `:${String(ai?.minimaxRegion ?? '')}:${String(ai?.minimaxProtocol ?? '')}`;
+  } else if (provider === 'ollama') {
+    endpointScope = `:${String(ai?.ollamaMode ?? '')}:${String(ai?.ollamaBaseUrl ?? '')}`;
+  }
+
+  return {
+    cacheKey: `${provider}:${fingerprintSecret(rawKey)}${endpointScope}`,
+    hasCredential,
+  };
+}
+
+export function clearAiModelsCache(): void {
+  cache.clear();
+}
+
 function formatModelName(name: string, id: string): string {
   if (name !== id) return name;
   const parts = id.split('/');
@@ -92,7 +136,8 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
   const loadModels = useCallback(async () => {
     if (!provider) return;
 
-    const cached = cache.get(provider);
+    const { cacheKey, hasCredential } = resolveProviderCacheScope(provider);
+    const cached = cache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
       setModels(cached.models);
       return;
@@ -134,7 +179,9 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
 
       const sorted = sortModelOptions(mapped);
 
-      cache.set(provider, { models: sorted, timestamp: Date.now() });
+      if (hasCredential || sorted.length > 0) {
+        cache.set(cacheKey, { models: sorted, timestamp: Date.now() });
+      }
       setModels(sorted);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('api.failedToFetchModels'));
@@ -151,7 +198,8 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
 
   const refresh = useCallback(() => {
     if (!provider) return;
-    cache.delete(provider);
+    const { cacheKey } = resolveProviderCacheScope(provider);
+    cache.delete(cacheKey);
     setModels([]);
     setError(null);
     void loadModels();
