@@ -518,6 +518,66 @@ describe('TrustedRouter chat discovery', () => {
   });
 });
 
+describe('Xindu chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('waits for a dedicated key even when another provider key is configured', async () => {
+    mockSettings.ai = { xinduApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
+
+    await expect(fetchModels('xindu')).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('fetches chat models with Bearer auth and filters out non-chat modalities', async () => {
+    mockSettings.ai = { xinduApiKey: 'fixture-xindu-key', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        object: 'list',
+        data: [
+          { id: 'deepseek-v3.2', object: 'model' },
+          { id: 'gpt-5.4-mini', name: 'GPT-5.4 Mini', object: 'model' },
+          { id: 'claude-sonnet-4-6', object: 'model' },
+          { id: 'text-embedding-3-large', object: 'model' },
+          { id: 'gpt-image-1', object: 'model' },
+          { id: 'whisper-large-v3', object: 'model' },
+        ],
+      })
+    );
+
+    await expect(fetchModels('xindu')).resolves.toEqual([
+      { id: 'deepseek-v3.2', name: 'deepseek-v3.2' },
+      { id: 'gpt-5.4-mini', name: 'GPT-5.4 Mini' },
+      { id: 'claude-sonnet-4-6', name: 'claude-sonnet-4-6' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://xindu.xyz/v1/models', {
+      headers: { Authorization: 'Bearer fixture-xindu-key' },
+    });
+  });
+
+  it('throws when /models returns HTTP 200 with an embedded error envelope and normalizes trailing slashes', async () => {
+    mockSettings.ai = { xinduApiKey: 'bad-key' };
+    const originalBaseUrl = AI_PROVIDERS.xindu.baseUrl;
+    AI_PROVIDERS.xindu.baseUrl = 'https://xindu.xyz/v1//';
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        error: { message: 'Invalid token' },
+      })
+    );
+
+    try {
+      await expect(fetchModels('xindu')).rejects.toThrow('Xindu API error: Invalid token');
+      expect(request).toHaveBeenCalledWith('https://xindu.xyz/v1/models', {
+        headers: { Authorization: 'Bearer bad-key' },
+      });
+    } finally {
+      AI_PROVIDERS.xindu.baseUrl = originalBaseUrl;
+    }
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();

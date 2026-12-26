@@ -417,6 +417,102 @@ describe('generateAiResponse', () => {
     }
   });
 
+  it('routes Xindu requests to its OpenAI-compatible endpoint with its own key', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'xindu',
+      xinduApiKey: 'fixture-xindu-key',
+      openaiApiKey: 'other-key',
+      model: 'claude-sonnet-4-6',
+      temperature: 0.2,
+    };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'Xindu response' } }] }));
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('Xindu response');
+      const [url, init] = request.mock.calls[0];
+      expect(url).toBe('https://xindu.xyz/v1/chat/completions');
+      expect(init?.method).toBe('POST');
+      expect(init?.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer fixture-xindu-key',
+      });
+      expect(JSON.parse(String(init?.body)).model).toBe('claude-sonnet-4-6');
+    } finally {
+      request.mockRestore();
+    }
+  });
+
+  it('throws AiApiError when no Xindu API key is configured', async () => {
+    mockSettings.ai = { activeAiProvider: 'xindu', xinduApiKey: '', openaiApiKey: 'other-key' };
+
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+  });
+
+  it('throws AiApiError when an OpenAI-compatible gateway returns HTTP 200 with an error envelope', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { message: 'Provider returned error: quota exceeded', code: 429 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).rejects.toMatchObject({
+        name: 'AiApiError',
+        message: 'Provider returned error: quota exceeded',
+        provider: 'openrouter',
+        statusCode: 429,
+      });
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('surfaces string error payloads on HTTP 200 and non-2xx gateway responses', async () => {
+    const okErrorSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: 'Upstream gateway timeout' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(
+      'Upstream gateway timeout'
+    );
+    okErrorSpy.mockRestore();
+
+    const unauthorizedSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: 'Invalid API token' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toMatchObject({
+      name: 'AiApiError',
+      message: 'Invalid API token',
+      statusCode: 401,
+    });
+    unauthorizedSpy.mockRestore();
+  });
+
+  it('normalizes trailing slashes in provider baseUrl before appending chat endpoint path', async () => {
+    const originalBaseUrl = AI_PROVIDERS.openrouter.baseUrl;
+    AI_PROVIDERS.openrouter.baseUrl = 'https://openrouter.ai/api/v1///';
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'normalized' } }] }));
+
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('normalized');
+      expect(fetchSpy.mock.calls[0][0]).toBe('https://openrouter.ai/api/v1/chat/completions');
+    } finally {
+      AI_PROVIDERS.openrouter.baseUrl = originalBaseUrl;
+      fetchSpy.mockRestore();
+    }
+  });
+
   it('sends system as separate field for Claude', async () => {
     mockSettings.ai = {
       activeAiProvider: 'claude',
