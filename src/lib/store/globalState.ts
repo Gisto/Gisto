@@ -5,8 +5,8 @@ import { Store } from './store.ts';
 import type { MiniMaxReasoningEffort } from '@/constants/minimax-models.ts';
 
 import {
+  DEFAULT_AI_PROVIDER_ID,
   sanitizeAiSettings,
-  type AiApiKeyField,
   type AiProviderId,
 } from '@/constants/ai-providers.ts';
 import { SnippetEnrichedType } from '@/types/snippet.ts';
@@ -68,6 +68,7 @@ export type StoreStateType = {
     };
     ai: {
       activeAiProvider: AiProviderId;
+      apiKeys: Record<string, string>;
       minimaxRegion: 'global_en' | 'cn_zh';
       minimaxProtocol: 'openai' | 'anthropic';
       minimaxReasoningEffort: MiniMaxReasoningEffort;
@@ -76,7 +77,7 @@ export type StoreStateType = {
       model: string;
       temperature: number;
       cleanJson: boolean;
-    } & Partial<Record<AiApiKeyField, string>>;
+    };
     activeSnippetProvider: 'github' | 'gitlab' | 'local' | 'snippet-bin';
     snippetBinBaseUrl: string;
     dashboardSnippetsOverTimeRange: '7days' | '30days' | '6months' | '1year';
@@ -226,31 +227,14 @@ export const defaultSettings: SettingsType = {
     command: 'code',
   },
   ai: {
-    activeAiProvider: 'openrouter',
-    geminiApiKey: '',
-    openRouterApiKey: '',
-    openaiApiKey: '',
-    claudeApiKey: '',
-    minimaxApiKey: '',
+    activeAiProvider: DEFAULT_AI_PROVIDER_ID,
+    apiKeys: {},
     minimaxRegion: 'global_en',
     minimaxProtocol: 'openai',
     minimaxReasoningEffort: 'max',
     ollamaMode: 'local',
     ollamaBaseUrl: '',
-    ollamaApiKey: '',
-    uberllmApiKey: '',
-    atlascloudApiKey: '',
-    kunavoApiKey: '',
-    lunomiApiKey: '',
-    morseApiKey: '',
-    worldrouterApiKey: '',
-    atlaraApiKey: '',
-    straitlyApiKey: '',
-    bf16ApiKey: '',
-    hopscotchApiKey: '',
-    requestyApiKey: '',
-    trustedrouterApiKey: '',
-    model: 'meta-llama/llama-3.2-3b-instruct:free',
+    model: '',
     temperature: 0.2,
     cleanJson: true,
   },

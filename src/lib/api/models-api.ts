@@ -21,12 +21,9 @@ type ModelPredicate = (entry: ModelListEntry) => boolean;
 type RawModelList = { data?: ModelListEntry[]; models?: ModelListEntry[] };
 
 function getApiKey(provider: string): string | null {
-  const config = AI_PROVIDERS[provider];
-  if (!config) return null;
+  if (!AI_PROVIDERS[provider]) return null;
 
-  const { ai } = globalState.getState().settings;
-  const val = (ai as Record<string, unknown>)[config.apiKeyField];
-  return typeof val === 'string' ? val : null;
+  return globalState.getState().settings.ai.apiKeys?.[provider] || null;
 }
 
 function mapModelList(list: ModelListEntry[], includeDetails: boolean): ModelInfo[] {
@@ -299,7 +296,10 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
           (entry?.trustedrouter as { supports_chat?: boolean } | undefined)?.supports_chat === true,
       });
     case 'lunomi':
-      return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
+      return fetchOpenAiCompatibleModels('lunomi', {
+        requireKey: true,
+        filter: /^(?:eg2|pplx)-web3-/i,
+      });
     case 'worldrouter':
       return fetchWorldRouterModels();
     default:

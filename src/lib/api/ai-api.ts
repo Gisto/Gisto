@@ -127,7 +127,7 @@ export function isAiAvailable(): boolean {
   if (!provider) return false;
   if (provider.requiresApiKey === false) return true;
 
-  return Boolean(ai[provider.apiKeyField] || '');
+  return Boolean(ai.apiKeys?.[ai.activeAiProvider || 'openrouter'] || '');
 }
 
 type ApiMessage = { role: 'user' | 'assistant' | 'system'; content: ChatContent };
@@ -210,7 +210,7 @@ export async function generateAiResponse(options: GenerateAiResponseOptions): Pr
   if (!provider) {
     throw new AiApiError('Invalid AI provider configured.', activeAiProvider);
   }
-  const apiKey = ai[provider.apiKeyField] || '';
+  const apiKey = ai.apiKeys?.[activeAiProvider] || '';
   const minimaxEndpoint =
     provider.protocol === 'minimax'
       ? resolveMiniMaxEndpoint(ai.minimaxRegion, ai.minimaxProtocol)

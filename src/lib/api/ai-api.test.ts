@@ -5,11 +5,11 @@ import { buildMessages, generateAiResponse, isAiAvailable, AiApiError } from './
 import { AI_PROVIDERS, type AiProvider, type AiProviderId } from '@/constants/ai-providers.ts';
 
 const mockSettings: {
-  ai: Record<string, string | number | undefined>;
+  ai: Record<string, unknown>;
 } = {
   ai: {
     activeAiProvider: 'openrouter',
-    openRouterApiKey: 'test-key',
+    apiKeys: { openrouter: 'test-key' },
     model: 'test-model',
     temperature: 0.7,
   },
@@ -77,14 +77,14 @@ describe('generateAiResponse', () => {
     vi.clearAllMocks();
     mockSettings.ai = {
       activeAiProvider: 'openrouter',
-      openRouterApiKey: 'test-key',
+      apiKeys: { openrouter: 'test-key' },
       model: 'test-model',
       temperature: 0.7,
     };
   });
 
   it('throws AiApiError when no API key is configured', async () => {
-    mockSettings.ai.openRouterApiKey = '';
+    mockSettings.ai = { ...mockSettings.ai, apiKeys: { openrouter: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -116,7 +116,7 @@ describe('generateAiResponse', () => {
   it('routes Atlas Cloud requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'atlascloud',
-      atlascloudApiKey: 'test-key',
+      apiKeys: { atlascloud: 'test-key' },
       model: 'deepseek-ai/deepseek-v4-flash',
       temperature: 0.7,
     };
@@ -140,7 +140,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no Atlas Cloud API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'atlascloud', atlascloudApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'atlascloud', apiKeys: { atlascloud: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -148,8 +148,7 @@ describe('generateAiResponse', () => {
   it('sends the selected Kunavo ID with only its own key', async () => {
     mockSettings.ai = {
       activeAiProvider: 'kunavo',
-      kunavoApiKey: 'fixture',
-      openaiApiKey: 'other-key',
+      apiKeys: { kunavo: 'fixture', openai: 'other-key' },
       model: 'claude-sonnet-4-6',
       temperature: 0.2,
     };
@@ -174,7 +173,7 @@ describe('generateAiResponse', () => {
   it('routes Lunomi requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'lunomi',
-      lunomiApiKey: 'test-key',
+      apiKeys: { lunomi: 'test-key' },
       model: 'qwen4-35b-a3b-uncensored-nothink',
       temperature: 0.7,
     };
@@ -198,7 +197,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no Lunomi API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'lunomi', lunomiApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'lunomi', apiKeys: { lunomi: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -206,7 +205,7 @@ describe('generateAiResponse', () => {
   it('routes Morse requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'morse',
-      morseApiKey: 'test-key',
+      apiKeys: { morse: 'test-key' },
       model: 'z-ai/glm-5.3-flash-uncensored',
       temperature: 0.7,
     };
@@ -230,7 +229,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no Morse API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'morse', morseApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'morse', apiKeys: { morse: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -238,7 +237,7 @@ describe('generateAiResponse', () => {
   it('routes WorldRouter requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'worldrouter',
-      worldrouterApiKey: 'test-key',
+      apiKeys: { worldrouter: 'test-key' },
       model: 'claude-opus-5-5:value-lite',
       temperature: 0.7,
     };
@@ -267,7 +266,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no WorldRouter API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'worldrouter', worldrouterApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'worldrouter', apiKeys: { worldrouter: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -275,8 +274,7 @@ describe('generateAiResponse', () => {
   it('routes bf16.ai requests to its OpenAI-compatible endpoint with its own key', async () => {
     mockSettings.ai = {
       activeAiProvider: 'bf16',
-      bf16ApiKey: 'fixture',
-      openaiApiKey: 'other-key',
+      apiKeys: { bf16: 'fixture', openai: 'other-key' },
       model: 'deepseek/deepseek-v4.1-flash-uncensored',
       temperature: 0.2,
     };
@@ -299,7 +297,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no bf16.ai API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'bf16', bf16ApiKey: '', openaiApiKey: 'other-key' };
+    mockSettings.ai = { activeAiProvider: 'bf16', apiKeys: { bf16: '', openai: 'other-key' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -307,7 +305,7 @@ describe('generateAiResponse', () => {
   it('routes Requesty requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'requesty',
-      requestyApiKey: 'test-key',
+      apiKeys: { requesty: 'test-key' },
       model: 'openai/gpt-4o-mini',
       temperature: 0.7,
     };
@@ -331,7 +329,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no Requesty API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'requesty', requestyApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'requesty', apiKeys: { requesty: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -363,7 +361,7 @@ describe('generateAiResponse', () => {
   it('routes MartLLM requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'uberllm',
-      uberllmApiKey: 'test-key',
+      apiKeys: { uberllm: 'test-key' },
       model: 'deepseek/deepseek-v4.1-flash',
       temperature: 0.2,
     };
@@ -387,7 +385,7 @@ describe('generateAiResponse', () => {
   });
 
   it('throws AiApiError when no MartLLM API key is configured', async () => {
-    mockSettings.ai = { activeAiProvider: 'uberllm', uberllmApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'uberllm', apiKeys: { uberllm: '' } };
 
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
@@ -395,7 +393,7 @@ describe('generateAiResponse', () => {
   it('names Gisto to TrustedRouter', async () => {
     mockSettings.ai = {
       activeAiProvider: 'trustedrouter',
-      trustedrouterApiKey: 'fixture',
+      apiKeys: { trustedrouter: 'fixture' },
       model: 'deepseek/deepseek-v4-flash',
       temperature: 0.2,
     };
@@ -420,7 +418,7 @@ describe('generateAiResponse', () => {
   it('sends system as separate field for Claude', async () => {
     mockSettings.ai = {
       activeAiProvider: 'claude',
-      claudeApiKey: 'sk-ant-test',
+      apiKeys: { claude: 'sk-ant-test' },
       model: 'claude-3-opus',
       temperature: 0.7,
     };
@@ -448,7 +446,7 @@ describe('generateAiResponse', () => {
   it('routes Gemini requests to the Google endpoint with the key header', async () => {
     mockSettings.ai = {
       activeAiProvider: 'gemini',
-      geminiApiKey: 'test-key',
+      apiKeys: { gemini: 'test-key' },
       model: 'gemini-2.0-flash',
       temperature: 0.7,
     };
@@ -505,7 +503,7 @@ describe('generateAiResponse', () => {
     async ({ region, protocol, endpoint }) => {
       mockSettings.ai = {
         activeAiProvider: 'minimax',
-        minimaxApiKey: 'test-key',
+        apiKeys: { minimax: 'test-key' },
         minimaxRegion: region,
         minimaxProtocol: protocol,
         model: 'MiniMax-M3',
@@ -567,7 +565,7 @@ describe('generateAiResponse', () => {
     async ({ protocol, response }) => {
       mockSettings.ai = {
         activeAiProvider: 'minimax',
-        minimaxApiKey: 'test-key',
+        apiKeys: { minimax: 'test-key' },
         minimaxRegion: 'global_en',
         minimaxProtocol: protocol,
         model: 'MiniMax-M3',
@@ -599,7 +597,7 @@ describe('generateAiResponse', () => {
     async (protocol) => {
       mockSettings.ai = {
         activeAiProvider: 'minimax',
-        minimaxApiKey: 'test-key',
+        apiKeys: { minimax: 'test-key' },
         minimaxProtocol: protocol,
         minimaxReasoningEffort: 'xhigh',
         model: 'MiniMax-M3.1-Flash',
@@ -624,7 +622,7 @@ describe('generateAiResponse', () => {
       async (effort) => {
         mockSettings.ai = {
           activeAiProvider: 'minimax',
-          minimaxApiKey: 'test-key',
+          apiKeys: { minimax: 'test-key' },
           minimaxRegion: 'cn_zh',
           minimaxProtocol: protocol,
           minimaxReasoningEffort: effort,
@@ -737,7 +735,7 @@ describe('generateAiResponse', () => {
       activeAiProvider: 'ollama',
       ollamaMode: 'remote',
       ollamaBaseUrl: 'http://192.168.1.10:11434/',
-      ollamaApiKey: 'optional-token',
+      apiKeys: { ollama: 'optional-token' },
       model: 'llama3.1',
       temperature: 0.7,
     };
@@ -782,14 +780,14 @@ describe('isAiAvailable', () => {
   beforeEach(() => {
     mockSettings.ai = {
       activeAiProvider: 'openrouter',
-      openRouterApiKey: 'test-key',
+      apiKeys: { openrouter: 'test-key' },
       model: 'test-model',
       temperature: 0.7,
     };
   });
 
   it('returns false without a configured API key', () => {
-    mockSettings.ai = { activeAiProvider: 'openrouter', openRouterApiKey: '' };
+    mockSettings.ai = { activeAiProvider: 'openrouter', apiKeys: { openrouter: '' } };
     expect(isAiAvailable()).toBe(false);
   });
 
@@ -816,7 +814,7 @@ describe('registry-driven routing', () => {
       const apiKey = 'test-key';
       mockSettings.ai = {
         activeAiProvider: id,
-        ...(provider.requiresApiKey === false ? {} : { [provider.apiKeyField]: apiKey }),
+        apiKeys: provider.requiresApiKey === false ? {} : { [id]: apiKey },
         model: 'test-model',
         temperature: 0.7,
         minimaxRegion: 'global_en',
@@ -864,7 +862,7 @@ describe('registry-driven availability', () => {
     mockSettings.ai = { activeAiProvider: id };
     expect(isAiAvailable()).toBe(provider.requiresApiKey === false);
 
-    mockSettings.ai = { activeAiProvider: id, [provider.apiKeyField]: 'test-key' };
+    mockSettings.ai = { activeAiProvider: id, apiKeys: { [id]: 'test-key' } };
     expect(isAiAvailable()).toBe(true);
   });
 });

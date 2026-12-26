@@ -1,6 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { includeSelectedModel, sortModelOptions, type ModelOption } from './use-ai-models.ts';
+import {
+  includeSelectedModel,
+  sortModelOptions,
+  useAiModels,
+  type ModelOption,
+} from './use-ai-models.ts';
+
+const mockSettings = { ai: { apiKeys: { openai: 'sk-first' } } };
+
+vi.mock('@/lib/store/globalState.ts', () => ({
+  globalState: {
+    getState: () => ({ settings: mockSettings }),
+  },
+}));
 
 describe('sortModelOptions', () => {
   it('sorts presets first, then free and paid models', () => {
@@ -44,5 +58,36 @@ describe('includeSelectedModel', () => {
     const models: ModelOption[] = [{ value: 'openrouter/auto', label: 'Auto Router' }];
 
     expect(includeSelectedModel(models, 'openrouter/auto')).toBe(models);
+  });
+});
+
+describe('useAiModels', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('refetches models when the API key changes', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ data: [{ id: 'gpt-test', name: 'GPT Test' }] }));
+
+    const { result, rerender } = renderHook(
+      ({ apiKey }: { apiKey: string }) => useAiModels('openai', apiKey),
+      { initialProps: { apiKey: 'sk-first' } }
+    );
+
+    await waitFor(() => {
+      expect(result.current.models.map((model) => model.value)).toEqual(['gpt-test']);
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer sk-first' });
+
+    mockSettings.ai.apiKeys.openai = 'sk-second';
+    rerender({ apiKey: 'sk-second' });
+
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+    });
+    expect(fetchSpy.mock.calls[1][1]?.headers).toEqual({ Authorization: 'Bearer sk-second' });
   });
 });

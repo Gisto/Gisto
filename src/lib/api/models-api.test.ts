@@ -15,10 +15,10 @@ import {
 import { AI_PROVIDERS, type AiProvider, type AiProviderId } from '@/constants/ai-providers.ts';
 
 const mockSettings: {
-  ai: Record<string, string | undefined>;
+  ai: Record<string, unknown>;
 } = {
   ai: {
-    minimaxApiKey: 'test-key',
+    apiKeys: { minimax: 'test-key' },
   },
 };
 
@@ -61,7 +61,7 @@ describe('fetchOllamaModels', () => {
     mockSettings.ai = {
       ollamaMode: 'remote',
       ollamaBaseUrl: 'http://192.168.1.10:11434',
-      ollamaApiKey: 'secret',
+      apiKeys: { ollama: 'secret' },
     };
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ data: [{ id: 'qwen2.5' }, { id: 'mistral' }] }), {
@@ -87,7 +87,7 @@ describe('fetchOllamaModels', () => {
 
 describe('fetchMiniMaxModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { minimaxApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { minimax: 'test-key' } };
   });
 
   afterEach(() => {
@@ -121,7 +121,7 @@ describe('fetchMiniMaxModels', () => {
     },
   ])('fetches and maps models from the $name endpoint', async ({ region, protocol, endpoint }) => {
     mockSettings.ai = {
-      minimaxApiKey: 'test-key',
+      apiKeys: { minimax: 'test-key' },
       minimaxRegion: region,
       minimaxProtocol: protocol,
     };
@@ -166,7 +166,7 @@ describe('fetchMiniMaxModels', () => {
   });
 
   it('does not call the API without a configured key', async () => {
-    mockSettings.ai = { minimaxApiKey: '' };
+    mockSettings.ai = { apiKeys: { minimax: '' } };
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     await expect(fetchMiniMaxModels()).rejects.toThrow();
@@ -176,7 +176,7 @@ describe('fetchMiniMaxModels', () => {
 
 describe('fetchOpenRouterModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { openRouterApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { openrouter: 'test-key' } };
   });
 
   afterEach(() => {
@@ -289,7 +289,7 @@ describe('fetchOpenRouterModels', () => {
   });
 
   it('does not request presets without an API key', async () => {
-    mockSettings.ai = { openRouterApiKey: '' };
+    mockSettings.ai = { apiKeys: { openrouter: '' } };
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ data: [{ id: 'openrouter/auto', name: 'Auto' }] }), {
         status: 200,
@@ -307,7 +307,7 @@ describe('fetchOpenRouterModels', () => {
 
 describe('fetchUberLLMModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { uberllmApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { uberllm: 'test-key' } };
   });
 
   afterEach(() => {
@@ -336,7 +336,7 @@ describe('fetchUberLLMModels', () => {
   });
 
   it('lists models without a key because the endpoint is public', async () => {
-    mockSettings.ai = { uberllmApiKey: '' };
+    mockSettings.ai = { apiKeys: { uberllm: '' } };
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 }));
@@ -348,7 +348,7 @@ describe('fetchUberLLMModels', () => {
 
 describe('fetchAtlasCloudModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { atlascloudApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { atlascloud: 'test-key' } };
   });
 
   afterEach(() => {
@@ -377,7 +377,7 @@ describe('fetchAtlasCloudModels', () => {
   });
 
   it('lists models without a key because the endpoint is public', async () => {
-    mockSettings.ai = { atlascloudApiKey: '' };
+    mockSettings.ai = { apiKeys: { atlascloud: '' } };
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 }));
@@ -393,7 +393,7 @@ describe('Kunavo chat discovery', () => {
   });
 
   it('waits for a dedicated key even when OpenAI is configured', async () => {
-    mockSettings.ai = { kunavoApiKey: '', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { kunavo: '', openai: 'other-key' } };
     const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
 
     await expect(fetchModels('kunavo')).resolves.toEqual([]);
@@ -401,7 +401,7 @@ describe('Kunavo chat discovery', () => {
   });
 
   it('keeps only explicit chat entries and preserves exact model IDs', async () => {
-    mockSettings.ai = { kunavoApiKey: 'fixture', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { kunavo: 'fixture', openai: 'other-key' } };
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({
         data: [
@@ -432,7 +432,7 @@ describe('Hopscotch chat discovery', () => {
   });
 
   it('waits for a dedicated key even when OpenAI is configured', async () => {
-    mockSettings.ai = { hopscotchApiKey: '', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { hopscotch: '', openai: 'other-key' } };
     const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
 
     await expect(fetchModels('hopscotch')).resolves.toEqual([]);
@@ -440,7 +440,7 @@ describe('Hopscotch chat discovery', () => {
   });
 
   it('keeps only chat completion entries and preserves exact model IDs', async () => {
-    mockSettings.ai = { hopscotchApiKey: 'fixture', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { hopscotch: 'fixture', openai: 'other-key' } };
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({
         data: [
@@ -473,7 +473,7 @@ describe('TrustedRouter chat discovery', () => {
   });
 
   it('reads the public list without a key and never sends another provider key', async () => {
-    mockSettings.ai = { trustedrouterApiKey: '', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { trustedrouter: '', openai: 'other-key' } };
     const request = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(Response.json({ object: 'list', data: [] }));
@@ -485,7 +485,7 @@ describe('TrustedRouter chat discovery', () => {
   });
 
   it('keeps only chat entries and preserves exact model IDs', async () => {
-    mockSettings.ai = { trustedrouterApiKey: 'fixture' };
+    mockSettings.ai = { apiKeys: { trustedrouter: 'fixture' } };
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({
         object: 'list',
@@ -524,14 +524,14 @@ describe('Lunomi chat discovery', () => {
   });
 
   it('skips the private catalog until configured', async () => {
-    mockSettings.ai = { lunomiApiKey: '' };
+    mockSettings.ai = { apiKeys: { lunomi: '' } };
     const request = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('unexpected call'));
     await expect(fetchModels('lunomi')).resolves.toEqual([]);
     expect(request).not.toHaveBeenCalled();
   });
 
   it('preserves direct-answer IDs and omits embedding models', async () => {
-    mockSettings.ai = { lunomiApiKey: 'fixture' };
+    mockSettings.ai = { apiKeys: { lunomi: 'fixture' } };
     const id = 'qwen4-35b-a3b-uncensored-nothink';
     const request = vi
       .spyOn(globalThis, 'fetch')
@@ -546,7 +546,7 @@ describe('Lunomi chat discovery', () => {
 
 describe('fetchMorseModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { morseApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { morse: 'test-key' } };
   });
 
   afterEach(() => {
@@ -579,7 +579,7 @@ describe('fetchMorseModels', () => {
   });
 
   it('lists models without a key because the endpoint is public', async () => {
-    mockSettings.ai = { morseApiKey: '' };
+    mockSettings.ai = { apiKeys: { morse: '' } };
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 }));
@@ -591,7 +591,7 @@ describe('fetchMorseModels', () => {
 
 describe('fetchWorldRouterModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { worldrouterApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { worldrouter: 'test-key' } };
   });
 
   afterEach(() => {
@@ -622,7 +622,7 @@ describe('fetchWorldRouterModels', () => {
   });
 
   it('does not call the endpoint without a key', async () => {
-    mockSettings.ai = { worldrouterApiKey: '' };
+    mockSettings.ai = { apiKeys: { worldrouter: '' } };
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     await expect(fetchWorldRouterModels()).resolves.toEqual([]);
@@ -636,7 +636,7 @@ describe('bf16.ai model discovery', () => {
   });
 
   it('lists public models without a key even when another provider key is configured', async () => {
-    mockSettings.ai = { bf16ApiKey: '', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { bf16: '', openai: 'other-key' } };
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({
         data: [
@@ -662,7 +662,7 @@ describe('bf16.ai model discovery', () => {
   });
 
   it('sends only the bf16.ai bearer token when configured', async () => {
-    mockSettings.ai = { bf16ApiKey: 'fixture', openaiApiKey: 'other-key' };
+    mockSettings.ai = { apiKeys: { bf16: 'fixture', openai: 'other-key' } };
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({
         data: [{ id: 'bf16/auto', name: 'Smart Router (Balanced verification index & latency)' }],
@@ -680,7 +680,7 @@ describe('bf16.ai model discovery', () => {
 
 describe('fetchRequestyModels', () => {
   beforeEach(() => {
-    mockSettings.ai = { requestyApiKey: 'test-key' };
+    mockSettings.ai = { apiKeys: { requesty: 'test-key' } };
   });
 
   afterEach(() => {
@@ -713,7 +713,7 @@ describe('fetchRequestyModels', () => {
   });
 
   it('still returns the catalog without a key when managed policies fail', async () => {
-    mockSettings.ai = { requestyApiKey: '' };
+    mockSettings.ai = { apiKeys: { requesty: '' } };
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockImplementation(async (input) =>
@@ -742,7 +742,7 @@ describe('registry-driven model listing', () => {
   });
 
   it.each(openAiProviders)('%s lists models from its base URL', async (id, provider) => {
-    mockSettings.ai = { [provider.apiKeyField]: 'test-key' };
+    mockSettings.ai = { apiKeys: { [id]: 'test-key' } };
 
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
