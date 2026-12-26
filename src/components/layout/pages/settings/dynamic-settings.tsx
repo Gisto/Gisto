@@ -1,8 +1,9 @@
 import { Sun, Moon, LaptopMinimal, RefreshCw, Info, Check, ExternalLink } from 'lucide-react';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 
 import { AiProviderSelect } from './ai-provider-select';
 
+import { ModelLabel } from '@/components/model-label';
 import { SimpleTooltip } from '@/components/simple-tooltip.tsx';
 import { useTheme, type Theme } from '@/components/theme/theme-provider.tsx';
 import { Input } from '@/components/ui/input.tsx';
@@ -25,8 +26,6 @@ import { Switch } from '@/components/ui/switch.tsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx';
 import {
   AI_PROVIDERS,
-  getActiveAiApiKeyProvider,
-  getAiProviderByApiKeyField,
   MINIMAX_PROTOCOL_OPTIONS,
   MINIMAX_REGION_OPTIONS,
   OLLAMA_MODE_OPTIONS,
@@ -197,7 +196,8 @@ const SpecialSelect = ({
   );
 };
 
-function ApiKeyLink({ provider, url }: { provider: string; url: string }) {
+function ApiKeyLink({ provider, url }: { provider: string; url?: string }) {
+  if (!url) return null;
   let target: URL;
   try {
     target = new URL(url);
@@ -230,22 +230,24 @@ function ModelSelect({
   onChange,
   fullPath,
   provider,
+  apiKey,
 }: {
   value: string;
   onChange: (path: string, value: string) => void;
   fullPath: string;
   provider: string;
+  apiKey: string;
 }) {
-  const { models, isLoading, error, refresh } = useAiModels(provider);
+  const { models, isLoading, error, refresh } = useAiModels(provider, apiKey);
 
-  const fallbackModels = (AI_PROVIDERS[provider]?.modelOptions ?? []).map((option) => ({
-    value: option.value,
-    label: option.label,
-  }));
-  const baseModels = models.length > 0 ? models : fallbackModels;
+  useEffect(() => {
+    if (!value && models.length > 0) {
+      onChange(fullPath, models[0].value);
+    }
+  }, [value, models, onChange, fullPath]);
 
-  const selectedModel = baseModels.find((m) => m.value === value);
-  const displayedModels = includeSelectedModel(baseModels, value);
+  const selectedModel = models.find((m) => m.value === value);
+  const displayedModels = includeSelectedModel(models, value);
   const freeCount = models.filter((m) => m.isFree).length;
   const paidCount = models.filter((m) => !m.isPreset && !m.isFree).length;
 
@@ -312,7 +314,7 @@ function ModelSelect({
 
             return (
               <span className="flex items-center gap-1.5 w-full">
-                <span className="min-w-0 flex-1 truncate text-[13px]">{model.label}</span>
+                <ModelLabel label={model.label} className="text-[13px]" />
                 <SimpleTooltip
                   content={
                     <div className="max-w-64 space-y-1 text-xs">
@@ -423,6 +425,38 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             min={0}
             max={2}
             step={0.1}
+          />
+        </div>
+      );
+    }
+
+    if (path === 'ai' && key === 'apiKeys') {
+      const aiSettings = settings as Record<string, unknown>;
+      const activeProvider = (aiSettings.activeAiProvider as string) || 'openrouter';
+      const providerData = AI_PROVIDERS[activeProvider];
+      if (!providerData || (activeProvider === 'ollama' && aiSettings.ollamaMode !== 'remote')) {
+        return null;
+      }
+      const keyPath = `${fullPath}.${activeProvider}`;
+      const apiKeys = (value ?? {}) as Record<string, unknown>;
+      const apiKey = typeof apiKeys[activeProvider] === 'string' ? apiKeys[activeProvider] : '';
+
+      return (
+        <div key={key} className="mb-3">
+          <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
+            <label htmlFor={keyPath}>{t('pages.settings.apiKey')}</label>
+            {activeProvider === 'ollama' ? (
+              <span className="text-[11px] text-muted-foreground">(optional)</span>
+            ) : (
+              <ApiKeyLink provider={providerData.label} url={providerData.apiKeyUrl} />
+            )}
+          </div>
+          <InputPassword
+            id={keyPath}
+            value={apiKey}
+            onChange={(e) => onChange(keyPath, e.target.value)}
+            placeholder={t('pages.settings.apiKeyPlaceholder')}
+            className="w-full"
           />
         </div>
       );
@@ -924,48 +958,13 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
             );
           }
 
-          // API Key fields
-          const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
-          const apiKeyOwner = getAiProviderByApiKeyField(key);
-          if (apiKeyOwner) {
-            const activeProvider = (aiSettings?.activeAiProvider as string) || 'openrouter';
-            const isVisible = getActiveAiApiKeyProvider(
-              key,
-              activeProvider,
-              aiSettings?.ollamaMode as string | undefined
-            );
-            if (!isVisible) return null;
-
-            const [provider, providerData] = apiKeyOwner;
-
-            return (
-              <div key={key} className="mb-3">
-                <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
-                  <label htmlFor={fullPath}>{t('pages.settings.apiKey')}</label>
-                  {provider === 'ollama' ? (
-                    <span className="text-[11px] text-muted-foreground">(optional)</span>
-                  ) : (
-                    <ApiKeyLink provider={providerData.label} url={providerData.apiKeyUrl} />
-                  )}
-                </div>
-                <InputPassword
-                  id={fullPath}
-                  value={value}
-                  onChange={(e) => onChange(fullPath, e.target.value)}
-                  placeholder={t('pages.settings.apiKeyPlaceholder')}
-                  className="w-full"
-                />
-              </div>
-            );
-          }
-
-          // Hide orphaned API key fields left by providers removed after being persisted.
-          if (path === 'ai' && key.endsWith('ApiKey')) return null;
-
           // Model selection
           if (key === 'model') {
             const aiSettings = path === 'ai' ? (settings as Record<string, unknown>) : null;
             const currentProvider = (aiSettings?.activeAiProvider as string) || 'openrouter';
+            const apiKeys = aiSettings?.apiKeys as Record<string, unknown> | undefined;
+            const rawApiKey = apiKeys?.[currentProvider];
+            const apiKey = typeof rawApiKey === 'string' ? rawApiKey : '';
 
             return (
               <ModelSelect
@@ -974,6 +973,7 @@ export const DynamicSettings = ({ settings, onChange, path = '' }: SettingsProps
                 onChange={onChange}
                 fullPath={fullPath}
                 provider={currentProvider}
+                apiKey={apiKey}
               />
             );
           }

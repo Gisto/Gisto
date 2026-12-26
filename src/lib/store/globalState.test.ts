@@ -135,7 +135,7 @@ describe('globalState', () => {
       const settings = loadSettingsFromLocalStorage();
 
       expect(settings.ai.activeAiProvider).toBe('openrouter');
-      expect(settings.ai).not.toHaveProperty('groqApiKey');
+      expect(settings.ai.apiKeys).toEqual({});
       expect(settings.ai.model).not.toBe('llama-3.3-70b-versatile');
     });
 
@@ -148,7 +148,7 @@ describe('globalState', () => {
       const settings = loadSettingsFromLocalStorage();
 
       expect(settings.ai.activeAiProvider).toBe('openai');
-      expect(settings.ai.openaiApiKey).toBe('k');
+      expect(settings.ai.apiKeys.openai).toBe('k');
       expect(settings.ai.model).toBe('gpt-4o');
     });
 

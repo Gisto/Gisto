@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   AI_PROVIDERS,
   DEFAULT_AI_PROVIDER_ID,
-  getActiveAiApiKeyProvider,
-  getAiProviderByApiKeyField,
   isAiProviderId,
   sanitizeAiSettings,
   type AiProvider,
@@ -16,15 +14,20 @@ import { defaultSettings } from '@/lib/store/globalState';
 const providers = Object.entries(AI_PROVIDERS) as [AiProviderId, AiProvider][];
 
 describe('AI provider registry', () => {
-  it('uses a unique API key field per provider', () => {
-    const fields = providers.map(([, provider]) => provider.apiKeyField);
-    expect(new Set(fields).size).toBe(fields.length);
+  it('normalizes required defaults for every provider', () => {
+    for (const [id, provider] of providers) {
+      expect(provider.protocol, id).toBeTruthy();
+      if (provider.protocol === 'openai') {
+        expect(provider.icon, id).toBeUndefined();
+      } else {
+        expect(provider.icon, id).toBeDefined();
+      }
+    }
   });
 
-  it('stores every API key field in the default settings', () => {
-    for (const [id, provider] of providers) {
-      expect(defaultSettings.ai, id).toHaveProperty(provider.apiKeyField);
-    }
+  it('keeps a single apiKeys map in the default settings', () => {
+    expect(defaultSettings.ai.apiKeys).toEqual({});
+    expect(Object.keys(defaultSettings.ai).some((key) => key.endsWith('ApiKey'))).toBe(false);
   });
 
   it('defines a base URL for remote OpenAI and Anthropic providers', () => {
@@ -40,56 +43,69 @@ describe('AI provider registry', () => {
       expect(provider.requiresApiKey, id).toBe(id === 'ollama' ? false : undefined);
     }
   });
-
-  it('resolves the active API key field owner', () => {
-    expect(getActiveAiApiKeyProvider('openaiApiKey', 'openai')?.[0]).toBe('openai');
-    expect(getActiveAiApiKeyProvider('openaiApiKey', 'gemini')).toBeUndefined();
-    expect(getActiveAiApiKeyProvider('model', 'openai')).toBeUndefined();
-    expect(getActiveAiApiKeyProvider('ollamaApiKey', 'ollama', 'local')).toBeUndefined();
-    expect(getActiveAiApiKeyProvider('ollamaApiKey', 'ollama', 'remote')?.[0]).toBe('ollama');
-  });
-
-  it('resolves the owning provider for any API key field', () => {
-    for (const [id, provider] of providers) {
-      expect(getAiProviderByApiKeyField(provider.apiKeyField)?.[0]).toBe(id);
-    }
-    expect(getAiProviderByApiKeyField('model')).toBeUndefined();
-  });
 });
 
 describe('sanitizeAiSettings', () => {
   it('resets an unknown active provider and its model to the default provider', () => {
-    const ai = { activeAiProvider: 'groq', model: 'llama-3.3-70b-versatile', groqApiKey: 'x' };
+    const ai: Record<string, unknown> = {
+      activeAiProvider: 'groq',
+      model: 'llama-3.3-70b-versatile',
+      groqApiKey: 'x',
+    };
 
     sanitizeAiSettings(ai);
 
     expect(ai.activeAiProvider).toBe(DEFAULT_AI_PROVIDER_ID);
-    expect(ai.model).toBe(AI_PROVIDERS[DEFAULT_AI_PROVIDER_ID].modelOptions[0]?.value);
-    expect(ai).not.toHaveProperty('groqApiKey');
+    expect(ai.model).toBe('');
+    expect(ai.apiKeys).toEqual({});
   });
 
-  it('keeps a valid provider, its model, and its key', () => {
+  it('keeps a valid provider, its model, and its migrated key', () => {
     const ai = { activeAiProvider: 'openai', model: 'gpt-4o', openaiApiKey: 'k' };
 
     sanitizeAiSettings(ai);
 
-    expect(ai).toEqual({ activeAiProvider: 'openai', model: 'gpt-4o', openaiApiKey: 'k' });
+    expect(ai).toEqual({
+      activeAiProvider: 'openai',
+      model: 'gpt-4o',
+      apiKeys: { openai: 'k' },
+    });
   });
 
-  it('drops orphaned API key fields but keeps registered keys and other settings', () => {
+  it('migrates the legacy openRouterApiKey casing', () => {
+    const ai = { activeAiProvider: 'openrouter', openRouterApiKey: 'k' };
+
+    sanitizeAiSettings(ai);
+
+    expect(ai).toEqual({ activeAiProvider: 'openrouter', apiKeys: { openrouter: 'k' } });
+  });
+
+  it('drops orphaned keys and unknown settings but keeps registered keys', () => {
     const ai = {
       activeAiProvider: 'openai',
       openaiApiKey: 'k',
       anotherApiKey: 'o',
       groqApiKey: 'g',
+      litellmBaseUrl: 'http://localhost:4000',
+      apiKeys: { openai: 'new', groq: 'g', bogus: 42 },
       temperature: 0.2,
     };
 
     sanitizeAiSettings(ai);
 
-    expect(ai).not.toHaveProperty('groqApiKey');
-    expect(ai).toHaveProperty('openaiApiKey', 'k');
-    expect(ai).toHaveProperty('temperature', 0.2);
+    expect(ai).toEqual({
+      activeAiProvider: 'openai',
+      apiKeys: { openai: 'new' },
+      temperature: 0.2,
+    });
+  });
+
+  it('migrates a legacy key when apiKeys already holds an empty string for that provider', () => {
+    const ai = { activeAiProvider: 'openai', apiKeys: { openai: '' }, openaiApiKey: 'k' };
+
+    sanitizeAiSettings(ai);
+
+    expect(ai).toEqual({ activeAiProvider: 'openai', apiKeys: { openai: 'k' } });
   });
 
   it('recognises registered provider ids only', () => {

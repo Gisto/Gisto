@@ -178,6 +178,6 @@ describe('PromptAssistant', () => {
     );
 
     expect(screen.getByRole('img')).toBeInTheDocument();
-    expect(screen.getByText('💸 Llama 3.2 3B (Free)')).toBeInTheDocument();
+    expect(screen.getByText('meta-llama/llama-3.2-3b-instruct:free')).toBeInTheDocument();
   });
 });
