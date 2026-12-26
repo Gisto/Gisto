@@ -518,6 +518,38 @@ describe('TrustedRouter chat discovery', () => {
   });
 });
 
+describe('DropRouter chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reads the public list without a key and never sends another provider key', async () => {
+    mockSettings.ai = { droprouterApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ object: 'list', data: [] }));
+
+    await expect(fetchModels('droprouter')).resolves.toEqual([]);
+    expect(request).toHaveBeenCalledWith('https://droprouter.com/v1/models', { headers: {} });
+  });
+
+  it('keeps only chat entries and preserves exact model IDs', async () => {
+    mockSettings.ai = { droprouterApiKey: 'fixture' };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        object: 'list',
+        data: [
+          { id: 'glm-5.4', name: 'GLM-5.4', type: 'chat' },
+          { id: 'example-image', name: 'Image', type: 'image' },
+          { id: 'example-embedding', name: 'Embedding', kind: 'embedding' },
+        ],
+      })
+    );
+
+    await expect(fetchModels('droprouter')).resolves.toEqual([{ id: 'glm-5.4', name: 'GLM-5.4' }]);
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();

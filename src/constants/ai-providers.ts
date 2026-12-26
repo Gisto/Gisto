@@ -17,6 +17,7 @@ import {
   HopscotchIcon,
   RequestyIcon,
   TrustedRouterIcon,
+  DropRouterIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -354,6 +355,20 @@ const aiProviders = {
       { value: 'meta/muse-spark-1.3', label: 'Muse Spark 1.3' },
       { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
       { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
+    ],
+  },
+  droprouter: {
+    label: 'DropRouter',
+    description: 'Prepaid API for models from several labs',
+    icon: DropRouterIcon,
+    apiKeyUrl: 'https://droprouter.com/#api-keys',
+    apiKeyField: 'droprouterApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://droprouter.com/v1',
+    modelOptions: [
+      { value: 'deepseek-v4.1-flash', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'glm-5.4', label: 'GLM 5.4' },
+      { value: 'claude-opus-5-6', label: '🔥 Claude Opus 5.6' },
     ],
   },
 } satisfies Record<string, AiProvider>;

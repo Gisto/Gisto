@@ -298,6 +298,11 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
         includeEntry: (entry) =>
           (entry?.trustedrouter as { supports_chat?: boolean } | undefined)?.supports_chat === true,
       });
+    case 'droprouter':
+      // The list is public, so the key is optional. It also has image, video and embedding models.
+      return fetchOpenAiCompatibleModels('droprouter', {
+        includeEntry: (entry) => entry?.type === 'chat',
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':
