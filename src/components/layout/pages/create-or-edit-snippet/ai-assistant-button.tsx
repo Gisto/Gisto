@@ -6,7 +6,7 @@ import { ActionType, StateType } from '@/components/layout/pages/create-or-edit-
 import { toast } from '@/components/toast';
 import { Button } from '@/components/ui/button.tsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip.tsx';
-import { AI_PROVIDERS } from '@/constants/ai-providers.ts';
+import { AI_PROVIDERS } from '@/constants/ai-providers';
 import { generateAiResponse, AiApiError, isAiAvailable } from '@/lib/api/ai-api.ts';
 import { t } from '@/lib/i18n';
 

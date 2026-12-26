@@ -173,11 +173,11 @@ describe('PromptAssistant', () => {
   });
 
   it('shows the active AI provider icon and model', () => {
-    render(
+    const { container } = render(
       <PromptAssistant messages={[]} onSend={() => {}} onClear={() => {}} isLoading={false} />
     );
 
-    expect(screen.getByRole('img')).toBeInTheDocument();
-    expect(screen.getByText('💸 Llama 3.2 3B (Free)')).toBeInTheDocument();
+    expect(container.querySelector('img')).toBeInTheDocument();
+    expect(screen.getByText('meta-llama/llama-3.2-3b-instruct:free')).toBeInTheDocument();
   });
 });

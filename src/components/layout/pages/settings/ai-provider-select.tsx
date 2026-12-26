@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 
+import { ProviderIcon } from '@/components/provider-icon';
 import { SearchableSelect, type SearchableSelectOption } from '@/components/ui/searchable-select';
 import { AI_PROVIDERS } from '@/constants';
 import { t } from '@/lib/i18n';
@@ -27,7 +28,6 @@ export function AiProviderSelect({ value, onChange, disabled }: AiProviderSelect
   }, [providers]);
 
   const selectedProvider = AI_PROVIDERS[value as keyof typeof AI_PROVIDERS];
-  const SelectedIcon = selectedProvider?.icon;
 
   return (
     <SearchableSelect<string>
@@ -45,11 +45,9 @@ export function AiProviderSelect({ value, onChange, disabled }: AiProviderSelect
           )}
         >
           <div className="flex items-center gap-3 flex-1">
-            {SelectedIcon && (
-              <span className="size-7 shrink-0">
-                <SelectedIcon />
-              </span>
-            )}
+            <span className="size-7 shrink-0">
+              <ProviderIcon provider={selectedProvider} className="size-7" />
+            </span>
             <div className="text-left flex-1 min-w-0">
               <div className="text-[13px] font-medium truncate">
                 {selectedProvider?.label ?? t('pages.settings.aiProvider')}
@@ -65,19 +63,14 @@ export function AiProviderSelect({ value, onChange, disabled }: AiProviderSelect
       )}
       itemRenderer={(option) => {
         const providerData = AI_PROVIDERS[option.value as keyof typeof AI_PROVIDERS];
-        const IconComponent = providerData?.icon;
 
         return (
           <div className="flex items-center gap-3">
-            {IconComponent && (
-              <span className="size-7 shrink-0">
-                <IconComponent />
-              </span>
-            )}
+            <span className="size-7 shrink-0">
+              <ProviderIcon provider={providerData} className="size-7" />
+            </span>
             <div className="flex-1 min-w-0">
-              <div className="text-[13px] font-medium truncate">
-                {option.label}
-              </div>
+              <div className="text-[13px] font-medium truncate">{option.label}</div>
               {providerData && (
                 <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
                   {providerData.description}

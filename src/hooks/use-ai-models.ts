@@ -46,7 +46,7 @@ export function sortModelOptions(models: ModelOption[]): ModelOption[] {
   return [...presets, ...free, ...paid];
 }
 
-const cache = new Map<string, { models: ModelOption[]; timestamp: number }>();
+const cache = new Map<string, { models: ModelOption[]; timestamp: number; apiKey: string }>();
 const CACHE_TTL = 5 * 60 * 1000;
 
 function formatModelName(name: string, id: string): string {
@@ -84,7 +84,7 @@ const KNOWN_MODEL_LABELS: Record<string, string> = {
   'MiniMax-M4': 'MiniMax-M4',
 };
 
-export function useAiModels(provider: string | undefined): UseAiModelsResult {
+export function useAiModels(provider: string | undefined, apiKey = ''): UseAiModelsResult {
   const [models, setModels] = useState<ModelOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
     if (!provider) return;
 
     const cached = cache.get(provider);
-    if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    if (cached && cached.apiKey === apiKey && Date.now() - cached.timestamp < CACHE_TTL) {
       setModels(cached.models);
       return;
     }
@@ -122,7 +122,7 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
         const cleanName = m.isFree ? stripFreeLabel(name) : name;
         return {
           value: m.id,
-          label: m.isFree ? `💸 ${cleanName} (Free)` : name,
+          label: m.isFree ? `${cleanName} (Free)` : name,
           isFree: m.isFree,
           hasModelDetails: true,
           modelId: id,
@@ -134,14 +134,14 @@ export function useAiModels(provider: string | undefined): UseAiModelsResult {
 
       const sorted = sortModelOptions(mapped);
 
-      cache.set(provider, { models: sorted, timestamp: Date.now() });
+      cache.set(provider, { models: sorted, timestamp: Date.now(), apiKey });
       setModels(sorted);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('api.failedToFetchModels'));
     } finally {
       setIsLoading(false);
     }
-  }, [provider]);
+  }, [provider, apiKey]);
 
   useEffect(() => {
     setModels([]);
