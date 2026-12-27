@@ -518,6 +518,44 @@ describe('TrustedRouter chat discovery', () => {
   });
 });
 
+describe('HaryAI chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('does not call the endpoint without a key', async () => {
+    mockSettings.ai = { haryaiApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi.spyOn(globalThis, 'fetch');
+
+    await expect(fetchModels('haryai')).resolves.toEqual([]);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('keeps only text models and preserves exact model IDs', async () => {
+    mockSettings.ai = { haryaiApiKey: 'fixture' };
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        object: 'list',
+        data: [
+          { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash', model_type: 'text' },
+          { id: 'gpt-image-2.6-flare', name: 'GPT Image 2.6 Flare', model_type: 'image' },
+          { id: 'happywan', name: 'HappyWan', model_type: 'video' },
+          { id: 'unclassified' },
+          { id: 'MiniMax-M4', name: 'MiniMax M4', model_type: 'text' },
+        ],
+      })
+    );
+
+    await expect(fetchModels('haryai')).resolves.toEqual([
+      { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash' },
+      { id: 'MiniMax-M4', name: 'MiniMax M4' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.haryai.com/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();

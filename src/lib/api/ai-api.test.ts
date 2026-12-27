@@ -417,6 +417,36 @@ describe('generateAiResponse', () => {
     }
   });
 
+  it('routes HaryAI requests to its OpenAI-compatible endpoint', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'haryai',
+      haryaiApiKey: 'fixture',
+      model: 'deepseek-flash',
+      temperature: 0.2,
+    };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('ok');
+      const [url, init] = request.mock.calls[0];
+      expect(url).toBe('https://api.haryai.com/v1/chat/completions');
+      expect(init?.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer fixture',
+      });
+      expect(JSON.parse(init?.body as string).model).toBe('deepseek-flash');
+    } finally {
+      request.mockRestore();
+    }
+  });
+
+  it('throws AiApiError when no HaryAI API key is configured', async () => {
+    mockSettings.ai = { activeAiProvider: 'haryai', haryaiApiKey: '' };
+
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+  });
+
   it('sends system as separate field for Claude', async () => {
     mockSettings.ai = {
       activeAiProvider: 'claude',

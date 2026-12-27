@@ -298,6 +298,12 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
         includeEntry: (entry) =>
           (entry?.trustedrouter as { supports_chat?: boolean } | undefined)?.supports_chat === true,
       });
+    case 'haryai':
+      // The list needs a key and also has image, video and audio models. Keep chat models only.
+      return fetchOpenAiCompatibleModels('haryai', {
+        requireKey: true,
+        includeEntry: (entry) => entry?.model_type === 'text',
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':
