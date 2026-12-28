@@ -17,6 +17,7 @@ import {
   AigrowIcon,
   Bf16Icon,
   RequestyIcon,
+  TrustedRouterIcon,
   GitHubIcon,
   GitLabIcon,
 } from '.';
@@ -99,6 +100,11 @@ describe('Icons', () => {
 
   it('renders RequestyIcon', () => {
     const { asFragment } = render(<RequestyIcon />);
+    expect(asFragment()).toBeDefined();
+  });
+
+  it('renders TrustedRouterIcon', () => {
+    const { asFragment } = render(<TrustedRouterIcon />);
     expect(asFragment()).toBeDefined();
   });
 

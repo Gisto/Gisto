@@ -302,6 +302,12 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
             entry?.architecture as { output_modalities?: string[] } | undefined
           )?.output_modalities?.includes('text') === true,
       });
+    case 'trustedrouter':
+      // The list is public, so the key is optional. It also has embedding, image and audio models.
+      return fetchOpenAiCompatibleModels('trustedrouter', {
+        includeEntry: (entry) =>
+          (entry?.trustedrouter as { supports_chat?: boolean } | undefined)?.supports_chat === true,
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':

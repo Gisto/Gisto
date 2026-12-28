@@ -73,7 +73,7 @@ function buildOpenAiCompatibleHeaders(
   if (apiKey) {
     headers.Authorization = `Bearer ${apiKey}`;
   }
-  if (providerId === 'openrouter') {
+  if (providerId === 'openrouter' || providerId === 'trustedrouter') {
     headers['HTTP-Referer'] = window.location.origin;
     headers['X-Title'] = 'Gisto';
   }

@@ -392,6 +392,31 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('names Gisto to TrustedRouter', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'trustedrouter',
+      trustedrouterApiKey: 'fixture',
+      model: 'deepseek/deepseek-v4-flash',
+      temperature: 0.2,
+    };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+    try {
+      await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('ok');
+      const [url, init] = request.mock.calls[0];
+      expect(url).toBe('https://api.trustedrouter.com/v1/chat/completions');
+      expect(init?.headers).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer fixture',
+        'HTTP-Referer': window.location.origin,
+        'X-Title': 'Gisto',
+      });
+    } finally {
+      request.mockRestore();
+    }
+  });
+
   it('sends system as separate field for Claude', async () => {
     mockSettings.ai = {
       activeAiProvider: 'claude',
