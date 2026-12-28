@@ -329,11 +329,14 @@ const aiProviders = {
     baseUrl: 'https://aigrow.gg/v1',
     modelOptions: [
       { value: 'claude-haiku-5.5', label: '🏃‍♂️ Claude Haiku 5.5' },
+      { value: 'claude-sonnet-5.6', label: '🔥 Claude Sonnet 5.6' },
       { value: 'claude-sonnet-5.5', label: '🔥 Claude Sonnet 5.5' },
+      { value: 'claude-opus-5.6', label: '🧠 Claude Opus 5.6' },
       { value: 'claude-opus-5.5', label: '🧠 Claude Opus 5.5' },
       { value: 'gpt-6.1-sol', label: '🔥 GPT-6.1 Sol' },
       { value: 'gemini-3.8-flash', label: '🏃‍♂️ Gemini 3.8 Flash' },
       { value: 'grok-4.7', label: '🔥 Grok 4.7' },
+      { value: 'glm-5.4', label: '🔥 GLM-5.4' },
     ],
   },
   requesty: {

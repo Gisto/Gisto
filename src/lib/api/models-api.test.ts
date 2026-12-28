@@ -472,7 +472,7 @@ describe('AIGROW chat discovery', () => {
     vi.restoreAllMocks();
   });
 
-  it('lists text models without a key and leaves out the ones Gisto cannot use', async () => {
+  it('lists text models without a key and leaves out image models', async () => {
     mockSettings.ai = { aigrowApiKey: '', openaiApiKey: 'other-key' };
     const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({
@@ -499,6 +499,7 @@ describe('AIGROW chat discovery', () => {
 
     await expect(fetchModels('aigrow')).resolves.toEqual([
       { id: 'claude-sonnet-5.5', name: 'Claude Sonnet 5.5' },
+      { id: 'claude-opus-5.6', name: 'Claude Opus 5.6' },
     ]);
     expect(request).toHaveBeenCalledWith('https://aigrow.gg/v1/models', { headers: {} });
   });
