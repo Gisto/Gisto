@@ -248,6 +248,7 @@ export const defaultSettings: SettingsType = {
     straitlyApiKey: '',
     bf16ApiKey: '',
     hopscotchApiKey: '',
+    aigrowApiKey: '',
     requestyApiKey: '',
     trustedrouterApiKey: '',
     model: 'meta-llama/llama-3.2-3b-instruct:free',

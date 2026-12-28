@@ -292,6 +292,14 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
             entry?.uniblock as { endpoint_families?: string[] } | undefined
           )?.endpoint_families?.includes('chat_completions') === true,
       });
+    case 'aigrow':
+      // The model list is public and also has image models. Keep the ones that answer with text.
+      return fetchOpenAiCompatibleModels('aigrow', {
+        includeEntry: (entry) =>
+          (
+            entry?.architecture as { output_modalities?: string[] } | undefined
+          )?.output_modalities?.includes('text') === true,
+      });
     case 'trustedrouter':
       // The list is public, so the key is optional. It also has embedding, image and audio models.
       return fetchOpenAiCompatibleModels('trustedrouter', {
