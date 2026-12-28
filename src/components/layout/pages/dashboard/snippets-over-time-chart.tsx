@@ -1,5 +1,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
+import { getChartStartDate } from './snippets-over-time-range.ts';
+
 import {
   Card,
   CardContent,
@@ -31,24 +33,7 @@ import { upperCaseFirst } from '@/utils';
 
 function generateChartData(list: SnippetEnrichedType[], period = '6months') {
   const now = new Date();
-  const startDate = new Date(now);
-
-  switch (period) {
-    case '7days':
-      startDate.setDate(startDate.getDate() - 7);
-      break;
-    case '30days':
-      startDate.setDate(startDate.getDate() - 30);
-      break;
-    case '6months':
-      startDate.setMonth(startDate.getMonth() - 6);
-      break;
-    case '1year':
-      startDate.setFullYear(startDate.getFullYear() - 1);
-      break;
-    default:
-      startDate.setFullYear(startDate.getFullYear() - 1);
-  }
+  const startDate = getChartStartDate(now, period);
 
   const dateMap = new Map();
 
