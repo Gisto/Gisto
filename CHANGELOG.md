@@ -13,6 +13,11 @@ All significant updates and improvements
 ([@monlex13](https://github.com/monlex13))
 ([db6bb69](https://github.com/gisto/gisto/commit/db6bb6982eb65d71db9a3b2fa0f53121f775898a))
 
+- *(flashcards)* Keep the correct answer when a blank choice is dropped
+・ by MohitDesabathina
+([@MohitDesabathina](https://github.com/MohitDesabathina))
+([9c0c5e1](https://github.com/gisto/gisto/commit/9c0c5e1cc32199f7cb77d83d651169f5a6319ba0))
+
 
 ## v2.20.14
 
