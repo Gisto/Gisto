@@ -28,9 +28,7 @@ describe('DynamicSettings AI API key fields', () => {
   it('renders only the active provider key field', () => {
     renderSettings({
       activeAiProvider: 'atlascloud',
-      atlascloudApiKey: 'atlas-key',
-      openaiApiKey: 'openai-key',
-      groqApiKey: 'orphaned-key',
+      apiKeys: { atlascloud: 'atlas-key', openai: 'openai-key', groq: 'orphaned-key' },
     });
 
     expect(screen.getByDisplayValue('atlas-key')).toBeInTheDocument();
@@ -40,7 +38,7 @@ describe('DynamicSettings AI API key fields', () => {
   });
 
   it('shows the Ollama key only in remote mode', () => {
-    const settings = { activeAiProvider: 'ollama', ollamaApiKey: 'ollama-key' };
+    const settings = { activeAiProvider: 'ollama', apiKeys: { ollama: 'ollama-key' } };
     const { rerender } = renderSettings({ ...settings, ollamaMode: 'local' });
     expect(screen.queryByDisplayValue('ollama-key')).not.toBeInTheDocument();
 
@@ -62,7 +60,7 @@ describe('DynamicSettings AI API key fields', () => {
       const original = AI_PROVIDERS.openai.apiKeyUrl;
       try {
         AI_PROVIDERS.openai.apiKeyUrl = url;
-        renderSettings({ activeAiProvider: 'openai', openaiApiKey: '' });
+        renderSettings({ activeAiProvider: 'openai', apiKeys: { openai: '' } });
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
         expect(screen.getByLabelText('API Key')).toBeInTheDocument();
       } finally {
@@ -76,9 +74,8 @@ describe('DynamicSettings AI API key fields', () => {
     (id, provider) => {
       renderSettings({
         activeAiProvider: id,
-        [provider.apiKeyField]: 'active-secret',
+        apiKeys: { [id]: 'active-secret', legacyProvider: 'stale-secret' },
         ollamaMode: 'remote',
-        legacyProviderApiKey: 'stale-secret',
       });
 
       expect(screen.getByDisplayValue('active-secret')).toBeInTheDocument();
@@ -87,10 +84,11 @@ describe('DynamicSettings AI API key fields', () => {
       if (id === 'ollama') {
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
       } else {
+        const apiKeyUrl = provider.apiKeyUrl ?? '';
         const link = screen.getByRole('link', {
-          name: `Get your ${provider.label} API key at ${provider.apiKeyUrl}.`,
+          name: `Get your ${provider.label} API key at ${apiKeyUrl}.`,
         });
-        expect(link).toHaveAttribute('href', new URL(provider.apiKeyUrl).href);
+        expect(link).toHaveAttribute('href', new URL(apiKeyUrl).href);
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       }

@@ -2,6 +2,8 @@ import { ArrowUpIcon, Check, Mic, PlusIcon, Sparkles, Square } from 'lucide-reac
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Markdown } from '@/components/markdown.tsx';
+import { ModelLabel } from '@/components/model-label';
+import { ProviderIcon } from '@/components/provider-icon';
 import { toast } from '@/components/toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
@@ -89,21 +91,9 @@ export const PromptAssistant = ({
 
   const aiSettings = useStoreValue('settings').ai;
 
-  const { models, isLoading: modelsLoading } = useAiModels(aiSettings.activeAiProvider);
-  const fallbackModels = (AI_PROVIDERS[aiSettings.activeAiProvider]?.modelOptions ?? []).map(
-    (option) => ({
-      value: option.value,
-      label: option.label,
-    })
-  );
-  const presetLabels = AI_PROVIDERS[aiSettings.activeAiProvider]?.modelOptions ?? [];
-  const modelOptions = includeSelectedModel(
-    models.length > 0 ? models : fallbackModels,
-    aiSettings.model
-  ).map((model) => {
-    const preset = presetLabels.find((option) => option.value === model.value);
-    return preset ? { ...model, label: preset.label } : model;
-  });
+  const apiKey = aiSettings.apiKeys?.[aiSettings.activeAiProvider] || '';
+  const { models, isLoading: modelsLoading } = useAiModels(aiSettings.activeAiProvider, apiKey);
+  const modelOptions = includeSelectedModel(models, aiSettings.model);
 
   const handleProviderChange = (nextProvider: string) => {
     if (nextProvider === aiSettings.activeAiProvider) return;
@@ -116,6 +106,12 @@ export const PromptAssistant = ({
   const handleModelChange = (value: string) => {
     updateSettings({ 'ai.model': value } as Record<string, unknown>);
   };
+
+  useEffect(() => {
+    if (!aiSettings.model && models.length > 0) {
+      handleModelChange(models[0].value);
+    }
+  }, [aiSettings.model, models]);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const interimRef = useRef('');
@@ -235,11 +231,10 @@ export const PromptAssistant = ({
         searchPlaceholder={t('common.searchProviders')}
         contentRenderer={({ state }) => {
           const value = state.values[0];
-          const Icon = value ? AI_PROVIDERS[value.value]?.icon : undefined;
           return (
             <div className="flex h-6! items-center justify-center gap-1.5">
-              {Icon ? (
-                <Icon className="size-4 shrink-0" />
+              {value ? (
+                <ProviderIcon provider={AI_PROVIDERS[value.value]} className="size-4 shrink-0" />
               ) : (
                 <span className="text-xs text-muted-foreground">
                   {upperCaseFirst(t('common.select'))}
@@ -249,10 +244,9 @@ export const PromptAssistant = ({
           );
         }}
         itemRenderer={(option) => {
-          const Icon = AI_PROVIDERS[option.value]?.icon;
           return (
             <>
-              {Icon && <Icon className="size-4 shrink-0" />}
+              <ProviderIcon provider={AI_PROVIDERS[option.value]} className="size-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate text-left">{option.label}</span>
               {option.value === aiSettings.activeAiProvider && (
                 <Check className="size-4 shrink-0" />
@@ -283,7 +277,7 @@ export const PromptAssistant = ({
         loading={modelsLoading && models.length === 0}
         itemRenderer={(option) => (
           <>
-            <span className="min-w-0 flex-1 truncate text-left">{option.label}</span>
+            <ModelLabel label={option.label} className="text-left" />
             {option.value === aiSettings.model && <Check className="size-4 shrink-0" />}
           </>
         )}

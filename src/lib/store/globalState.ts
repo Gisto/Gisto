@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Store } from './store.ts';
 
-import type { MiniMaxReasoningEffort } from '@/constants/minimax-models.ts';
-
-import {
-  sanitizeAiSettings,
-  type AiApiKeyField,
-  type AiProviderId,
-} from '@/constants/ai-providers.ts';
+import { DEFAULT_AI_SETTINGS, sanitizeAiSettings } from '@/constants/ai-providers';
 import { SnippetEnrichedType } from '@/types/snippet.ts';
 
 const SETTINGS_STORAGE_KEY = 'gisto-app-settings';
@@ -66,17 +60,7 @@ export type StoreStateType = {
     externalEditor: {
       command: string;
     };
-    ai: {
-      activeAiProvider: AiProviderId;
-      minimaxRegion: 'global_en' | 'cn_zh';
-      minimaxProtocol: 'openai' | 'anthropic';
-      minimaxReasoningEffort: MiniMaxReasoningEffort;
-      ollamaMode: 'local' | 'remote';
-      ollamaBaseUrl?: string;
-      model: string;
-      temperature: number;
-      cleanJson: boolean;
-    } & Partial<Record<AiApiKeyField, string>>;
+    ai: typeof DEFAULT_AI_SETTINGS;
     activeSnippetProvider: 'github' | 'gitlab' | 'local' | 'snippet-bin';
     snippetBinBaseUrl: string;
     dashboardSnippetsOverTimeRange: '7days' | '30days' | '6months' | '1year';
@@ -109,32 +93,10 @@ function deepMerge(target: Record<string, unknown>, source: Record<string, unkno
 }
 
 function migrateSettings(settings: Record<string, unknown>): SettingsType {
-  // Replace a corrupted AI block so defaults can fill it in later.
   if (settings.ai !== undefined && settings.ai !== null) {
     if (typeof settings.ai !== 'object' || Array.isArray(settings.ai)) {
       delete settings.ai;
     }
-  }
-
-  // Migrate old API key structure to new AI section
-  if (settings.geminiApiKey || settings.openRouterApiKey || settings.openaiApiKey) {
-    if (!settings.ai) {
-      settings.ai = {};
-    }
-    const ai = settings.ai as Record<string, unknown>;
-    if (settings.geminiApiKey && !ai.geminiApiKey) {
-      ai.geminiApiKey = settings.geminiApiKey;
-    }
-    if (settings.openRouterApiKey && !ai.openRouterApiKey) {
-      ai.openRouterApiKey = settings.openRouterApiKey;
-    }
-    if (settings.openaiApiKey && !ai.openaiApiKey) {
-      ai.openaiApiKey = settings.openaiApiKey;
-    }
-    // Remove old keys
-    delete settings.geminiApiKey;
-    delete settings.openRouterApiKey;
-    delete settings.openaiApiKey;
   }
 
   const ai = settings.ai as Record<string, unknown> | undefined;
@@ -143,7 +105,10 @@ function migrateSettings(settings: Record<string, unknown>): SettingsType {
     delete ai.minimaxM4Effort;
   }
   if (ai) {
-    sanitizeAiSettings(ai);
+    sanitizeAiSettings(ai, settings);
+  } else if (Object.keys(settings).some((key) => key.endsWith('ApiKey'))) {
+    settings.ai = {};
+    sanitizeAiSettings(settings.ai as Record<string, unknown>, settings);
   }
 
   // NOTE: cleanJson, model and temperature are intentional settings — do not remove them during migration.
@@ -225,35 +190,7 @@ export const defaultSettings: SettingsType = {
   externalEditor: {
     command: 'code',
   },
-  ai: {
-    activeAiProvider: 'openrouter',
-    geminiApiKey: '',
-    openRouterApiKey: '',
-    openaiApiKey: '',
-    claudeApiKey: '',
-    minimaxApiKey: '',
-    minimaxRegion: 'global_en',
-    minimaxProtocol: 'openai',
-    minimaxReasoningEffort: 'max',
-    ollamaMode: 'local',
-    ollamaBaseUrl: '',
-    ollamaApiKey: '',
-    uberllmApiKey: '',
-    atlascloudApiKey: '',
-    kunavoApiKey: '',
-    lunomiApiKey: '',
-    morseApiKey: '',
-    worldrouterApiKey: '',
-    atlaraApiKey: '',
-    straitlyApiKey: '',
-    bf16ApiKey: '',
-    hopscotchApiKey: '',
-    requestyApiKey: '',
-    trustedrouterApiKey: '',
-    model: 'meta-llama/llama-3.2-3b-instruct:free',
-    temperature: 0.2,
-    cleanJson: true,
-  },
+  ai: { ...DEFAULT_AI_SETTINGS },
   activeSnippetProvider: 'github',
   snippetBinBaseUrl: '/api',
   dashboardSnippetsOverTimeRange: '6months',
