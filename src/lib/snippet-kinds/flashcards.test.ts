@@ -56,6 +56,21 @@ describe('multiple choice cards', () => {
     expect(reparsed.answers).toEqual([1]);
   });
 
+  it('keeps the correct answer when a blank choice is left out on save', () => {
+    const card = {
+      id: '1',
+      front: 'Capital of the UK?',
+      back: '',
+      options: ['Paris', '', 'London'],
+      answers: [2],
+    };
+
+    const [reparsed] = parseFlashcards(serializeFlashcards([card]));
+
+    expect(reparsed.options).toEqual(['Paris', 'London']);
+    expect(reparsed.answers).toEqual([1]);
+  });
+
   it('defaults the correct answer to the first choice', () => {
     const [card] = parseFlashcards(
       JSON.stringify({ cards: [{ front: 'Q', options: ['a', 'b'], answers: [] }] })

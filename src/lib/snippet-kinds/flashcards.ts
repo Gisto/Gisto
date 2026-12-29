@@ -11,6 +11,28 @@ export const FLASHCARDS_FILENAME = KIND_FILENAMES.flashcards;
 export const flashcardKey = (card: Flashcard, index = 0): string =>
   card.front.trim() || `#${index}`;
 
+/**
+ * Trims the choices and drops blank and repeated ones. Answers are indexes into
+ * the list as given, so they are moved to where their choice ends up.
+ */
+const normalizeChoices = (options: unknown, answers: unknown) => {
+  const given = Array.isArray(options)
+    ? options.map((option) => (typeof option === 'string' ? option.trim() : ''))
+    : [];
+  const choices = Array.from(new Set(given.filter(Boolean)));
+  const correct = Array.isArray(answers)
+    ? Array.from(
+        new Set(
+          answers
+            .map((answer) => (typeof answer === 'number' ? choices.indexOf(given[answer]) : -1))
+            .filter((answer) => answer >= 0)
+        )
+      )
+    : [];
+
+  return { choices, correct };
+};
+
 const parseCard = (card: unknown): Flashcard | null => {
   if (typeof card === 'string') {
     const front = card.trim();
@@ -29,26 +51,7 @@ const parseCard = (card: unknown): Flashcard | null => {
     front: typeof front === 'string' ? front : '',
     back: typeof back === 'string' ? back : '',
   };
-  const choices = Array.isArray(options)
-    ? Array.from(
-        new Set(
-          options
-            .filter((option): option is string => typeof option === 'string')
-            .map((option) => option.trim())
-            .filter(Boolean)
-        )
-      )
-    : [];
-  const correct = Array.isArray(answers)
-    ? Array.from(
-        new Set(
-          answers.filter(
-            (answer): answer is number =>
-              typeof answer === 'number' && Number.isInteger(answer) && answer >= 0
-          )
-        )
-      ).filter((answer) => answer < choices.length)
-    : [];
+  const { choices, correct } = normalizeChoices(options, answers);
 
   const limit =
     typeof timeLimit === 'number' && Number.isFinite(timeLimit) && timeLimit > 0
@@ -91,19 +94,18 @@ export const serializeFlashcards = (cards: Flashcard[]): string =>
   JSON.stringify(
     {
       cards: cards
-        .map((card) => ({
-          front: card.front.trim(),
-          back: card.back.trim(),
-          ...(card.timeLimit ? { timeLimit: card.timeLimit } : {}),
-          ...(card.options && card.options.length > 1
-            ? {
-                options: card.options.map((option) => option.trim()).filter(Boolean),
-                answers: (card.answers ?? [0]).filter(
-                  (answer) => answer >= 0 && answer < card.options!.length
-                ),
-              }
-            : {}),
-        }))
+        .map((card) => {
+          const { choices, correct } = normalizeChoices(card.options, card.answers ?? [0]);
+
+          return {
+            front: card.front.trim(),
+            back: card.back.trim(),
+            ...(card.timeLimit ? { timeLimit: card.timeLimit } : {}),
+            ...(card.options && card.options.length > 1
+              ? { options: choices, answers: correct.length ? correct : [0] }
+              : {}),
+          };
+        })
         .filter((card) => card.front || card.back),
     },
     null,
