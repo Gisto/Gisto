@@ -2,6 +2,18 @@
 
 All significant updates and improvements
 
+## Upcoming version
+
+[Release candidate build](https://main-branch-gisto-app.netlify.app/)
+
+### 🐛 Bug Fixes
+
+- *(dashboard)* Keep the six-month chart in the target month
+・ by monlex13
+([@monlex13](https://github.com/monlex13))
+([db6bb69](https://github.com/gisto/gisto/commit/db6bb6982eb65d71db9a3b2fa0f53121f775898a))
+
+
 ## v2.20.14
 
 Released on: Dec 25, 2026
