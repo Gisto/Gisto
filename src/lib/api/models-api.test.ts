@@ -518,6 +518,34 @@ describe('TrustedRouter chat discovery', () => {
   });
 });
 
+describe('Nodecode chat discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const rows = [
+    { id: 'nodecode-cyber-v1', name: 'Cyber v1 (security model)', kind: 'chat' },
+    { id: 'nodecode-decide-v1', name: 'Decide v1 (classifier model)', kind: 'chat' },
+    { id: 'nodecode-image-v1', name: 'Image v1 (image model)', kind: 'image' },
+    { id: 'unclassified' },
+  ];
+
+  it.each([
+    ['', {}],
+    ['fixture', { Authorization: 'Bearer fixture' }],
+  ])('lists only the chat model, sending its own key when set (%j)', async (key, headers) => {
+    mockSettings.ai = { nodecodeApiKey: key, openaiApiKey: 'other-key' };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ object: 'list', data: rows }));
+
+    await expect(fetchModels('nodecode')).resolves.toEqual([
+      { id: 'nodecode-cyber-v1', name: 'Cyber v1 (security model)' },
+    ]);
+    expect(request).toHaveBeenCalledWith('https://api.nodecode.ai/v1/models', { headers });
+  });
+});
+
 describe('Lunomi chat discovery', () => {
   afterEach(() => {
     vi.restoreAllMocks();
