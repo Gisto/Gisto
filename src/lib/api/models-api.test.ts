@@ -754,3 +754,31 @@ describe('registry-driven model listing', () => {
     expect(urls).toContain(`${provider.baseUrl}/models`);
   });
 });
+
+describe('Voight model discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reads the public list with its own key only', async () => {
+    mockSettings.ai = { voightApiKey: '', openaiApiKey: 'other-key' };
+    const request = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () =>
+        Response.json({ data: [{ id: 'qwen/qwen4-35b-a3b', name: 'Qwen4 35B-A3B' }] })
+      );
+
+    await expect(fetchModels('voight')).resolves.toEqual([
+      { id: 'qwen/qwen4-35b-a3b', name: 'Qwen4 35B-A3B' },
+    ]);
+    expect(request).toHaveBeenLastCalledWith('https://gateway.voight.xyz/v1/models', {
+      headers: {},
+    });
+
+    mockSettings.ai = { voightApiKey: 'fixture', openaiApiKey: 'other-key' };
+    await fetchModels('voight');
+    expect(request).toHaveBeenLastCalledWith('https://gateway.voight.xyz/v1/models', {
+      headers: { Authorization: 'Bearer fixture' },
+    });
+  });
+});

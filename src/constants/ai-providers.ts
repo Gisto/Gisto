@@ -17,6 +17,7 @@ import {
   HopscotchIcon,
   RequestyIcon,
   TrustedRouterIcon,
+  VoightIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -354,6 +355,21 @@ const aiProviders = {
       { value: 'meta/muse-spark-1.3', label: 'Muse Spark 1.3' },
       { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
       { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
+    ],
+  },
+  voight: {
+    label: 'Voight',
+    description: 'OpenAI-compatible gateway for open and commercial models',
+    icon: VoightIcon,
+    apiKeyUrl: 'https://dashboard.voight.xyz/keys',
+    apiKeyField: 'voightApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://gateway.voight.xyz/v1',
+    modelOptions: [
+      { value: 'qwen/qwen4-35b-a3b', label: 'Qwen4 35B A3B' },
+      { value: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B' },
+      { value: 'z-ai/glm-5.3-flash', label: 'GLM 5.3 Flash' },
+      { value: 'google/gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
     ],
   },
 } satisfies Record<string, AiProvider>;
