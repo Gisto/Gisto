@@ -298,6 +298,11 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
         includeEntry: (entry) =>
           (entry?.trustedrouter as { supports_chat?: boolean } | undefined)?.supports_chat === true,
       });
+    case 'nodecode':
+      // The list is public, so the key is optional. It also has an image model and a classifier.
+      return fetchOpenAiCompatibleModels('nodecode', {
+        includeEntry: (entry) => entry?.kind === 'chat' && entry.id !== 'nodecode-decide-v1',
+      });
     case 'lunomi':
       return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
     case 'worldrouter':

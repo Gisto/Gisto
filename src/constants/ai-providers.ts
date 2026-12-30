@@ -17,6 +17,7 @@ import {
   HopscotchIcon,
   RequestyIcon,
   TrustedRouterIcon,
+  NodecodeIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -355,6 +356,16 @@ const aiProviders = {
       { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
       { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
     ],
+  },
+  nodecode: {
+    label: 'Nodecode',
+    description: 'Uncensored coding and security model',
+    icon: NodecodeIcon,
+    apiKeyUrl: 'https://nodecode.ai/account/keys',
+    apiKeyField: 'nodecodeApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.nodecode.ai/v1',
+    modelOptions: [{ value: 'nodecode-cyber-v1', label: 'Nodecode Cyber v1' }],
   },
 } satisfies Record<string, AiProvider>;
 
