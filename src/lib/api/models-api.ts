@@ -67,8 +67,25 @@ async function fetchModelList(options: {
 
   if (!res.ok) throw new Error(`${provider} API error: ${res.status}`);
 
-  const data = (await res.json()) as RawModelList;
-  const list = (data.data ?? data.models ?? []) as ModelListEntry[];
+  const data = (await res.json()) as RawModelList & {
+    error?: string | { message?: string };
+  };
+  if (!Array.isArray(data?.data) && !Array.isArray(data?.models) && data?.error) {
+    let detail = '';
+    if (typeof data.error === 'string') {
+      detail = data.error.trim();
+    } else if (typeof data.error?.message === 'string') {
+      detail = data.error.message.trim();
+    }
+    throw new Error(detail ? `${provider} API error: ${detail}` : `${provider} API error`);
+  }
+
+  let list: ModelListEntry[] = [];
+  if (Array.isArray(data?.data)) {
+    list = data.data;
+  } else if (Array.isArray(data?.models)) {
+    list = data.models;
+  }
 
   return mapModelList(
     options.includeEntry ? list.filter(options.includeEntry) : list,
@@ -91,9 +108,10 @@ async function fetchOpenAiCompatibleModels(
   const apiKey = getApiKey(provider) || '';
   if (options.requireKey && !apiKey) return [];
 
+  const baseUrl = (config.baseUrl ?? '').replace(/\/+$/, '');
   const models = await fetchModelList({
     provider: config.label,
-    url: `${config.baseUrl}/models`,
+    url: `${baseUrl}/models`,
     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
     includeEntry: options.includeEntry,
     includeDetails: options.includeDetails,
@@ -151,15 +169,15 @@ export async function fetchMorseModels(): Promise<ModelInfo[]> {
   return fetchOpenAiCompatibleModels('morse');
 }
 
-// WorldRouter's model list also has image, audio, embedding and video models.
-const WORLDROUTER_NON_CHAT_MODEL =
+// Multi-modal gateways also expose image, audio, embedding and video models in /models.
+const NON_CHAT_MODEL_PATTERN =
   /image|dall-e|embed|tts|whisper|transcri|speech|audio|rerank|moderation|video|veo|sora/i;
 
 export async function fetchWorldRouterModels(): Promise<ModelInfo[]> {
   // The model list needs a key; without one the preset model options are used
   return fetchOpenAiCompatibleModels('worldrouter', {
     requireKey: true,
-    filter: WORLDROUTER_NON_CHAT_MODEL,
+    filter: NON_CHAT_MODEL_PATTERN,
   });
 }
 
@@ -299,9 +317,17 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
           (entry?.trustedrouter as { supports_chat?: boolean } | undefined)?.supports_chat === true,
       });
     case 'lunomi':
-      return fetchOpenAiCompatibleModels('lunomi', { requireKey: true, filter: /^(?:eg2|pplx)-web3-/i });
+      return fetchOpenAiCompatibleModels('lunomi', {
+        requireKey: true,
+        filter: /^(?:eg2|pplx)-web3-/i,
+      });
     case 'worldrouter':
       return fetchWorldRouterModels();
+    case 'xindu':
+      return fetchOpenAiCompatibleModels('xindu', {
+        requireKey: true,
+        filter: NON_CHAT_MODEL_PATTERN,
+      });
     default:
       return fetchOpenAiCompatibleModels(provider);
   }

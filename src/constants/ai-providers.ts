@@ -17,6 +17,7 @@ import {
   HopscotchIcon,
   RequestyIcon,
   TrustedRouterIcon,
+  XinduIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -354,6 +355,23 @@ const aiProviders = {
       { value: 'meta/muse-spark-1.3', label: 'Muse Spark 1.3' },
       { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
       { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
+    ],
+  },
+  xindu: {
+    label: 'Xindu',
+    description: 'OpenAI-compatible multi-model AI gateway for Claude, GPT, Gemini & DeepSeek',
+    icon: XinduIcon,
+    apiKeyUrl: 'https://xindu.xyz',
+    apiKeyField: 'xinduApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://xindu.xyz/v1',
+    modelOptions: [
+      { value: 'deepseek-v3.2', label: '💸 DeepSeek V3.2' },
+      { value: 'gpt-5.4-mini', label: '🏃‍♂️ GPT-5.4 Mini' },
+      { value: 'gpt-5.4', label: '🔥 GPT-5.4' },
+      { value: 'claude-sonnet-4-6', label: '🔥 Claude Sonnet 4.6' },
+      { value: 'claude-opus-4-6', label: '🔥 Claude Opus 4.6' },
+      { value: 'gemini-2.5-flash', label: '💸 Gemini 2.5 Flash' },
     ],
   },
 } satisfies Record<string, AiProvider>;
