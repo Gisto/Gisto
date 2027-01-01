@@ -678,6 +678,41 @@ describe('bf16.ai model discovery', () => {
   });
 });
 
+describe('Infron public model discovery', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('only offers active chat models and never sends credentials to the catalog', async () => {
+    mockSettings.ai = { infronApiKey: 'test-key', openaiApiKey: 'other-key' };
+    const chat = {
+      id: 'openai/gpt-4o-mini',
+      display_name: 'GPT-4o Mini',
+      category_type: 'LLM',
+      supported_endpoint_types: ['openai'],
+    };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        data: [
+          chat,
+          { ...chat, id: 'audio', category_type: 'Audio' },
+          { ...chat, id: 'retired', deprecated: true },
+          { ...chat, id: 'listed', is_display_only: true },
+          { ...chat, id: 'responses', supported_endpoint_types: ['openai-response'] },
+          { ...chat, id: 'bad', supported_endpoint_types: 'openai' },
+          { ...chat, id: 'invalid\nname' },
+          null,
+        ],
+      })
+    );
+
+    await expect(fetchModels('infron')).resolves.toEqual([
+      { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini' },
+    ]);
+    expect(fetchSpy).toHaveBeenCalledWith('https://llm.onerouter.pro/v1/models', { headers: {} });
+  });
+});
+
 describe('fetchRequestyModels', () => {
   beforeEach(() => {
     mockSettings.ai = { requestyApiKey: 'test-key' };

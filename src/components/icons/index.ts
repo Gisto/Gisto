@@ -12,6 +12,7 @@ export { AtlaraIcon } from './atlara-icon';
 export { StraitlyIcon } from './straitly-icon';
 export { HopscotchIcon } from './hopscotch-icon';
 export { Bf16Icon } from './bf16-icon';
+export { InfronIcon } from './infron-icon';
 export { RequestyIcon } from './requesty-icon';
 export { TrustedRouterIcon } from './trustedrouter-icon';
 export { GitHubIcon } from './github-icon';

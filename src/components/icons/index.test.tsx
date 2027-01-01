@@ -15,6 +15,7 @@ import {
   StraitlyIcon,
   HopscotchIcon,
   Bf16Icon,
+  InfronIcon,
   RequestyIcon,
   TrustedRouterIcon,
   GitHubIcon,
@@ -90,6 +91,11 @@ describe('Icons', () => {
   it('renders HopscotchIcon', () => {
     const { asFragment } = render(<HopscotchIcon />);
     expect(asFragment()).toBeDefined();
+  });
+
+  it('labels the Infron icon', () => {
+    const { getByRole } = render(<InfronIcon />);
+    expect(getByRole('img', { name: 'Infron' })).toBeDefined();
   });
 
   it('renders RequestyIcon', () => {
