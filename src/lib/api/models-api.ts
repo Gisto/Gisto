@@ -274,6 +274,20 @@ export async function fetchModels(provider: string): Promise<ModelInfo[]> {
       return fetchMiniMaxModels();
     case 'ollama':
       return fetchOllamaModels();
+    case 'infron':
+      // The public catalog includes display-only entries and non-chat endpoints.
+      return fetchModelList({
+        provider: AI_PROVIDERS.infron.label,
+        url: `${AI_PROVIDERS.infron.baseUrl}/models`,
+        includeEntry: (entry) =>
+          entry?.category_type === 'LLM' &&
+          typeof entry.id === 'string' &&
+          !CONTROL_CHARS.test(entry.id) &&
+          !entry.deprecated &&
+          !entry.is_display_only &&
+          Array.isArray(entry.supported_endpoint_types) &&
+          entry.supported_endpoint_types.includes('openai'),
+      });
     case 'requesty':
       return fetchRequestyModels();
     case 'kunavo':

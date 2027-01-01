@@ -304,6 +304,27 @@ describe('generateAiResponse', () => {
     await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
   });
 
+  it('keeps the Infron vendor prefix and uses only the selected provider key', async () => {
+    mockSettings.ai = {
+      activeAiProvider: 'infron',
+      openaiApiKey: 'other-key',
+      model: 'openai/gpt-4o-mini',
+      temperature: 0.7,
+    };
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+    await expect(generateAiResponse({ prompt: 'hello' })).rejects.toThrow(AiApiError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    mockSettings.ai.infronApiKey = 'test-key';
+    await expect(generateAiResponse({ prompt: 'hello' })).resolves.toBe('ok');
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(url).toBe('https://llm.onerouter.pro/v1/chat/completions');
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer test-key');
+    expect(JSON.parse(String(init?.body)).model).toBe('openai/gpt-4o-mini');
+  });
+
   it('routes Requesty requests to its OpenAI-compatible endpoint', async () => {
     mockSettings.ai = {
       activeAiProvider: 'requesty',

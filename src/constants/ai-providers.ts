@@ -15,6 +15,7 @@ import {
   StraitlyIcon,
   Bf16Icon,
   HopscotchIcon,
+  InfronIcon,
   RequestyIcon,
   TrustedRouterIcon,
 } from '@/components/icons';
@@ -316,6 +317,20 @@ const aiProviders = {
       { value: 'google-aistudio/gemini-4-neon', label: 'Gemini 4 Neon' },
       { value: 'openai-main/gpt-5.4-mini', label: 'GPT-5.4 Mini' },
       { value: 'z-ai/glm-5.3-flash', label: 'GLM 5.3 Flash' },
+    ],
+  },
+  infron: {
+    label: 'Infron',
+    description: 'Multiple Models',
+    icon: InfronIcon,
+    apiKeyUrl: 'https://infron.ai/dashboard/apiKeys',
+    apiKeyField: 'infronApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://llm.onerouter.pro/v1',
+    modelOptions: [
+      { value: 'openai/gpt-4o-mini', label: 'GPT-4o Mini' },
+      { value: 'google/gemini-3-flash-preview', label: 'Gemini 3 Flash Preview' },
+      { value: 'deepseek/deepseek-v4-flash', label: 'DeepSeek V4 Flash' },
     ],
   },
   requesty: {
