@@ -17,6 +17,7 @@ import {
   HopscotchIcon,
   RequestyIcon,
   TrustedRouterIcon,
+  HaryAIIcon,
 } from '@/components/icons';
 import { MINIMAX_TEXT_MODELS } from '@/constants/minimax-models';
 
@@ -354,6 +355,24 @@ const aiProviders = {
       { value: 'meta/muse-spark-1.3', label: 'Muse Spark 1.3' },
       { value: 'x-ai/grok-4.7', label: '🔥 Grok 4.7' },
       { value: 'anthropic/claude-sonnet-4.6', label: '🔥 Claude Sonnet 4.6' },
+    ],
+  },
+  haryai: {
+    label: 'HaryAI',
+    description: 'Prepaid gateway to DeepSeek, Claude, GPT, Kimi & MiniMax models',
+    icon: HaryAIIcon,
+    apiKeyUrl: 'https://haryai.com/en/dashboard',
+    apiKeyField: 'haryaiApiKey',
+    protocol: 'openai',
+    baseUrl: 'https://api.haryai.com/v1',
+    modelOptions: [
+      { value: 'deepseek-flash', label: '💸 DeepSeek V4.1 Flash' },
+      { value: 'gpt-6-luna', label: '💸 GPT-6 Luna' },
+      { value: 'claude-haiku-5-5', label: '🏃‍♂️ Claude Haiku 5.5' },
+      { value: 'claude-sonnet-5-6', label: '🔥 Claude Sonnet 5.6' },
+      { value: 'gpt-6.2-sol', label: '🔥 GPT-6.2 Sol' },
+      { value: 'kimi-k3.1-pro', label: 'Kimi K3.1 Pro' },
+      { value: 'MiniMax-M4', label: 'MiniMax M4' },
     ],
   },
 } satisfies Record<string, AiProvider>;
